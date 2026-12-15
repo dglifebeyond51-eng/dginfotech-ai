@@ -70,6 +70,11 @@ $seoCatalog = [
         'description' => 'Compare any two YouTube channels head-to-head in real time across subscribers, monthly views, engagement rate, SEO score, and estimated ad revenue.',
         'robots' => 'index, follow',
     ],
+    '/directory' => [
+        'title' => 'Audited YouTube Channels Directory — Live Stats, SEO & RPM Database | dginfotech.ai',
+        'description' => 'Browse live-audited YouTube channels with subscriber counts, monthly views, SEO scores, and estimated ad revenue on dginfotech.ai.',
+        'robots' => 'index, follow',
+    ],
 ];
 
 $isPrivatePage = in_array($cleanSlug, ['/login', '/signup', '/dashboard', '/admin', '/logout'], true);
@@ -81,7 +86,7 @@ $meta = $seoCatalog[$cleanSlug] ?? [
 
 $canonicalUrl = 'https://dginfotech.ai' . ($cleanSlug === '/' ? '/' : $cleanSlug);
 
-if (str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, '/compare')) {
+if (str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, '/compare') || str_starts_with($cleanSlug, '/directory')) {
     $canonicalUrl = 'https://dginfotech.ai' . $cleanSlug;
     if (!empty($pageTitle)) {
         $meta['title'] = $pageTitle;
@@ -115,7 +120,7 @@ $languages = [
     'ar' => ['short' => 'العربية',    'full' => 'العربية (Arabic)'],
 ];
 
-$faviconVer = @filemtime(__DIR__ . '/favicon.svg') ?: '2';
+$faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/favicon.svg') ?: '5');
 ?>
 <!DOCTYPE html>
 <html lang="en" class="dark">
@@ -144,6 +149,14 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.svg') ?: '2';
     <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
   <?php endif; ?>
 
+  <!-- Favicons & App Icons (PNG for Safari + SVG for modern desktop browsers) -->
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.php?size=32&v=<?= $faviconVer ?>">
+  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.php?size=192&v=<?= $faviconVer ?>">
+  <link rel="apple-touch-icon" sizes="180x180" href="/favicon.php?size=180&v=<?= $faviconVer ?>">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<?= $faviconVer ?>">
+  <link rel="shortcut icon" href="/favicon.php?size=32&v=<?= $faviconVer ?>">
+  <meta name="theme-color" id="meta-theme-color" content="#090d16">
+
   <!-- Prevent theme flicker before first paint -->
   <script>
     (function () {
@@ -156,13 +169,6 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.svg') ?: '2';
       } catch (e) {}
     })();
   </script>
-
-  <!-- Favicons & App Icons -->
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<?= $faviconVer ?>">
-  <link rel="alternate icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='26' font-weight='900'%3EDG%3C/text%3E%3C/svg%3E">
-  <link rel="shortcut icon" href="/favicon.svg?v=<?= $faviconVer ?>">
-  <link rel="apple-touch-icon" href="/favicon.svg?v=<?= $faviconVer ?>">
-  <meta name="theme-color" id="meta-theme-color" content="#090d16">
 
   <!-- Structured Data (WebSite + SoftwareApplication) -->
   <script type="application/ld+json">
@@ -440,8 +446,8 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.svg') ?: '2';
 
       <div class="grid grid-cols-2 gap-2">
         <a href="/compare" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Compare Channels</a>
+        <a href="/directory" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Channel Directory</a>
         <a href="/top-websites" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top Websites Checker</a>
-        <a href="/top-channels/india" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top YouTubers India</a>
         <a href="/top-channels/top-100" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top 100 Global Chart</a>
       </div>
     </div>
