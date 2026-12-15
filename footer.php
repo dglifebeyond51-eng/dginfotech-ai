@@ -56,7 +56,7 @@
     </div>
   </footer>
 
-  <!-- Native Clean Accordion & 2x2 Trajectory Grid Styles -->
+  <!-- Native Clean Accordion, 2x2 Trajectory Grid & Uniform Section Spacing Styles -->
   <style id="dg-unified-faq-styles">
     .dg-faq-item summary::-webkit-details-marker {
       display: none;
@@ -80,6 +80,22 @@
       .dg-trajectory-2x2 {
         grid-template-columns: minmax(0, 1fr) !important;
       }
+    }
+    #dg-format-videos-section,
+    #dg-growth-chart-section,
+    #dg-daily-history-section,
+    #dg-unified-faq-wrapper {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin-top: 1.25rem !important;
+      margin-bottom: 0 !important;
+    }
+    #dg-unified-faq-wrapper > div {
+      margin-top: 0 !important;
+    }
+    main section:empty,
+    main div:empty:not(#google_translate_element):not([class*="bg-"]):not([class*="border-"]) {
+      display: none !important;
     }
   </style>
 
@@ -853,7 +869,7 @@
         if (!container) {
           container = document.createElement('section');
           container.id = 'dg-format-videos-section';
-          container.className = 'w-full mx-auto pt-6 pb-2';
+          container.className = 'w-full mx-auto';
           if (anchorEl && anchorEl.parentNode) {
             anchorEl.parentNode.insertBefore(container, anchorEl);
           } else {
@@ -981,7 +997,7 @@
         }).join('');
 
         container.innerHTML =
-          '<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">' +
+          '<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">' +
             '<div class="lg:col-span-8 rounded-3xl bg-slate-900/70 border border-slate-800 p-6 shadow-xl flex flex-col justify-between space-y-4">' +
               '<div class="space-y-4">' +
                 '<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80">' +
@@ -1099,7 +1115,7 @@
         if (!container) {
           container = document.createElement('section');
           container.id = 'dg-growth-chart-section';
-          container.className = 'w-full mx-auto pt-6 pb-2';
+          container.className = 'w-full mx-auto';
           if (anchorEl && anchorEl.parentNode) {
             anchorEl.parentNode.insertBefore(container, anchorEl);
           } else {
@@ -1244,7 +1260,7 @@
         if (!container) {
           container = document.createElement('section');
           container.id = 'dg-daily-history-section';
-          container.className = 'w-full mx-auto pt-6 pb-4';
+          container.className = 'w-full mx-auto';
           if (faqWrapper && faqWrapper.parentNode) {
             faqWrapper.parentNode.insertBefore(container, faqWrapper);
           } else {
@@ -1380,7 +1396,7 @@
         if (!targetSection) {
           targetSection = document.createElement('section');
           targetSection.id = 'dg-unified-faq-wrapper';
-          targetSection.className = 'w-full mx-auto pt-4 pb-14';
+          targetSection.className = 'w-full mx-auto';
           mainEl.appendChild(targetSection);
         }
         applyUniformSectionGeometry(targetSection);
@@ -1412,7 +1428,7 @@
           '</div>';
       }
 
-      // Pushes "Popular YouTube Channels to Inspect" & "How dginfotech.ai Audits YouTube Channels" below all channel audit sections
+      // Pushes "Popular YouTube Channels to Inspect" & "How dginfotech.ai Audits YouTube Channels" below all channel audit sections with uniform spacing
       function moveStaticHomepageBlocksToBottom() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1455,6 +1471,10 @@
         });
 
         blocksToMove.forEach(function (blk) {
+          blk.style.marginTop = '1.25rem';
+          blk.style.marginBottom = '0';
+          blk.style.paddingTop = '0';
+          blk.style.paddingBottom = '0';
           if (blk.parentNode === bottomAnchor.parentNode) {
             bottomAnchor.parentNode.appendChild(blk);
           } else {
