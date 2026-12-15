@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger, Unified FAQ & Safe Layout Ordering
+// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger, Unified FAQ & Safe Bottom Section Ordering
 ?>
   </main>
 
@@ -796,7 +796,6 @@
         document.head.appendChild(script);
       }
 
-      // Safely hides any static pre-rendered FAQ block without ever reparenting <main> or hero sections
       function hideLegacyStaticFaqIfPresent() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1387,8 +1386,37 @@
           '</div>';
       }
 
-      // Enforces exact vertical order inside <main>:
-      // [Existing Hero + Channel Overview + 1-5 Yr Trajectory] -> Top Videos/Format -> 30-Day Chart -> Daily Ledger -> Channel FAQ -> Popular Channels -> How Audits Work
+      // Finds the exact card element for a static heading (without ever grabbing the hero search box or audit results container)
+      function findStandaloneStaticCard(mainEl, regex) {
+        var headings = mainEl.querySelectorAll('h2, h3');
+        for (var i = 0; i < headings.length; i++) {
+          var h = headings[i];
+          if (regex.test((h.textContent || '').trim())) {
+            var cur = h.parentElement;
+            var bestCard = null;
+            while (cur && cur !== mainEl) {
+              // Stop if this ancestor also contains the search input or the dynamic audit sections
+              if (
+                cur.querySelector('input[type="text"], input[type="search"]') ||
+                cur.querySelector('#dg-format-videos-section, #dg-daily-history-section, #dg-unified-faq-wrapper') ||
+                cur.id === 'results' ||
+                cur.id === 'audit-results'
+              ) {
+                break;
+              }
+              if (cur.tagName === 'SECTION' || (cur.className && cur.className.indexOf('rounded-') !== -1)) {
+                bestCard = cur;
+              }
+              cur = cur.parentElement;
+            }
+            return bestCard;
+          }
+        }
+        return null;
+      }
+
+      // Enforces exact vertical order at the bottom of <main>:
+      // [Hero + Channel Overview + 1-5 Yr Trajectory] -> Top Videos/Format -> 30-Day Chart -> Daily Ledger -> Channel FAQ -> Popular Channels -> How Audits Work
       function enforceSectionOrderAndBottomCards() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1405,33 +1433,20 @@
           }
         });
 
-        var bottomRegexes = [
-          /Popular\s+YouTube\s+Channels\s+to\s+Inspect/i,
-          /How\s+dginfotech\.ai\s+Audits\s+YouTube\s+Channels/i
-        ];
+        var popularCard = findStandaloneStaticCard(mainEl, /Popular\s+YouTube\s+Channels\s+to\s+Inspect/i);
+        var howCard     = findStandaloneStaticCard(mainEl, /How\s+dginfotech\.ai\s+Audits\s+YouTube\s+Channels/i);
 
-        bottomRegexes.forEach(function (rx) {
-          var headings = mainEl.querySelectorAll('h2, h3');
-          for (var i = 0; i < headings.length; i++) {
-            var h = headings[i];
-            if (rx.test((h.textContent || '').trim())) {
-              // Walk up to the direct child of <main> (never <main> itself, and never the hero search container)
-              var directChild = h;
-              while (directChild && directChild.parentElement !== mainEl) {
-                directChild = directChild.parentElement;
-              }
-              if (directChild && directChild !== mainEl && !directChild.querySelector('input[type="text"], input[type="search"]')) {
-                var innerCard = h.closest('div[class*="rounded-3xl"]') || h.closest('section');
-                if (innerCard && innerCard !== directChild) {
-                  innerCard.style.paddingTop = '1.75rem';
-                  innerCard.style.paddingBottom = '1.75rem';
-                }
-                directChild.style.marginTop = '1.25rem';
-                directChild.style.marginBottom = '0';
-                mainEl.appendChild(directChild);
-              }
-              break;
-            }
+        [popularCard, howCard].forEach(function (card) {
+          if (card) {
+            var wrapper = card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1
+              ? card.parentElement
+              : card;
+            applyUniformSectionGeometry(wrapper);
+            wrapper.style.marginTop = '1.25rem';
+            wrapper.style.marginBottom = '0';
+            card.style.paddingTop = '1.75rem';
+            card.style.paddingBottom = '1.75rem';
+            mainEl.appendChild(wrapper);
           }
         });
       }
