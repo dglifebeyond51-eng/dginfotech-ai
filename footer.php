@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Daily/Monthly Ledger & Unified FAQ
+// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger & Unified FAQ
 ?>
   </main>
 
@@ -105,17 +105,17 @@
       color: #0f172a !important;
     }
 
-    html.light header a,
-    html.light nav a,
-    body.light header a,
-    body.light nav a {
+    html.light header a:not(.bg-indigo-600),
+    html.light nav a:not(.bg-indigo-600),
+    body.light header a:not(.bg-indigo-600),
+    body.light nav a:not(.bg-indigo-600) {
       color: #1e293b !important;
     }
 
-    html.light header a:hover,
-    html.light nav a:hover,
-    body.light header a:hover,
-    body.light nav a:hover {
+    html.light header a:not(.bg-indigo-600):hover,
+    html.light nav a:not(.bg-indigo-600):hover,
+    body.light header a:not(.bg-indigo-600):hover,
+    body.light nav a:not(.bg-indigo-600):hover {
       color: #4f46e5 !important;
     }
 
@@ -323,13 +323,13 @@
     html.light h2,
     html.light h3,
     html.light h4,
-    html.light .text-white,
+    html.light .text-white:not(.bg-indigo-600),
     html.light .text-slate-100,
     html.light .text-slate-200,
     body.light h1,
     body.light h2,
     body.light h3,
-    body.light .text-white,
+    body.light .text-white:not(.bg-indigo-600),
     body.light .text-slate-100,
     body.light .text-slate-200 {
       color: #0f172a !important;
@@ -432,7 +432,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Daily/Monthly Ledger + Unified FAQ -->
+  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -440,6 +440,8 @@
       var isSyncingDom = false;
       var ledgerMode = 'daily';
       var ledgerExpanded = false;
+      var chartMetric = 'views';
+      var growthChartInstance = null;
       var videoSortTab = 'top';
       var videoFormatTab = 'all';
       var formatTimeframe = 'YTD';
@@ -560,6 +562,9 @@
         }
 
         syncLanguageMenuTheme(isLight);
+        if (lastAuditData) {
+          renderGrowthChartSection(lastAuditData);
+        }
       }
 
       window.applyDgTheme = applyDgTheme;
@@ -839,9 +844,10 @@
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
+        var chartWrapper = document.getElementById('dg-growth-chart-section');
         var historyWrapper = document.getElementById('dg-daily-history-section');
         var faqWrapper = locateAndWidenFaqWrapper();
-        var anchorEl = historyWrapper || faqWrapper;
+        var anchorEl = chartWrapper || historyWrapper || faqWrapper;
 
         var container = document.getElementById('dg-format-videos-section');
         if (!container) {
@@ -1075,6 +1081,159 @@
         });
       }
 
+      // Interactive 30-Day Growth Trend Chart (Chart.js) using payload.history.daily
+      function renderGrowthChartSection(payload) {
+        if (!payload || !payload.ok || !payload.channel || !payload.history) return;
+        if (typeof window.Chart === 'undefined') return;
+        var dailyRows = Array.isArray(payload.history.daily) ? payload.history.daily : [];
+        if (dailyRows.length < 2) return;
+
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var historyWrapper = document.getElementById('dg-daily-history-section');
+        var faqWrapper = locateAndWidenFaqWrapper();
+        var anchorEl = historyWrapper || faqWrapper;
+
+        var container = document.getElementById('dg-growth-chart-section');
+        if (!container) {
+          container = document.createElement('section');
+          container.id = 'dg-growth-chart-section';
+          container.className = 'w-full mx-auto pt-6 pb-2';
+          if (anchorEl && anchorEl.parentNode) {
+            anchorEl.parentNode.insertBefore(container, anchorEl);
+          } else {
+            mainEl.appendChild(container);
+          }
+        }
+        applyUniformSectionGeometry(container);
+
+        var ordered = dailyRows.slice(0, 30).reverse();
+        var labels = ordered.map(function (r) { return r.date; });
+
+        var seriesData = [];
+        var seriesLabel = '';
+        var strokeColor = '#6366f1';
+        var fillColor = 'rgba(99, 102, 241, 0.16)';
+
+        if (chartMetric === 'subscribers') {
+          seriesLabel = 'Total Subscribers';
+          strokeColor = '#38bdf8';
+          fillColor = 'rgba(56, 189, 248, 0.16)';
+          seriesData = ordered.map(function (r) { return Number(r.subscribers || 0); });
+        } else if (chartMetric === 'earnings') {
+          seriesLabel = 'Estimated Daily Earnings (USD)';
+          strokeColor = '#10b981';
+          fillColor = 'rgba(16, 185, 129, 0.16)';
+          seriesData = ordered.map(function (r) { return Number(r.estimatedEarnings || 0); });
+        } else {
+          seriesLabel = 'Daily Views Gained';
+          strokeColor = '#818cf8';
+          fillColor = 'rgba(129, 140, 248, 0.18)';
+          seriesData = ordered.map(function (r) { return Number(r.viewsChange || 0); });
+        }
+
+        function metricBtnCls(active) {
+          return active
+            ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow cursor-pointer'
+            : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition cursor-pointer';
+        }
+
+        var chName = escHtml(payload.channel.title || 'Channel');
+        container.innerHTML =
+          '<div class="w-full rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-4">' +
+            '<div class="flex flex-wrap items-start justify-between gap-3">' +
+              '<div>' +
+                '<h2 class="text-lg sm:text-xl font-extrabold text-white">' +
+                  chName + ' — 30-Day Growth Trend' +
+                '</h2>' +
+                '<p class="text-xs text-slate-400 mt-1">Interactive daily velocity visualization across views, subscribers &amp; estimated earnings.</p>' +
+              '</div>' +
+              '<div class="inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800">' +
+                '<button type="button" data-dg-chart-metric="views" class="' + metricBtnCls(chartMetric === 'views') + '">Daily Views</button>' +
+                '<button type="button" data-dg-chart-metric="subscribers" class="' + metricBtnCls(chartMetric === 'subscribers') + '">Subscribers</button>' +
+                '<button type="button" data-dg-chart-metric="earnings" class="' + metricBtnCls(chartMetric === 'earnings') + '">Earnings ($)</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="relative h-64 sm:h-72 w-full">' +
+              '<canvas id="dg-growth-canvas"></canvas>' +
+            '</div>' +
+          '</div>';
+
+        container.querySelectorAll('[data-dg-chart-metric]').forEach(function (btn) {
+          btn.onclick = function () {
+            chartMetric = btn.getAttribute('data-dg-chart-metric') || 'views';
+            renderGrowthChartSection(lastAuditData);
+          };
+        });
+
+        var canvas = document.getElementById('dg-growth-canvas');
+        if (!canvas) return;
+        if (growthChartInstance) {
+          try { growthChartInstance.destroy(); } catch (e) {}
+          growthChartInstance = null;
+        }
+
+        var isLight = document.documentElement.classList.contains('light') ||
+                      document.documentElement.classList.contains('light-theme');
+        var tickColor = isLight ? '#475569' : '#94a3b8';
+        var gridColor = isLight ? 'rgba(203, 213, 225, 0.5)' : 'rgba(51, 65, 85, 0.35)';
+
+        growthChartInstance = new window.Chart(canvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [{
+              label: seriesLabel,
+              data: seriesData,
+              borderColor: strokeColor,
+              backgroundColor: fillColor,
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.32,
+              pointRadius: 2.5,
+              pointHoverRadius: 5
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: function (ctx) {
+                    var v = Number(ctx.parsed.y || 0);
+                    if (chartMetric === 'earnings') {
+                      return ' ' + seriesLabel + ': $' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+                    }
+                    return ' ' + seriesLabel + ': ' + v.toLocaleString('en-US');
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                ticks: { color: tickColor, maxTicksLimit: 8, font: { size: 11 } }
+              },
+              y: {
+                grid: { color: gridColor },
+                ticks: {
+                  color: tickColor,
+                  font: { size: 11 },
+                  callback: function (val) {
+                    if (chartMetric === 'earnings') return '$' + fmtCompact(val);
+                    return fmtCompact(val);
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+
       function renderDailyHistoryLedger(payload) {
         if (!payload || !payload.ok || !payload.channel || !payload.history) return;
         var mainEl = document.querySelector('main');
@@ -1261,6 +1420,8 @@
           locateAndWidenFaqWrapper();
           var fmtEl = document.getElementById('dg-format-videos-section');
           if (fmtEl) applyUniformSectionGeometry(fmtEl);
+          var chartEl = document.getElementById('dg-growth-chart-section');
+          if (chartEl) applyUniformSectionGeometry(chartEl);
           var historyEl = document.getElementById('dg-daily-history-section');
           if (historyEl) applyUniformSectionGeometry(historyEl);
 
@@ -1319,6 +1480,7 @@
           });
 
           renderDailyHistoryLedger(payload);
+          renderGrowthChartSection(payload);
           renderFormatAndTopVideosSection(payload);
           renderUnifiedChannelFaq(payload);
           enforceTwoByTwoTrajectoryGrid();
@@ -1357,6 +1519,8 @@
         locateAndWidenFaqWrapper();
         var fmtEl = document.getElementById('dg-format-videos-section');
         if (fmtEl) applyUniformSectionGeometry(fmtEl);
+        var chartEl = document.getElementById('dg-growth-chart-section');
+        if (chartEl) applyUniformSectionGeometry(chartEl);
         var historyEl = document.getElementById('dg-daily-history-section');
         if (historyEl) applyUniformSectionGeometry(historyEl);
       });
