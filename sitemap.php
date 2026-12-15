@@ -1,5 +1,5 @@
 <?php
-// sitemap.php — Dynamic XML Sitemap Generator for dginfotech.ai (Static Pages + All Audited /channel/@handle URLs)
+// sitemap.php — Dynamic XML Sitemap Generator for dginfotech.ai (Static Pages, Directory, Comparisons & All Audited /channel/@handle URLs)
 ob_start();
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -11,33 +11,37 @@ header('Cache-Control: public, max-age=3600');
 $baseUrl = 'https://dginfotech.ai';
 $todayIso = date('Y-m-d');
 
-// 1. Core static & tool routes
+// 1. Core static, directory, comparison & tool routes
 $staticRoutes = [
-    ['loc' => $baseUrl . '/',                   'lastmod' => $todayIso, 'changefreq' => 'daily',  'priority' => '1.0'],
-    ['loc' => $baseUrl . '/revenue-estimator',  'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
-    ['loc' => $baseUrl . '/outliers-seo',       'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
-    ['loc' => $baseUrl . '/growth-forecaster',  'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
-    ['loc' => $baseUrl . '/top-channels',       'lastmod' => $todayIso, 'changefreq' => 'daily',  'priority' => '0.8'],
-    ['loc' => $baseUrl . '/niche-rpms',         'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.8'],
-    ['loc' => $baseUrl . '/top-websites',       'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.8'],
-    ['loc' => $baseUrl . '/pricing',            'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.7'],
+    ['loc' => $baseUrl . '/',                                  'lastmod' => $todayIso, 'changefreq' => 'daily',  'priority' => '1.0'],
+    ['loc' => $baseUrl . '/directory',                         'lastmod' => $todayIso, 'changefreq' => 'daily',  'priority' => '0.9'],
+    ['loc' => $baseUrl . '/compare',                           'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
+    ['loc' => $baseUrl . '/revenue-estimator',                 'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
+    ['loc' => $baseUrl . '/outliers-seo',                      'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
+    ['loc' => $baseUrl . '/growth-forecaster',                 'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
+    ['loc' => $baseUrl . '/top-channels',                      'lastmod' => $todayIso, 'changefreq' => 'daily',  'priority' => '0.8'],
+    ['loc' => $baseUrl . '/niche-benchmarks',                  'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.8'],
+    ['loc' => $baseUrl . '/top-websites',                      'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.8'],
+    ['loc' => $baseUrl . '/pricing',                           'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.7'],
+    ['loc' => $baseUrl . '/compare/@MrBeast-vs-@TSeries',      'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.7'],
+    ['loc' => $baseUrl . '/compare/@mkbhd-vs-@LinusTechTips',  'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.7'],
 ];
 
 // 2. Build a channel_id => @handle lookup map from local audit cache files (zero API quota used)
 $cachedHandlesById = [];
 $cacheDir = __DIR__ . '/cache';
 if (is_dir($cacheDir)) {
-    $files = @glob($cacheDir . '/yt_audit_*.json') ?: [];
+    $files = @glob($cacheDir . '/*.json') ?: [];
     foreach ($files as $file) {
         $raw = @file_get_contents($file);
         if (!is_string($raw) || $raw === '') continue;
         $data = json_decode($raw, true);
-        if (!is_array($data) || empty($data['ok']) || empty($data['channel'])) continue;
+        if (!is_array($data) || empty($data['channel'])) continue;
 
         $cid = trim((string)($data['channel']['id'] ?? ''));
         $handle = trim((string)($data['channel']['handle'] ?? $data['channel']['customUrl'] ?? ''));
         if ($cid !== '' && $handle !== '') {
-            if ($handle[0] !== '@') {
+            if ($handle[0] !== '@' && strpos($handle, 'UC') !== 0) {
                 $handle = '@' . ltrim($handle, '@');
             }
             $cachedHandlesById[$cid] = $handle;

@@ -10,6 +10,9 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Dynamic XML Sitemap for Google Search Console
 RewriteRule ^sitemap\.xml$ /sitemap.php [L]
 
+RewriteRule ^directory/?$ directory.php [L,QSA]
+RewriteRule ^directory/page/([0-9]+)/?$ directory.php?page=$1 [L,QSA]
+
 RewriteRule ^compare/?$ compare.php [L,QSA]
 RewriteRule ^compare/([^/]+)/?$ compare.php?pair=$1 [L,QSA]
 

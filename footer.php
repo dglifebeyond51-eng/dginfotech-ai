@@ -20,6 +20,7 @@
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">Creator Tools</h3>
           <ul class="space-y-2 text-xs sm:text-sm">
             <li><a href="/" class="hover:text-indigo-400 transition">Channel Audit &amp; Analyzer</a></li>
+            <li><a href="/compare" class="hover:text-indigo-400 transition">Compare Channels Side-by-Side</a></li>
             <li><a href="/revenue-estimator" class="hover:text-indigo-400 transition">YouTube Revenue &amp; RPM Estimator</a></li>
             <li><a href="/outliers-seo" class="hover:text-indigo-400 transition">Viral Outliers &amp; SEO Scanner</a></li>
             <li><a href="/growth-forecaster" class="hover:text-indigo-400 transition">1/3/5-Year Growth Forecaster</a></li>
@@ -29,8 +30,9 @@
         <div>
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">Rankings &amp; Intelligence</h3>
           <ul class="space-y-2 text-xs sm:text-sm">
+            <li><a href="/directory" class="hover:text-indigo-400 transition">Audited Channels Directory</a></li>
             <li><a href="/top-channels" class="hover:text-indigo-400 transition">Top YouTube Channels</a></li>
-            <li><a href="/niche-rpms" class="hover:text-indigo-400 transition">Niche &amp; Country RPM Benchmarks</a></li>
+            <li><a href="/niche-benchmarks" class="hover:text-indigo-400 transition">Niche &amp; Country RPM Benchmarks</a></li>
             <li><a href="/top-websites" class="hover:text-indigo-400 transition">Live Domain &amp; Website Checker</a></li>
           </ul>
         </div>
@@ -41,7 +43,7 @@
             <li><a href="/login" class="hover:text-indigo-400 transition">Sign In / Create Free Account</a></li>
             <li><a href="/dashboard" class="hover:text-indigo-400 transition">Creator Dashboard</a></li>
             <li><a href="/pricing" class="hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
-            <li><a href="/privacy" class="hover:text-indigo-400 transition">Privacy Policy</a></li>
+            <li><a href="/privacy-policy" class="hover:text-indigo-400 transition">Privacy Policy</a></li>
             <li><a href="/terms" class="hover:text-indigo-400 transition">Terms of Service</a></li>
           </ul>
         </div>
