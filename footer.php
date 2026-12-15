@@ -1386,16 +1386,15 @@
           '</div>';
       }
 
-      // Finds the exact card element for a static heading (without ever grabbing the hero search box or audit results container)
+      // Finds the exact block for a static heading (works whether or not it has an outer rounded border)
       function findStandaloneStaticCard(mainEl, regex) {
         var headings = mainEl.querySelectorAll('h2, h3');
         for (var i = 0; i < headings.length; i++) {
           var h = headings[i];
           if (regex.test((h.textContent || '').trim())) {
             var cur = h.parentElement;
-            var bestCard = null;
+            var bestBlock = null;
             while (cur && cur !== mainEl) {
-              // Stop if this ancestor also contains the search input or the dynamic audit sections
               if (
                 cur.querySelector('input[type="text"], input[type="search"]') ||
                 cur.querySelector('#dg-format-videos-section, #dg-daily-history-section, #dg-unified-faq-wrapper') ||
@@ -1404,12 +1403,16 @@
               ) {
                 break;
               }
-              if (cur.tagName === 'SECTION' || (cur.className && cur.className.indexOf('rounded-') !== -1)) {
-                bestCard = cur;
+              if (
+                cur.tagName === 'SECTION' ||
+                (cur.className && (cur.className.indexOf('rounded-') !== -1 || cur.className.indexOf('space-y-') !== -1 || cur.className.indexOf('mt-') !== -1)) ||
+                (cur.parentElement && cur.parentElement.querySelector('input[type="text"], input[type="search"]'))
+              ) {
+                bestBlock = cur;
               }
               cur = cur.parentElement;
             }
-            return bestCard;
+            return bestBlock || h.parentElement;
           }
         }
         return null;
@@ -1438,14 +1441,16 @@
 
         [popularCard, howCard].forEach(function (card) {
           if (card) {
-            var wrapper = card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1
+            var wrapper = card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1 && !card.parentElement.querySelector('input')
               ? card.parentElement
               : card;
             applyUniformSectionGeometry(wrapper);
             wrapper.style.marginTop = '1.25rem';
             wrapper.style.marginBottom = '0';
-            card.style.paddingTop = '1.75rem';
-            card.style.paddingBottom = '1.75rem';
+            if (card.className && card.className.indexOf('rounded-') !== -1) {
+              card.style.paddingTop = '1.75rem';
+              card.style.paddingBottom = '1.75rem';
+            }
             mainEl.appendChild(wrapper);
           }
         });
