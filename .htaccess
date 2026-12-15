@@ -10,6 +10,9 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Dynamic XML Sitemap for Google Search Console
 RewriteRule ^sitemap\.xml$ /sitemap.php [L]
 
+RewriteRule ^compare/?$ compare.php [L,QSA]
+RewriteRule ^compare/([^/]+)/?$ compare.php?pair=$1 [L,QSA]
+
 # Clean shareable channel audit URLs: /channel/@handle or /channel/UCxxxxxxxx
 RewriteRule ^channel/([^/]+)/?$ /index.php?q=$1 [L,QSA]
 
