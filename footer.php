@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger & Unified FAQ
+// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger, Unified FAQ & Layout Ordering
 ?>
   </main>
 
@@ -432,7 +432,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ -->
+  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ + Bottom Section Ordering -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -1412,6 +1412,57 @@
           '</div>';
       }
 
+      // Pushes "Popular YouTube Channels to Inspect" & "How dginfotech.ai Audits YouTube Channels" below all channel audit sections
+      function moveStaticHomepageBlocksToBottom() {
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var faqWrapper = document.getElementById('dg-unified-faq-wrapper');
+        var historyWrapper = document.getElementById('dg-daily-history-section');
+        var chartWrapper = document.getElementById('dg-growth-chart-section');
+        var fmtWrapper = document.getElementById('dg-format-videos-section');
+        var bottomAnchor = faqWrapper || historyWrapper || chartWrapper || fmtWrapper;
+        if (!bottomAnchor || !bottomAnchor.parentNode) return;
+
+        var targetRegexes = [
+          /Popular\s+YouTube\s+Channels\s+to\s+Inspect/i,
+          /How\s+dginfotech\.ai\s+Audits\s+YouTube\s+Channels/i
+        ];
+
+        var blocksToMove = [];
+        targetRegexes.forEach(function (rx) {
+          var headings = mainEl.querySelectorAll('h2, h3');
+          for (var i = 0; i < headings.length; i++) {
+            if (rx.test((headings[i].textContent || '').trim())) {
+              var el = headings[i];
+              var candidate = null;
+              while (el && el !== mainEl && el !== bottomAnchor.parentNode) {
+                if (el.parentNode === bottomAnchor.parentNode) {
+                  candidate = el;
+                  break;
+                }
+                el = el.parentElement;
+              }
+              if (!candidate) {
+                candidate = headings[i].closest('section') || headings[i].parentElement;
+              }
+              if (candidate && candidate !== bottomAnchor && blocksToMove.indexOf(candidate) === -1) {
+                blocksToMove.push(candidate);
+              }
+              break;
+            }
+          }
+        });
+
+        blocksToMove.forEach(function (blk) {
+          if (blk.parentNode === bottomAnchor.parentNode) {
+            bottomAnchor.parentNode.appendChild(blk);
+          } else {
+            mainEl.appendChild(blk);
+          }
+        });
+      }
+
       function syncAuditUiSafely(payload) {
         if (isSyncingDom) return;
         isSyncingDom = true;
@@ -1484,6 +1535,7 @@
           renderFormatAndTopVideosSection(payload);
           renderUnifiedChannelFaq(payload);
           enforceTwoByTwoTrajectoryGrid();
+          moveStaticHomepageBlocksToBottom();
         } finally {
           isSyncingDom = false;
         }
