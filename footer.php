@@ -1428,7 +1428,7 @@
           '</div>';
       }
 
-      // Pushes "Popular YouTube Channels to Inspect" & "How dginfotech.ai Audits YouTube Channels" below all channel audit sections with uniform spacing
+      // Pushes "Popular YouTube Channels to Inspect" & "How dginfotech.ai Audits YouTube Channels" below all channel audit sections while preserving card inner padding
       function moveStaticHomepageBlocksToBottom() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1473,8 +1473,10 @@
         blocksToMove.forEach(function (blk) {
           blk.style.marginTop = '1.25rem';
           blk.style.marginBottom = '0';
-          blk.style.paddingTop = '0';
-          blk.style.paddingBottom = '0';
+          if (blk.className && blk.className.indexOf('border') !== -1) {
+            blk.style.paddingTop = '1.75rem';
+            blk.style.paddingBottom = '1.75rem';
+          }
           if (blk.parentNode === bottomAnchor.parentNode) {
             bottomAnchor.parentNode.appendChild(blk);
           } else {
