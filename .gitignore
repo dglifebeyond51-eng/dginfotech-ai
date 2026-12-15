@@ -1,0 +1,19 @@
+cd /Users/dg/Desktop/dginfotech
+
+git init
+git branch -M main
+
+cat << 'EOF' > .gitignore
+config.php
+.env
+/cache/
+/cache/*
+/uploads/
+*.log
+.DS_Store
+EOF
+
+git add .
+git commit -m "v1.0.0: Baseline production release (open access, dynamic sitemap, SEO meta)"
+git tag -a v1.0.0 -m "Stable production baseline v1.0.0"
+client_secret*.json

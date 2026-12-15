@@ -1,0 +1,650 @@
+<?php
+// header.php — Locked-in two-row responsive header, Admin badge, Language Pill, Dark/Light Theme & Activity Logger
+require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/activity-logger.php';
+
+$user = currentUser();
+$isAdmin = isAdminUser($user);
+
+$requestPath = parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/';
+$cleanSlug = rtrim($requestPath, '/');
+if ($cleanSlug === '' or $cleanSlug === '/index.php') {
+    $cleanSlug = '/';
+} else {
+    $cleanSlug = preg_replace('/\.php$/i', '', $cleanSlug);
+}
+
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
+    if ($cleanSlug !== '/admin' and $cleanSlug !== '/logout') {
+        $qParam = trim((string)($_GET['q'] ?? $_GET['domain'] ?? $_GET['slug'] ?? ''));
+        $detail = $qParam !== '' ? ('Queried: ' . $qParam) : 'Viewed page';
+        logUserActivity('page_view', $cleanSlug, $detail, $user);
+    }
+}
+
+$detectedCountry = strtoupper(trim((string)(
+    $_SERVER['HTTP_CF_IPCOUNTRY']
+    ?? $_SERVER['GEOIP_COUNTRY_CODE']
+    ?? $_SERVER['HTTP_X_COUNTRY_CODE']
+    ?? ''
+)));
+
+$seoCatalog = [
+    '/' => [
+        'title' => 'dginfotech.ai — Free YouTube Channel Audit, Revenue & Outlier Intelligence',
+        'description' => 'Audit any YouTube channel with live YouTube Data API v3 metrics, 1–5 year subscriber projections, viral outlier detection, SEO scores, and RPM earnings.',
+        'robots' => 'index, follow',
+    ],
+    '/revenue-estimator' => [
+        'title' => 'YouTube Revenue & RPM Calculator (India & Global) | dginfotech.ai',
+        'description' => 'Estimate monthly and annual YouTube AdSense earnings by niche, country RPM, and views per video with our free interactive calculator.',
+        'robots' => 'index, follow',
+    ],
+    '/outliers-seo' => [
+        'title' => 'YouTube Outlier Video Finder & Title/Tag SEO Analyzer | dginfotech.ai',
+        'description' => 'Discover 3x–10x viral outlier videos on any YouTube channel and score titles, tags, and descriptions for higher click-through rates.',
+        'robots' => 'index, follow',
+    ],
+    '/growth-forecaster' => [
+        'title' => 'YouTube Subscriber & View Growth Forecaster (1–5 Years) | dginfotech.ai',
+        'description' => 'Model 1-year, 3-year, and 5-year YouTube channel subscriber and view milestones based on live upload velocity and engagement.',
+        'robots' => 'index, follow',
+    ],
+    '/top-websites' => [
+        'title' => 'Live Domain Status, SSL & Website Authority Checker | dginfotech.ai',
+        'description' => 'Run instant HTTP response, DNS, SSL certificate, and server header checks on any domain alongside top digital benchmarks.',
+        'robots' => 'index, follow',
+    ],
+    '/niche-benchmarks' => [
+        'title' => 'Highest Paying YouTube Niches, CPM & Engagement Benchmarks | dginfotech.ai',
+        'description' => 'Compare average CPM, ad RPM, engagement rates, and monetization benchmarks across top YouTube creator categories.',
+        'robots' => 'index, follow',
+    ],
+    '/top-channels' => [
+        'title' => 'YouTube Top Charts, Countries & Categories Leaderboard | dginfotech.ai',
+        'description' => 'Explore most subscribed YouTube channels globally, by country, and across 12 creator categories with live subscriber and view counts.',
+        'robots' => 'index, follow',
+    ],
+];
+
+$isPrivatePage = in_array($cleanSlug, ['/login', '/signup', '/dashboard', '/admin', '/logout'], true);
+$meta = $seoCatalog[$cleanSlug] ?? [
+    'title' => $pageTitle ?? 'dginfotech.ai — YouTube & Digital Intelligence Platform',
+    'description' => $pageDescription ?? 'Real-time YouTube channel intelligence, outlier detection, and domain diagnostics.',
+    'robots' => $isPrivatePage ? 'noindex, nofollow' : 'index, follow',
+];
+
+$canonicalUrl = 'https://dginfotech.ai' . ($cleanSlug === '/' ? '/' : $cleanSlug);
+
+if (str_starts_with($cleanSlug, '/top-channels')) {
+    $canonicalUrl = 'https://dginfotech.ai' . $cleanSlug;
+    if (!empty($pageTitle)) {
+        $meta['title'] = $pageTitle;
+    }
+    if (!empty($pageDescription)) {
+        $meta['description'] = $pageDescription;
+    }
+    $meta['robots'] = 'index, follow';
+}
+
+$navItems = [
+    '/' => ['label' => 'Home', 'mobile' => 'Home'],
+    '/revenue-estimator' => ['label' => 'Revenue Estimator', 'mobile' => 'Revenue'],
+    '/outliers-seo' => ['label' => 'Outliers & SEO', 'mobile' => 'Outliers & SEO'],
+    '/growth-forecaster' => ['label' => 'Growth Forecaster', 'mobile' => 'Forecaster'],
+    '/top-channels' => ['label' => 'Top Channels', 'mobile' => 'Top Channels'],
+    '/niche-benchmarks' => ['label' => 'Niche RPMs', 'mobile' => 'Niche RPMs'],
+];
+
+$languages = [
+    'en' => ['short' => 'English',    'full' => 'English'],
+    'hi' => ['short' => 'हिन्दी',      'full' => 'हिन्दी (Hindi)'],
+    'mr' => ['short' => 'मराठी',       'full' => 'मराठी (Marathi)'],
+    'es' => ['short' => 'Español',    'full' => 'Español'],
+    'pt' => ['short' => 'Português',  'full' => 'Português'],
+    'fr' => ['short' => 'Français',   'full' => 'Français'],
+    'de' => ['short' => 'Deutsch',    'full' => 'Deutsch'],
+    'ja' => ['short' => '日本語',      'full' => '日本語 (Japanese)'],
+    'tr' => ['short' => 'Türkçe',     'full' => 'Türkçe'],
+    'ar' => ['short' => 'العربية',    'full' => 'العربية (Arabic)'],
+];
+
+$faviconVer = @filemtime(__DIR__ . '/favicon.svg') ?: '2';
+?>
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><?php
+$hasChannelHead = false;
+if (file_exists(__DIR__ . '/seo-channel-meta.php')) {
+    require_once __DIR__ . '/seo-channel-meta.php';
+    if (function_exists('dgRenderDynamicChannelHeadTags')) {
+        $hasChannelHead = dgRenderDynamicChannelHeadTags();
+    }
+}
+if (!$hasChannelHead):
+?>
+  <!-- KEEP YOUR ORIGINAL <title> AND <meta name="description"> LINES HERE -->
+<?php endif; ?>
+</title>
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2">
+<link rel="alternate icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='url(%23g)'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='sans-serif' font-size='26' font-weight='900'%3EDG%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="/favicon.svg?v=2">
+
+  <meta name="description" content="<?= htmlspecialchars($meta['description'], ENT_QUOTES, 'UTF-8') ?>">
+  <meta name="robots" content="<?= htmlspecialchars($meta['robots'], ENT_QUOTES, 'UTF-8') ?>">
+  <link rel="canonical" href="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
+
+  <!-- Prevent theme flicker before first paint -->
+  <script>
+    (function () {
+      try {
+        var savedTheme = localStorage.getItem('dg_theme');
+        if (savedTheme === 'light') {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light-theme');
+        }
+      } catch (e) {}
+    })();
+  </script>
+
+  <!-- Favicons & App Icons -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<?= $faviconVer ?>">
+  <link rel="shortcut icon" href="/favicon.svg?v=<?= $faviconVer ?>">
+  <link rel="apple-touch-icon" href="/favicon.svg?v=<?= $faviconVer ?>">
+  <meta name="theme-color" id="meta-theme-color" content="#090d16">
+
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="dginfotech.ai">
+  <meta property="og:title" content="<?= htmlspecialchars($meta['title'], ENT_QUOTES, 'UTF-8') ?>">
+  <meta property="og:description" content="<?= htmlspecialchars($meta['description'], ENT_QUOTES, 'UTF-8') ?>">
+  <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
+
+  <!-- Structured Data (WebSite + SoftwareApplication) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "name": "dginfotech.ai",
+        "url": "https://dginfotech.ai/",
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://dginfotech.ai/?q={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "name": "dginfotech.ai YouTube Intelligence Suite",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    ]
+  }
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #google_translate_element {
+      position: fixed;
+      left: -9999px;
+      top: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .goog-te-banner-frame.skiptranslate,
+    iframe.skiptranslate,
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    .VIpgJd-ZVi9od-ORHb-OEVmcd,
+    .VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
+      display: none !important;
+    }
+    body {
+      top: 0px !important;
+    }
+  </style>
+</head>
+<body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200">
+  <div id="google_translate_element" aria-hidden="true"></div>
+
+  <header class="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
+    <!-- Row 1: Brand Logo Lockup + Theme Switcher + Auth/Admin Buttons -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <a href="/" class="notranslate flex items-center gap-2.5 sm:gap-3 shrink-0 group" aria-label="dginfotech.ai Home">
+        <span class="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 group-hover:scale-105 transition-all duration-200">
+          <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 46 L22 37 L30 42 L48 25" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="31" y="40" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-weight="900" font-size="25" letter-spacing="-1" fill="#ffffff">DG</text>
+            <circle cx="51" cy="15" r="4.2" fill="#34d399"/>
+          </svg>
+        </span>
+
+        <span class="flex flex-col leading-none whitespace-nowrap">
+          <span class="dg-brand-name text-[15px] sm:text-xl font-extrabold tracking-tight text-white flex items-center">
+            <span>dginfotech</span><span class="dg-brand-ai bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">.ai</span>
+          </span>
+          <span class="dg-brand-sub hidden sm:block text-[10px] font-semibold tracking-widest uppercase text-slate-400 mt-0.5 group-hover:text-indigo-300 transition">
+            Creator &amp; Web Intelligence
+          </span>
+        </span>
+      </a>
+
+      <!-- Right Controls: Theme Toggle + Auth / Admin -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <button
+          type="button"
+          data-theme-toggle
+          aria-label="Switch between Dark and Light mode"
+          title="Switch Dark / Light Mode"
+          class="hidden sm:flex px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition items-center gap-1.5 text-xs font-semibold"
+        >
+          <svg data-theme-sun class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+          </svg>
+          <svg data-theme-moon class="w-4 h-4 text-indigo-600 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+          </svg>
+          <span data-theme-label>Light</span>
+        </button>
+
+        <?php if ($user): ?>
+          <?php if ($isAdmin): ?>
+            <a href="/admin" class="px-3 py-1 sm:py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm transition">
+              Admin
+            </a>
+          <?php else: ?>
+            <a href="/dashboard" class="px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold transition max-w-[90px] sm:max-w-none truncate">
+              <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>
+            </a>
+          <?php endif; ?>
+          <a href="/logout" class="dg-signin-link px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm font-medium transition">
+            Logout
+          </a>
+        <?php else: ?>
+          <a href="/login" class="dg-signin-link px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 text-xs sm:text-sm font-medium whitespace-nowrap transition">
+            Sign In
+          </a>
+          <a href="/signup" class="px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/20 whitespace-nowrap transition">
+            Sign Up
+          </a>
+        <?php endif; ?>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          type="button"
+          id="mobile-menu-toggle"
+          aria-expanded="false"
+          aria-controls="mobile-tools-drawer"
+          aria-label="Toggle language, theme and extra links"
+          class="lg:hidden p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 2 (Desktop): Dedicated Single-Line Pill Bar Below Logo + Identical Pill Language Switcher -->
+    <div class="hidden lg:block border-t border-slate-800/70 bg-slate-950/40">
+      <div class="max-w-7xl mx-auto px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
+        <nav aria-label="Primary tools navigation" class="flex items-center gap-2 flex-wrap">
+          <?php foreach ($navItems as $href => $item):
+            $isActive = ($href === '/') ? ($cleanSlug === '/') : str_starts_with($cleanSlug, $href);
+            $classes = $isActive
+              ? 'px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30'
+              : 'dg-nav-pill px-4 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm font-medium whitespace-nowrap transition';
+          ?>
+            <a href="<?= $href ?>" class="<?= $classes ?>"><?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?></a>
+          <?php endforeach; ?>
+          <a href="/top-websites" class="<?= str_starts_with($cleanSlug, '/top-websites') ? 'px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-4 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm font-medium whitespace-nowrap transition' ?>">
+            Top Websites
+          </a>
+        </nav>
+
+        <!-- Custom Language Pill Button (Matches Nav Pills Exactly) + Popover Dropdown -->
+        <div class="relative shrink-0 notranslate" data-lang-dropdown>
+          <button
+            type="button"
+            data-lang-trigger
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            class="dg-nav-pill px-4 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-2"
+          >
+            <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path stroke-linecap="round" d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18"></path>
+            </svg>
+            <span data-lang-current>English</span>
+            <svg class="w-3.5 h-3.5 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div
+            data-lang-menu
+            role="listbox"
+            class="dg-lang-menu hidden absolute right-0 mt-2 w-48 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl py-1.5 z-50"
+          >
+            <?php foreach ($languages as $code => $langMeta): ?>
+              <button
+                type="button"
+                role="option"
+                data-lang-option="<?= $code ?>"
+                data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>"
+                class="w-full text-left px-3.5 py-2 text-xs sm:text-sm text-slate-200 hover:bg-indigo-600/15 hover:text-indigo-400 flex items-center justify-between transition"
+              >
+                <span><?= htmlspecialchars($langMeta['full'], ENT_QUOTES, 'UTF-8') ?></span>
+                <span data-lang-check class="hidden text-indigo-400 font-bold">&#10003;</span>
+              </button>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2 (Mobile): 3x2 Pill Grid -->
+    <nav aria-label="Mobile tools navigation" class="lg:hidden border-t border-slate-800/70 px-3 py-2 grid grid-cols-3 gap-1.5">
+      <?php foreach ($navItems as $href => $item):
+        $isActive = ($href === '/') ? ($cleanSlug === '/') : str_starts_with($cleanSlug, $href);
+        $classes = $isActive
+          ? 'text-center px-2 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold truncate shadow-sm shadow-indigo-500/20'
+          : 'dg-nav-pill text-center px-2 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 hover:text-white text-[11px] font-medium truncate';
+      ?>
+        <a href="<?= $href ?>" class="<?= $classes ?>"><?= htmlspecialchars($item['mobile'], ENT_QUOTES, 'UTF-8') ?></a>
+      <?php endforeach; ?>
+    </nav>
+
+    <!-- Mobile Expandable Drawer -->
+    <div id="mobile-tools-drawer" class="hidden lg:hidden border-t border-slate-800 bg-[#0b101d] px-3 py-3 space-y-2.5">
+      <div class="grid grid-cols-2 gap-2">
+        <div class="relative notranslate" data-lang-dropdown>
+          <button
+            type="button"
+            data-lang-trigger
+            aria-haspopup="listbox"
+            aria-expanded="false"
+            class="dg-nav-pill w-full px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between gap-1.5"
+          >
+            <span class="inline-flex items-center gap-1.5 truncate">
+              <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path stroke-linecap="round" d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18"></path>
+              </svg>
+              <span data-lang-current class="truncate">English</span>
+            </span>
+            <svg class="w-3.5 h-3.5 opacity-75 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </button>
+
+          <div
+            data-lang-menu
+            role="listbox"
+            class="dg-lang-menu hidden absolute left-0 mt-1.5 w-48 rounded-xl bg-slate-900 border border-slate-800 shadow-2xl py-1 z-50 max-h-60 overflow-y-auto"
+          >
+            <?php foreach ($languages as $code => $langMeta): ?>
+              <button
+                type="button"
+                role="option"
+                data-lang-option="<?= $code ?>"
+                data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>"
+                class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-indigo-600/15 hover:text-indigo-400 flex items-center justify-between transition"
+              >
+                <span><?= htmlspecialchars($langMeta['full'], ENT_QUOTES, 'UTF-8') ?></span>
+                <span data-lang-check class="hidden text-indigo-400 font-bold">&#10003;</span>
+              </button>
+            <?php endforeach; ?>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          data-theme-toggle
+          class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between"
+        >
+          <span>Theme</span>
+          <span class="inline-flex items-center gap-1.5 text-indigo-400">
+            <svg data-theme-sun class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
+            </svg>
+            <svg data-theme-moon class="w-4 h-4 text-indigo-600 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"></path>
+            </svg>
+            <span data-theme-label>Light</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <a href="/top-websites" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top Websites Checker</a>
+        <a href="/top-channels/india" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top YouTubers India</a>
+        <a href="/top-channels/united-states" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top YouTubers US</a>
+        <a href="/top-channels/top-100" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top 100 Global Chart</a>
+      </div>
+    </div>
+  </header>
+
+  <script>
+    (function () {
+      var SERVER_COUNTRY = <?= json_encode($detectedCountry) ?>;
+      var SUPPORTED_LANGS = ['en', 'hi', 'mr', 'es', 'pt', 'fr', 'de', 'ja', 'tr', 'ar'];
+
+      var toggle = document.getElementById('mobile-menu-toggle');
+      var drawer = document.getElementById('mobile-tools-drawer');
+      if (toggle && drawer) {
+        toggle.addEventListener('click', function () {
+          var isHidden = drawer.classList.toggle('hidden');
+          toggle.setAttribute('aria-expanded', String(!isHidden));
+        });
+      }
+
+      var themeBtns = document.querySelectorAll('[data-theme-toggle]');
+      var sunIcons = document.querySelectorAll('[data-theme-sun]');
+      var moonIcons = document.querySelectorAll('[data-theme-moon]');
+      var themeLabels = document.querySelectorAll('[data-theme-label]');
+      var metaTheme = document.getElementById('meta-theme-color');
+
+      function syncThemeUI() {
+        var isLight = document.documentElement.classList.contains('light-theme');
+        sunIcons.forEach(function (el) { el.classList.toggle('hidden', isLight); });
+        moonIcons.forEach(function (el) { el.classList.toggle('hidden', !isLight); });
+        themeLabels.forEach(function (el) {
+          el.textContent = isLight ? 'Dark' : 'Light';
+        });
+        if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f8fafc' : '#090d16');
+      }
+
+      syncThemeUI();
+
+      themeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var isNowLight = document.documentElement.classList.toggle('light-theme');
+          document.documentElement.classList.toggle('dark', !isNowLight);
+          try {
+            localStorage.setItem('dg_theme', isNowLight ? 'light' : 'dark');
+          } catch (e) {}
+          syncThemeUI();
+        });
+      });
+
+      var dropdowns = document.querySelectorAll('[data-lang-dropdown]');
+      dropdowns.forEach(function (dd) {
+        var trigger = dd.querySelector('[data-lang-trigger]');
+        var menu = dd.querySelector('[data-lang-menu]');
+        if (trigger && menu) {
+          trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var wasHidden = menu.classList.contains('hidden');
+            document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
+            document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+            if (wasHidden) {
+              menu.classList.remove('hidden');
+              trigger.setAttribute('aria-expanded', 'true');
+            }
+          });
+        }
+      });
+
+      document.addEventListener('click', function () {
+        document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
+        document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+      });
+
+      function detectInitialLang() {
+        try {
+          var saved = localStorage.getItem('dg_lang');
+          if (saved && SUPPORTED_LANGS.indexOf(saved) !== -1) return saved;
+        } catch (e) {}
+
+        var navLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
+        var primaryNav = navLang.split('-')[0];
+        if (SUPPORTED_LANGS.indexOf(primaryNav) !== -1 && primaryNav !== 'en') {
+          return primaryNav;
+        }
+
+        var tz = '';
+        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+
+        var countryToLang = {
+          'ES': 'es', 'MX': 'es', 'AR': 'es', 'CO': 'es', 'CL': 'es', 'PE': 'es',
+          'BR': 'pt', 'PT': 'pt',
+          'FR': 'fr',
+          'DE': 'de', 'AT': 'de', 'CH': 'de',
+          'JP': 'ja',
+          'TR': 'tr',
+          'SA': 'ar', 'AE': 'ar', 'EG': 'ar'
+        };
+
+        if (SERVER_COUNTRY && countryToLang[SERVER_COUNTRY]) {
+          return countryToLang[SERVER_COUNTRY];
+        }
+        if (tz.indexOf('Tokyo') !== -1) return 'ja';
+        if (tz.indexOf('Sao_Paulo') !== -1) return 'pt';
+        if (tz.indexOf('Madrid') !== -1 || tz.indexOf('Mexico_City') !== -1) return 'es';
+        if (tz.indexOf('Paris') !== -1) return 'fr';
+        if (tz.indexOf('Berlin') !== -1) return 'de';
+        if (tz.indexOf('Istanbul') !== -1) return 'tr';
+
+        return 'en';
+      }
+
+      function syncLanguagePillUI(langCode) {
+        var shortLabel = 'English';
+        document.querySelectorAll('[data-lang-option]').forEach(function (opt) {
+          var isMatch = opt.getAttribute('data-lang-option') === langCode;
+          var check = opt.querySelector('[data-lang-check]');
+          if (check) check.classList.toggle('hidden', !isMatch);
+          opt.classList.toggle('font-bold', isMatch);
+          opt.classList.toggle('text-indigo-400', isMatch);
+          if (isMatch) {
+            shortLabel = opt.getAttribute('data-lang-short') || shortLabel;
+          }
+        });
+        document.querySelectorAll('[data-lang-current]').forEach(function (el) {
+          el.textContent = shortLabel;
+        });
+      }
+
+      function setGoogTransCookie(lang) {
+        var host = window.location.hostname;
+        var rootDomain = host.replace(/^www\./, '');
+        if (lang === 'en') {
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=' + host + ';';
+          document.cookie = 'googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/; domain=.' + rootDomain + ';';
+        } else {
+          var val = '/en/' + lang;
+          document.cookie = 'googtrans=' + val + '; path=/;';
+          document.cookie = 'googtrans=' + val + '; path=/; domain=' + host + ';';
+          document.cookie = 'googtrans=' + val + '; path=/; domain=.' + rootDomain + ';';
+        }
+      }
+
+      var currentLang = detectInitialLang();
+      syncLanguagePillUI(currentLang);
+      setGoogTransCookie(currentLang);
+
+      function triggerGoogleCombo(targetLang, retries) {
+        var combo = document.querySelector('.goog-te-combo');
+        if (combo) {
+          combo.value = targetLang;
+          combo.dispatchEvent(new Event('change'));
+          return true;
+        }
+        if (retries > 0) {
+          setTimeout(function () {
+            triggerGoogleCombo(targetLang, retries - 1);
+          }, 250);
+        } else {
+          window.location.reload();
+        }
+        return false;
+      }
+
+      function applyLanguage(newLang) {
+        if (SUPPORTED_LANGS.indexOf(newLang) === -1) newLang = 'en';
+        try { localStorage.setItem('dg_lang', newLang); } catch (e) {}
+        syncLanguagePillUI(newLang);
+        setGoogTransCookie(newLang);
+
+        document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
+
+        if (newLang === 'en') {
+          window.location.reload();
+          return;
+        }
+        triggerGoogleCombo(newLang, 12);
+      }
+
+      document.querySelectorAll('[data-lang-option]').forEach(function (opt) {
+        opt.addEventListener('click', function (e) {
+          e.stopPropagation();
+          applyLanguage(opt.getAttribute('data-lang-option'));
+        });
+      });
+
+      window.googleTranslateElementInit = function () {
+        if (window.google && google.translate) {
+          new google.translate.TranslateElement({
+            pageLanguage: 'en',
+            includedLanguages: SUPPORTED_LANGS.join(','),
+            autoDisplay: false
+          }, 'google_translate_element');
+
+          if (currentLang !== 'en') {
+            triggerGoogleCombo(currentLang, 12);
+          }
+        }
+      };
+
+      var gtScript = document.createElement('script');
+      gtScript.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
+      gtScript.async = true;
+      document.head.appendChild(gtScript);
+    })();
+  </script>
+
+  <main class="flex-1">

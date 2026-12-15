@@ -1,0 +1,1388 @@
+<?php
+// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Daily/Monthly Ledger & Unified FAQ
+?>
+  </main>
+
+  <footer class="mt-16 border-t border-slate-800/80 bg-slate-950/90 text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/80">
+        <div class="space-y-3">
+          <a href="/" class="inline-flex items-center gap-2.5 text-white font-extrabold text-lg">
+            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white text-xs font-black shadow">DG</span>
+            <span>dginfotech.ai</span>
+          </a>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+            Real-time YouTube channel intelligence, viral outlier detection, RPM monetization modeling, and multi-year milestone forecasting.
+          </p>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">Creator Tools</h3>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li><a href="/" class="hover:text-indigo-400 transition">Channel Audit &amp; Analyzer</a></li>
+            <li><a href="/revenue-estimator" class="hover:text-indigo-400 transition">YouTube Revenue &amp; RPM Estimator</a></li>
+            <li><a href="/outliers-seo" class="hover:text-indigo-400 transition">Viral Outliers &amp; SEO Scanner</a></li>
+            <li><a href="/growth-forecaster" class="hover:text-indigo-400 transition">1/3/5-Year Growth Forecaster</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">Rankings &amp; Intelligence</h3>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li><a href="/top-channels" class="hover:text-indigo-400 transition">Top YouTube Channels</a></li>
+            <li><a href="/niche-rpms" class="hover:text-indigo-400 transition">Niche &amp; Country RPM Benchmarks</a></li>
+            <li><a href="/top-websites" class="hover:text-indigo-400 transition">Live Domain &amp; Website Checker</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">Account &amp; Legal</h3>
+          <ul class="space-y-2 text-xs sm:text-sm">
+            <li><a href="/login" class="hover:text-indigo-400 transition">Sign In / Create Free Account</a></li>
+            <li><a href="/dashboard" class="hover:text-indigo-400 transition">Creator Dashboard</a></li>
+            <li><a href="/pricing" class="hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
+            <li><a href="/privacy" class="hover:text-indigo-400 transition">Privacy Policy</a></li>
+            <li><a href="/terms" class="hover:text-indigo-400 transition">Terms of Service</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        <p>&copy; <?= date('Y') ?> dginfotech.ai — Creator &amp; Web Intelligence Platform. All rights reserved.</p>
+        <p>Powered by live YouTube Data API v3 analytics.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Native Clean Accordion & 2x2 Trajectory Grid Styles -->
+  <style id="dg-unified-faq-styles">
+    .dg-faq-item summary::-webkit-details-marker {
+      display: none;
+    }
+    .dg-faq-item summary {
+      list-style: none;
+    }
+    .dg-faq-chevron {
+      transition: transform 0.2s ease;
+    }
+    .dg-faq-item[open] .dg-faq-chevron {
+      transform: rotate(180deg);
+    }
+    .dg-trajectory-2x2 {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 1rem !important;
+      width: 100% !important;
+    }
+    @media (max-width: 639px) {
+      .dg-trajectory-2x2 {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+    }
+  </style>
+
+  <!-- Master Light Mode Override Stylesheet -->
+  <style id="dg-light-theme-overrides">
+    html.light,
+    html.light body,
+    body.light,
+    html[data-theme="light"],
+    html[data-theme="light"] body {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+
+    html.light header,
+    html.light nav,
+    body.light header,
+    body.light nav,
+    html[data-theme="light"] header,
+    html[data-theme="light"] nav {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+
+    html.light header a,
+    html.light nav a,
+    body.light header a,
+    body.light nav a {
+      color: #1e293b !important;
+    }
+
+    html.light header a:hover,
+    html.light nav a:hover,
+    body.light header a:hover,
+    body.light nav a:hover {
+      color: #4f46e5 !important;
+    }
+
+    html.light [class*="bg-slate-950"],
+    html.light [class*="bg-slate-900"],
+    body.light [class*="bg-slate-950"],
+    body.light [class*="bg-slate-900"],
+    html[data-theme="light"] [class*="bg-slate-950"],
+    html[data-theme="light"] [class*="bg-slate-900"] {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+      box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    html.light [class*="bg-slate-800"],
+    body.light [class*="bg-slate-800"],
+    html[data-theme="light"] [class*="bg-slate-800"] {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    html.light [class*="from-slate-9"],
+    html.light [class*="via-indigo-950"],
+    html.light [class*="via-slate-9"],
+    html.light [class*="to-slate-9"],
+    body.light [class*="from-slate-9"],
+    body.light [class*="via-indigo-950"],
+    body.light [class*="to-slate-9"],
+    html[data-theme="light"] [class*="from-slate-9"],
+    html[data-theme="light"] [class*="via-indigo-950"],
+    html[data-theme="light"] [class*="to-slate-9"] {
+      background-image: linear-gradient(135deg, #ffffff 0%, #f1f5ff 55%, #f8fafc 100%) !important;
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+      box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    html.light a.bg-indigo-600,
+    html.light button.bg-indigo-600:not([data-lang]):not([data-locale]),
+    html.light a.from-indigo-600,
+    html.light button.from-indigo-600,
+    body.light a.bg-indigo-600,
+    body.light button.bg-indigo-600:not([data-lang]):not([data-locale]),
+    html[data-theme="light"] a.bg-indigo-600,
+    html[data-theme="light"] button.bg-indigo-600:not([data-lang]):not([data-locale]) {
+      background-image: linear-gradient(to right, #4f46e5, #7c3aed) !important;
+      color: #ffffff !important;
+    }
+
+    html.light a.bg-amber-500,
+    html.light button.bg-amber-500,
+    body.light a.bg-amber-500,
+    body.light button.bg-amber-500 {
+      color: #0f172a !important;
+    }
+
+    html.light #lang-btn,
+    html.light #language-btn,
+    html.light [id*="lang-btn"],
+    html.light [id*="lang-toggle"],
+    html.light [id*="theme-toggle"],
+    html.light #theme-btn,
+    body.light #lang-btn,
+    body.light #language-btn,
+    body.light [id*="lang-btn"],
+    body.light [id*="lang-toggle"],
+    body.light [id*="theme-toggle"],
+    body.light #theme-btn,
+    html[data-theme="light"] [id*="lang-btn"],
+    html[data-theme="light"] [id*="theme-toggle"],
+    html[data-theme="light"] #theme-btn {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    html.light #lang-menu,
+    html.light #language-menu,
+    html.light #lang-dropdown,
+    html.light #language-dropdown,
+    html.light [id*="lang-menu"],
+    html.light [id*="lang-dropdown"],
+    html.light [id*="language-menu"],
+    html.light [id*="language-dropdown"],
+    html.light [class*="lang-menu"],
+    html.light [class*="lang-dropdown"],
+    html.light header [role="menu"],
+    html.light header .dropdown-menu,
+    html.light nav [role="menu"],
+    body.light #lang-menu,
+    body.light #language-menu,
+    body.light #lang-dropdown,
+    body.light [id*="lang-menu"],
+    body.light [id*="lang-dropdown"],
+    body.light header [role="menu"],
+    html[data-theme="light"] #lang-menu,
+    html[data-theme="light"] #lang-dropdown,
+    html[data-theme="light"] [id*="lang-menu"],
+    html[data-theme="light"] [id*="lang-dropdown"],
+    html[data-theme="light"] header [role="menu"] {
+      background: #ffffff !important;
+      background-color: #ffffff !important;
+      background-image: none !important;
+      color: #0f172a !important;
+      border: 1px solid #cbd5e1 !important;
+      box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.16) !important;
+    }
+
+    html.light #lang-menu a,
+    html.light #lang-menu button,
+    html.light #language-menu a,
+    html.light #language-menu button,
+    html.light #lang-dropdown a,
+    html.light #lang-dropdown button,
+    html.light [id*="lang-menu"] a,
+    html.light [id*="lang-menu"] button,
+    html.light [id*="lang-dropdown"] a,
+    html.light [id*="lang-dropdown"] button,
+    html.light [id*="language-menu"] button,
+    html.light [id*="language-dropdown"] button,
+    html.light header [role="menu"] a,
+    html.light header [role="menu"] button,
+    body.light [id*="lang-menu"] button,
+    body.light [id*="lang-dropdown"] button,
+    html[data-theme="light"] [id*="lang-menu"] button,
+    html[data-theme="light"] [id*="lang-dropdown"] button {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      color: #0f172a !important;
+    }
+
+    html.light #lang-menu *,
+    html.light #language-menu *,
+    html.light #lang-dropdown *,
+    html.light #language-dropdown *,
+    html.light [id*="lang-menu"] *,
+    html.light [id*="lang-dropdown"] *,
+    html.light [id*="language-menu"] *,
+    html.light [id*="language-dropdown"] *,
+    html.light [class*="lang-menu"] *,
+    html.light [class*="lang-dropdown"] *,
+    html.light header [role="menu"] *,
+    html.light nav [role="menu"] *,
+    body.light #lang-menu *,
+    body.light #lang-dropdown *,
+    body.light [id*="lang-menu"] *,
+    body.light [id*="lang-dropdown"] *,
+    body.light header [role="menu"] *,
+    html[data-theme="light"] #lang-menu *,
+    html[data-theme="light"] #lang-dropdown *,
+    html[data-theme="light"] [id*="lang-menu"] *,
+    html[data-theme="light"] [id*="lang-dropdown"] *,
+    html[data-theme="light"] header [role="menu"] * {
+      color: #0f172a !important;
+    }
+
+    html.light #lang-menu a:hover,
+    html.light #lang-menu button:hover,
+    html.light #language-menu a:hover,
+    html.light #language-menu button:hover,
+    html.light #lang-dropdown a:hover,
+    html.light #lang-dropdown button:hover,
+    html.light [id*="lang-menu"] a:hover,
+    html.light [id*="lang-menu"] button:hover,
+    html.light [id*="lang-dropdown"] a:hover,
+    html.light [id*="lang-dropdown"] button:hover,
+    html.light header [role="menu"] a:hover,
+    html.light header [role="menu"] button:hover,
+    body.light [id*="lang-menu"] button:hover,
+    body.light [id*="lang-dropdown"] button:hover,
+    html[data-theme="light"] [id*="lang-menu"] button:hover,
+    html[data-theme="light"] [id*="lang-dropdown"] button:hover {
+      background-color: #eef2ff !important;
+      color: #4338ca !important;
+    }
+
+    html.light #lang-menu a:hover *,
+    html.light #lang-menu button:hover *,
+    html.light [id*="lang-menu"] button:hover *,
+    html.light [id*="lang-dropdown"] button:hover *,
+    html.light header [role="menu"] button:hover *,
+    body.light [id*="lang-menu"] button:hover *,
+    html[data-theme="light"] [id*="lang-menu"] button:hover * {
+      color: #4338ca !important;
+    }
+
+    html.light [id*="lang-menu"] [aria-selected="true"],
+    html.light [id*="lang-menu"] .active,
+    html.light [id*="lang-menu"] [class*="bg-indigo"],
+    html.light [id*="lang-dropdown"] [aria-selected="true"],
+    html.light [id*="lang-dropdown"] .active,
+    html.light [id*="lang-dropdown"] [class*="bg-indigo"],
+    body.light [id*="lang-menu"] .active,
+    html[data-theme="light"] [id*="lang-menu"] .active {
+      background-color: #eef2ff !important;
+      color: #3730a3 !important;
+      font-weight: 700 !important;
+    }
+
+    html.light h1,
+    html.light h2,
+    html.light h3,
+    html.light h4,
+    html.light .text-white,
+    html.light .text-slate-100,
+    html.light .text-slate-200,
+    body.light h1,
+    body.light h2,
+    body.light h3,
+    body.light .text-white,
+    body.light .text-slate-100,
+    body.light .text-slate-200 {
+      color: #0f172a !important;
+    }
+
+    html.light .text-indigo-300,
+    html.light .text-indigo-400,
+    html.light .text-cyan-300,
+    html.light .text-cyan-400,
+    body.light .text-indigo-300,
+    body.light .text-indigo-400,
+    body.light .text-cyan-300,
+    body.light .text-cyan-400 {
+      color: #4338ca !important;
+    }
+
+    html.light .text-emerald-300,
+    html.light .text-emerald-400,
+    body.light .text-emerald-300,
+    body.light .text-emerald-400 {
+      color: #047857 !important;
+    }
+
+    html.light .text-slate-300,
+    html.light .text-slate-400,
+    body.light .text-slate-300,
+    body.light .text-slate-400 {
+      color: #475569 !important;
+    }
+
+    html.light .text-slate-500,
+    body.light .text-slate-500 {
+      color: #64748b !important;
+    }
+
+    html.light input,
+    html.light select,
+    html.light textarea,
+    body.light input,
+    body.light select,
+    body.light textarea {
+      background-color: #ffffff !important;
+      border-color: #cbd5e1 !important;
+      color: #0f172a !important;
+    }
+
+    html.light input::placeholder,
+    body.light input::placeholder {
+      color: #64748b !important;
+    }
+
+    html.light table thead tr,
+    html.light table th,
+    body.light table thead tr,
+    body.light table th {
+      background-color: #f1f5f9 !important;
+      color: #0f172a !important;
+      border-color: #cbd5e1 !important;
+    }
+
+    html.light table td,
+    html.light table tbody tr,
+    body.light table td,
+    body.light table tbody tr {
+      color: #0f172a !important;
+      border-color: #e2e8f0 !important;
+    }
+
+    html.light details.dg-faq-item,
+    html.light summary,
+    body.light details.dg-faq-item,
+    body.light summary {
+      background-color: transparent !important;
+      color: #0f172a !important;
+      border-color: #e2e8f0 !important;
+    }
+
+    html.light footer,
+    body.light footer,
+    html[data-theme="light"] footer {
+      background-color: #f1f5f9 !important;
+      border-color: #cbd5e1 !important;
+      color: #334155 !important;
+    }
+
+    html.light footer h3,
+    html.light footer a,
+    body.light footer h3,
+    body.light footer a {
+      color: #0f172a !important;
+    }
+
+    html.light footer a:hover,
+    body.light footer a:hover {
+      color: #4f46e5 !important;
+    }
+  </style>
+
+  <?php if (file_exists(__DIR__ . '/app.js')): ?>
+    <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
+  <?php endif; ?>
+
+  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Daily/Monthly Ledger + Unified FAQ -->
+  <script>
+    (function () {
+      var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
+      var lastAuditData = null;
+      var isSyncingDom = false;
+      var ledgerMode = 'daily';
+      var ledgerExpanded = false;
+      var videoSortTab = 'top';
+      var videoFormatTab = 'all';
+      var formatTimeframe = 'YTD';
+
+      function fmtNum(n) {
+        var num = Number(n || 0);
+        return isNaN(num) ? '0' : num.toLocaleString('en-US');
+      }
+
+      function fmtCompact(n) {
+        var num = Number(n || 0);
+        if (num >= 1e9) return (num / 1e9).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + 'B';
+        if (num >= 1e6) return (num / 1e6).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + 'M';
+        if (num >= 1e3) return (num / 1e3).toFixed(2).replace(/\.00$/, '').replace(/(\.\d)0$/, '$1') + 'K';
+        return fmtNum(num);
+      }
+
+      function escHtml(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatJoinDate(iso) {
+        if (!iso) return 'an undisclosed date';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+      }
+
+      function getSavedTheme() {
+        for (var i = 0; i < STORAGE_KEYS.length; i++) {
+          try {
+            var val = localStorage.getItem(STORAGE_KEYS[i]);
+            if (val === 'light' || val === 'dark') return val;
+          } catch (e) {}
+        }
+        return document.documentElement.classList.contains('light') ? 'light' : 'dark';
+      }
+
+      function syncLanguageMenuTheme(isLight) {
+        var candidates = document.querySelectorAll(
+          '#lang-menu, #language-menu, #lang-dropdown, #language-dropdown, [id*="lang-menu"], [id*="lang-dropdown"], [class*="lang-menu"], [class*="lang-dropdown"], header [role="menu"]'
+        );
+        candidates.forEach(function (menu) {
+          if (isLight) {
+            menu.style.setProperty('background', '#ffffff', 'important');
+            menu.style.setProperty('background-color', '#ffffff', 'important');
+            menu.style.setProperty('background-image', 'none', 'important');
+            menu.style.setProperty('color', '#0f172a', 'important');
+            menu.style.setProperty('border-color', '#cbd5e1', 'important');
+            menu.querySelectorAll('a, button, li, span, div').forEach(function (el) {
+              el.style.setProperty('background-image', 'none', 'important');
+              el.style.setProperty('color', '#0f172a', 'important');
+              if (el.tagName === 'BUTTON' || el.tagName === 'A') {
+                var isSelected = el.getAttribute('aria-selected') === 'true' ||
+                                 el.classList.contains('active') ||
+                                 (el.className && el.className.indexOf('bg-indigo') !== -1);
+                el.style.setProperty('background-color', isSelected ? '#eef2ff' : 'transparent', 'important');
+              }
+            });
+          } else {
+            menu.style.removeProperty('background');
+            menu.style.removeProperty('background-color');
+            menu.style.removeProperty('background-image');
+            menu.style.removeProperty('color');
+            menu.style.removeProperty('border-color');
+            menu.querySelectorAll('a, button, li, span, div').forEach(function (el) {
+              el.style.removeProperty('background-image');
+              el.style.removeProperty('background-color');
+              el.style.removeProperty('color');
+            });
+          }
+        });
+      }
+
+      function applyDgTheme(mode) {
+        var isLight = (mode === 'light');
+        var html = document.documentElement;
+        var body = document.body;
+
+        if (isLight) {
+          html.classList.add('light');
+          html.classList.remove('dark');
+          html.setAttribute('data-theme', 'light');
+          if (body) {
+            body.classList.add('light');
+            body.classList.remove('dark');
+          }
+        } else {
+          html.classList.remove('light');
+          html.classList.add('dark');
+          html.setAttribute('data-theme', 'dark');
+          if (body) {
+            body.classList.remove('light');
+            body.classList.add('dark');
+          }
+        }
+
+        for (var i = 0; i < STORAGE_KEYS.length; i++) {
+          try { localStorage.setItem(STORAGE_KEYS[i], mode); } catch (e) {}
+        }
+
+        var labelEl = document.getElementById('theme-label') || document.getElementById('theme-text');
+        var iconEl = document.getElementById('theme-icon');
+        var btnEl = document.getElementById('theme-toggle') || document.getElementById('theme-btn');
+
+        if (labelEl) {
+          labelEl.textContent = isLight ? 'Dark' : 'Light';
+        }
+        if (iconEl) {
+          iconEl.textContent = isLight ? '🌙' : '☀️';
+        }
+        if (btnEl && !labelEl) {
+          btnEl.innerHTML = isLight ? '<span>🌙</span> <span>Dark</span>' : '<span>☀️</span> <span>Light</span>';
+        }
+
+        syncLanguageMenuTheme(isLight);
+      }
+
+      window.applyDgTheme = applyDgTheme;
+      window.toggleTheme = function () {
+        var currentlyLight = document.documentElement.classList.contains('light') ||
+                             document.documentElement.getAttribute('data-theme') === 'light';
+        applyDgTheme(currentlyLight ? 'dark' : 'light');
+      };
+
+      // Sync browser address bar to /channel/@handle after an audit and update canonical/title tags
+      function syncChannelCleanUrl(payload) {
+        if (!payload || !payload.ok || !payload.channel) return;
+        var handle = (payload.channel.handle || '').trim();
+        var slug = handle !== '' ? handle : (payload.channel.id || '');
+        if (!slug) return;
+
+        var targetPath = '/channel/' + encodeURIComponent(slug).replace(/%40/g, '@');
+        var path = window.location.pathname || '/';
+        if (path === '/' || path === '/index.php' || path.indexOf('/channel/') === 0) {
+          try {
+            if (window.location.pathname !== targetPath) {
+              window.history.replaceState({ channel: slug }, '', targetPath);
+            }
+          } catch (e) {}
+        }
+
+        if (payload.channel.title) {
+          document.title = payload.channel.title + ' (' + slug + ') YouTube Channel Stats, Revenue & SEO Audit — dginfotech.ai';
+        }
+      }
+
+      // Automatically trigger the channel audit when opened directly via /channel/@handle or ?q=@handle
+      function autoTriggerChannelFromPath() {
+        var path = window.location.pathname || '';
+        var m = path.match(/^\/channel\/([^\/]+)\/?$/i);
+        var queryParam = new URLSearchParams(window.location.search).get('q') || '';
+        var targetChannel = m ? decodeURIComponent(m[1]) : queryParam;
+
+        if (!targetChannel) return;
+
+        var inputEl = document.querySelector('main input[type="text"], main input[type="search"], #channel-input, #search-input, input[name="q"]');
+        if (inputEl) {
+          inputEl.value = targetChannel;
+          var formEl = inputEl.closest('form');
+          if (formEl) {
+            formEl.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+          } else {
+            var submitBtn = document.querySelector('main button[type="submit"], #audit-btn, #search-btn');
+            if (submitBtn) submitBtn.click();
+          }
+        }
+      }
+
+      // Enforces 2 blocks per row x 2 rows (4 cards total) on the "1–5 YEAR SUBSCRIBER & VIEW TRAJECTORY" grid
+      function enforceTwoByTwoTrajectoryGrid() {
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var labelEls = mainEl.querySelectorAll('div, span, p, h2, h3, h4');
+        for (var i = 0; i < labelEls.length; i++) {
+          var el = labelEls[i];
+          if (el.children.length === 0 && /1[–-]5\s+YEAR\s+SUBSCRIBER\s*&\s*VIEW\s+TRAJECTORY/i.test((el.textContent || '').trim())) {
+            var parent = el.parentElement;
+            while (parent && parent !== mainEl) {
+              var candidateGrids = parent.querySelectorAll('div');
+              for (var j = 0; j < candidateGrids.length; j++) {
+                var g = candidateGrids[j];
+                if (g.children.length === 4 && /0-Year\s+Forecast/i.test(g.textContent || '') && /5-Year\s+Forecast/i.test(g.textContent || '')) {
+                  g.classList.remove('grid-cols-1', 'grid-cols-3', 'grid-cols-4', 'sm:grid-cols-3', 'md:grid-cols-3', 'md:grid-cols-4', 'lg:grid-cols-3', 'lg:grid-cols-4');
+                  g.classList.add('grid', 'grid-cols-1', 'sm:grid-cols-2', 'gap-4', 'dg-trajectory-2x2');
+                  return;
+                }
+              }
+              parent = parent.parentElement;
+            }
+          }
+        }
+      }
+
+      function getReferenceCardWidthPx() {
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return null;
+
+        var headings = mainEl.querySelectorAll('h2, h3');
+        for (var i = 0; i < headings.length; i++) {
+          if (/How\s+dginfotech\.ai\s+Audits\s+YouTube\s+Channels/i.test(headings[i].textContent || '')) {
+            var cardEl = headings[i].closest('section') || headings[i].closest('div[class*="rounded-"]') || headings[i].parentElement;
+            if (cardEl) {
+              var w = Math.round(cardEl.getBoundingClientRect().width);
+              if (w >= 300) return w;
+            }
+          }
+        }
+
+        var firstCard = mainEl.querySelector('section > div[class*="rounded-3xl"], div[class*="max-w-"] > div[class*="rounded-3xl"]');
+        if (firstCard) {
+          var fw = Math.round(firstCard.getBoundingClientRect().width);
+          if (fw >= 300) return fw;
+        }
+
+        return null;
+      }
+
+      function applyUniformSectionGeometry(sectionEl) {
+        if (!sectionEl) return;
+        var refWidth = getReferenceCardWidthPx();
+
+        sectionEl.classList.remove('max-w-2xl', 'max-w-3xl', 'max-w-4xl', 'max-w-5xl', 'max-w-6xl', 'max-w-7xl');
+        sectionEl.classList.add('w-full', 'mx-auto');
+
+        if (refWidth) {
+          sectionEl.style.width = '100%';
+          sectionEl.style.maxWidth = refWidth + 'px';
+        } else {
+          sectionEl.style.width = '100%';
+          sectionEl.style.maxWidth = '72rem';
+        }
+      }
+
+      function buildChannelFaqItems(payload) {
+        var ch = payload.channel || {};
+        var m  = payload.metrics || ch;
+        var fc = payload.forecast || {};
+
+        var name       = ch.title || 'This YouTube channel';
+        var handle     = ch.handle || '';
+        var subs       = Number(ch.subscribers || 0);
+        var views      = Number(ch.totalViews || 0);
+        var videos     = Number(ch.videoCount || 0);
+        var avgViews   = Number(ch.avgViewsPerVideo || m.avgViews || 0);
+        var monthlyV   = Number(ch.monthlyViews || m.monthlyViews || 0);
+        var country    = ch.country || 'GLOBAL';
+        var niche      = ch.niche || 'Creator & Entertainment';
+        var grade      = ch.grade || m.grade || 'B';
+        var gradeLabel = ch.gradeLabel || m.gradeLabel || 'Verified Channel';
+        var seoScore   = Number(ch.seoScore || m.seoScore || 0);
+        var engRate    = Number(ch.engagementRate || m.engagementRate || 0);
+        var outliers   = Number(m.outlierCount || 0);
+        var shortsPct  = Number(ch.shortsSharePct || m.shortsSharePct || 0);
+        var joined     = formatJoinDate(ch.publishedAt);
+        var todayStr   = new Date().toISOString().slice(0, 10);
+
+        var isMonetized = Boolean(ch.monetized) && subs >= 1000;
+        var rpm         = Number(m.rpm != null ? m.rpm : (ch.rpm || 0));
+        var monthlyRev  = isMonetized ? Math.round(Number(m.monthlyRevenue != null ? m.monthlyRevenue : (ch.monthlyRevenue || 0))) : 0;
+        var annualRev   = isMonetized ? Math.round(Number(m.annualRevenue != null ? m.annualRevenue : (monthlyRev * 12))) : 0;
+
+        var y1Subs = Number(fc.year1Subs || subs);
+        var y5Subs = Number(fc.year5Subs || subs);
+
+        var incomeAnswer = isMonetized
+          ? name + ' (' + handle + ') generates an estimated $' + fmtNum(monthlyRev) + ' USD per month (around $' + fmtNum(annualRev) + ' USD per year) from YouTube ad revenue, modeled on ~' + fmtCompact(monthlyV) + ' monthly views at an estimated blended RPM of $' + rpm.toFixed(2) + ' (' + shortsPct.toFixed(0) + '% Shorts view mix in ' + country + ').'
+          : name + ' currently has ' + fmtNum(subs) + ' subscribers, which is below YouTube Partner Program’s 1,000-subscriber threshold required for Watch Page and Shorts ad revenue sharing—so estimated ad earnings are currently $0/month.';
+
+        return [
+          {
+            q: 'How many subscribers does ' + name + ' have?',
+            a: name + ' (' + handle + ') has ' + fmtNum(subs) + ' subscribers (' + fmtCompact(subs) + ') as of ' + todayStr + '.'
+          },
+          {
+            q: 'How many views does ' + name + ' have?',
+            a: name + ' has accumulated ' + fmtNum(views) + ' total lifetime views (' + fmtCompact(views) + ') across all public uploads, averaging ' + fmtNum(avgViews) + ' views per recent video.'
+          },
+          {
+            q: 'How many videos has ' + name + ' uploaded?',
+            a: name + ' has published ' + fmtNum(videos) + ' total videos on YouTube.'
+          },
+          {
+            q: 'How much money does ' + name + ' make on YouTube?',
+            a: incomeAnswer
+          },
+          {
+            q: 'What is ' + name + '’s channel grade and SEO score?',
+            a: name + ' holds a Grade ' + grade + ' (' + gradeLabel + ') rating with an average video SEO score of ' + seoScore + '/100 based on title optimization, description depth, tag coverage, and keyword alignment.'
+          },
+          {
+            q: 'How many monthly views does ' + name + ' get?',
+            a: 'Based on recent upload cadence and average view velocity, ' + name + ' generates approximately ' + fmtNum(monthlyV) + ' views (' + fmtCompact(monthlyV) + ') every 30 days.'
+          },
+          {
+            q: 'What is ' + name + '’s engagement rate and viral outlier count?',
+            a: name + ' maintains an average audience engagement rate of ' + engRate.toFixed(2) + '% (likes + comments relative to views) and has ' + outliers + ' viral outlier video(s) performing at 2x or higher above the channel’s median view baseline.'
+          },
+          {
+            q: 'How much could ' + name + ' grow over the next 1 to 5 years?',
+            a: 'At its current upload and view trajectory, ' + name + ' is projected to reach ~' + fmtCompact(y1Subs) + ' subscribers within 1 year and ~' + fmtCompact(y5Subs) + ' subscribers over a 5-year horizon.'
+          },
+          {
+            q: 'When did ' + name + ' start YouTube?',
+            a: name + ' created its YouTube channel on ' + joined + '.'
+          },
+          {
+            q: 'What country and niche is ' + name + ' in?',
+            a: name + ' is registered under country code ' + country + ' and is categorized in the ' + niche + ' niche.'
+          }
+        ];
+      }
+
+      function injectFaqSchema(items) {
+        var existing = document.getElementById('dg-dynamic-faq-schema');
+        if (existing) existing.remove();
+
+        var schemaObj = {
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          'mainEntity': items.map(function (item) {
+            return {
+              '@type': 'Question',
+              'name': item.q,
+              'acceptedAnswer': {
+                '@type': 'Answer',
+                'text': item.a
+              }
+            };
+          })
+        };
+
+        var script = document.createElement('script');
+        script.id = 'dg-dynamic-faq-schema';
+        script.type = 'application/ld+json';
+        script.textContent = JSON.stringify(schemaObj);
+        document.head.appendChild(script);
+      }
+
+      function locateAndWidenFaqWrapper() {
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return null;
+
+        var targetSection = document.getElementById('dg-unified-faq-wrapper');
+        if (!targetSection) {
+          var headings = mainEl.querySelectorAll('h2, h3');
+          for (var i = 0; i < headings.length; i++) {
+            var hTxt = (headings[i].textContent || '').trim();
+            if (/Frequently\s+asked\s+questions/i.test(hTxt)) {
+              targetSection = headings[i].closest('section') || headings[i].parentElement;
+              if (targetSection) {
+                targetSection.id = 'dg-unified-faq-wrapper';
+              }
+              break;
+            }
+          }
+        }
+
+        if (targetSection) {
+          applyUniformSectionGeometry(targetSection);
+        }
+
+        return targetSection;
+      }
+
+      function buildDonutSvg(longPct, shortsPct) {
+        var r = 28;
+        var c = 2 * Math.PI * r;
+        var lPct = Math.max(0, Math.min(100, Number(longPct || 0)));
+        var sPct = Math.max(0, Math.min(100, Number(shortsPct || 0)));
+        if (lPct === 0 && sPct === 0) {
+          return (
+            '<svg width="72" height="72" viewBox="0 0 72 72" class="shrink-0">' +
+              '<circle cx="36" cy="36" r="' + r + '" fill="none" stroke="#334155" stroke-width="8" />' +
+            '</svg>'
+          );
+        }
+        var longDash = (lPct / 100) * c;
+        var shortDash = (sPct / 100) * c;
+
+        return (
+          '<svg width="72" height="72" viewBox="0 0 72 72" class="shrink-0 -rotate-90">' +
+            '<circle cx="36" cy="36" r="' + r + '" fill="none" stroke="#1e293b" stroke-width="8" />' +
+            '<circle cx="36" cy="36" r="' + r + '" fill="none" stroke="#38bdf8" stroke-width="8" stroke-dasharray="' + longDash.toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="0" />' +
+            '<circle cx="36" cy="36" r="' + r + '" fill="none" stroke="#fb7185" stroke-width="8" stroke-dasharray="' + shortDash.toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="' + (-longDash).toFixed(2) + '" />' +
+          '</svg>'
+        );
+      }
+
+      function renderFormatAndTopVideosSection(payload) {
+        if (!payload || !payload.ok || !payload.channel) return;
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var historyWrapper = document.getElementById('dg-daily-history-section');
+        var faqWrapper = locateAndWidenFaqWrapper();
+        var anchorEl = historyWrapper || faqWrapper;
+
+        var container = document.getElementById('dg-format-videos-section');
+        if (!container) {
+          container = document.createElement('section');
+          container.id = 'dg-format-videos-section';
+          container.className = 'w-full mx-auto pt-6 pb-2';
+          if (anchorEl && anchorEl.parentNode) {
+            anchorEl.parentNode.insertBefore(container, anchorEl);
+          } else {
+            mainEl.appendChild(container);
+          }
+        }
+        applyUniformSectionGeometry(container);
+
+        var ch = payload.channel;
+        var chName = escHtml(ch.title || 'Channel');
+        var allVideos = Array.isArray(payload.videos) ? payload.videos.slice() : [];
+
+        var filteredVideos = allVideos.filter(function (v) {
+          var isS = Boolean(v.isShort);
+          if (videoFormatTab === 'shorts') return isS;
+          if (videoFormatTab === 'long') return !isS;
+          return true;
+        });
+
+        filteredVideos.sort(function (a, b) {
+          if (videoSortTab === 'latest') {
+            return (new Date(b.publishedAt || 0).getTime()) - (new Date(a.publishedAt || 0).getTime());
+          }
+          return Number(b.views || 0) - Number(a.views || 0);
+        });
+
+        var topSlice = filteredVideos.slice(0, 5);
+        var nowMs = Date.now();
+
+        var videoRowsHtml = topSlice.length > 0 ? topSlice.map(function (v) {
+          var views = Number(v.views || 0);
+          var pubMs = v.publishedAt ? new Date(v.publishedAt).getTime() : NaN;
+          var hoursAlive = !isNaN(pubMs) ? Math.max(1, (nowMs - pubMs) / 3600000) : 24;
+          var vph = views / hoursAlive;
+          var vphLabel = vph >= 1000 ? fmtCompact(Math.round(vph)) : (vph >= 10 ? Math.round(vph).toLocaleString('en-US') : vph.toFixed(1));
+          var outRatio = Number(v.outlierRatio || 0);
+          var outBadge = outRatio >= 2.0
+            ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 border border-emerald-500/30 text-emerald-400">' + outRatio.toFixed(1) + 'x</span>'
+            : '<span class="text-xs font-mono text-slate-400">' + outRatio.toFixed(1) + 'x</span>';
+          var fmtPill = v.isShort
+            ? '<span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30">Short</span>'
+            : '';
+
+          return (
+            '<tr class="hover:bg-slate-800/35 transition">' +
+              '<td class="py-3 pr-3">' +
+                '<div class="flex items-center gap-3 min-w-[200px] max-w-[300px]">' +
+                  '<a href="' + escHtml(v.url || '#') + '" target="_blank" rel="noopener" class="shrink-0">' +
+                    '<img src="' + escHtml(v.thumbnail || '') + '" alt="" class="w-16 h-10 rounded-lg object-cover bg-slate-800 border border-slate-700/70" loading="lazy" />' +
+                  '</a>' +
+                  '<div class="min-w-0">' +
+                    '<a href="' + escHtml(v.url || '#') + '" target="_blank" rel="noopener" class="font-bold text-xs text-white hover:text-indigo-400 transition line-clamp-1 block">' +
+                      escHtml(v.title || 'Untitled Video') +
+                    '</a>' +
+                    '<span class="text-[11px] text-slate-400 block mt-0.5">' + escHtml(v.date || '') + fmtPill + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+              '<td class="py-3 px-3 font-extrabold text-white whitespace-nowrap">' + fmtCompact(views) + '</td>' +
+              '<td class="py-3 px-3 font-mono text-slate-300 whitespace-nowrap">' + vphLabel + '</td>' +
+              '<td class="py-3 px-3 whitespace-nowrap">' + outBadge + '</td>' +
+              '<td class="py-3 pl-3 text-right whitespace-nowrap">' +
+                '<a href="' + escHtml(v.url || '#') + '" target="_blank" rel="noopener" class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-600/90 hover:bg-indigo-500 text-white text-[11px] font-bold transition">' +
+                  'Watch &rarr;' +
+                '</a>' +
+              '</td>' +
+            '</tr>'
+          );
+        }).join('') : (
+          '<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No videos found in this format filter.</td></tr>'
+        );
+
+        var cutoffMs = 0;
+        var nowDate = new Date();
+        if (formatTimeframe === '7D') cutoffMs = nowMs - (7 * 86400000);
+        else if (formatTimeframe === '28D') cutoffMs = nowMs - (28 * 86400000);
+        else if (formatTimeframe === '3M') cutoffMs = nowMs - (90 * 86400000);
+        else if (formatTimeframe === '1Y') cutoffMs = nowMs - (365 * 86400000);
+        else if (formatTimeframe === 'YTD') cutoffMs = new Date(nowDate.getFullYear(), 0, 1).getTime();
+
+        var tfVideos = allVideos.filter(function (v) {
+          if (!v.publishedAt) return true;
+          var t = new Date(v.publishedAt).getTime();
+          return isNaN(t) || t >= cutoffMs;
+        });
+        if (tfVideos.length === 0) tfVideos = allVideos;
+
+        var longCount = 0, shortCount = 0, longViews = 0, shortViews = 0;
+        tfVideos.forEach(function (v) {
+          if (v.isShort) {
+            shortCount++;
+            shortViews += Number(v.views || 0);
+          } else {
+            longCount++;
+            longViews += Number(v.views || 0);
+          }
+        });
+
+        var totalUpl = longCount + shortCount;
+        var longUplPct = totalUpl > 0 ? Math.round((longCount / totalUpl) * 100) : 0;
+        var shortUplPct = totalUpl > 0 ? (100 - longUplPct) : 0;
+
+        var totalVw = longViews + shortViews;
+        var longVwPct = totalVw > 0 ? Math.round((longViews / totalVw) * 100) : 0;
+        var shortVwPct = totalVw > 0 ? (100 - longVwPct) : 0;
+
+        function sortBtnCls(active) {
+          return active
+            ? 'pb-2 text-xs sm:text-sm font-extrabold text-white border-b-2 border-indigo-500 cursor-pointer'
+            : 'pb-2 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white border-b-2 border-transparent cursor-pointer transition';
+        }
+        function fmtBtnCls(active) {
+          return active
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-indigo-600 text-white cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer transition';
+        }
+        function tfBtnCls(active) {
+          return active
+            ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 text-white border border-slate-700 cursor-pointer'
+            : 'px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-400 hover:text-white cursor-pointer transition';
+        }
+
+        var tfTabsHtml = ['7D', '28D', '3M', '1Y', 'YTD'].map(function (tf) {
+          return '<button type="button" data-dg-tf="' + tf + '" class="' + tfBtnCls(formatTimeframe === tf) + '">' + tf + '</button>';
+        }).join('');
+
+        container.innerHTML =
+          '<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">' +
+            '<div class="lg:col-span-8 rounded-3xl bg-slate-900/70 border border-slate-800 p-6 shadow-xl flex flex-col justify-between space-y-4">' +
+              '<div class="space-y-4">' +
+                '<div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80">' +
+                  '<div class="flex items-center gap-5">' +
+                    '<button type="button" id="dg-vid-sort-top" class="' + sortBtnCls(videoSortTab === 'top') + '">Top videos</button>' +
+                    '<button type="button" id="dg-vid-sort-latest" class="' + sortBtnCls(videoSortTab === 'latest') + '">Latest videos</button>' +
+                  '</div>' +
+                  '<div class="inline-flex items-center p-1 mb-1.5 rounded-xl bg-slate-950/90 border border-slate-800">' +
+                    '<button type="button" id="dg-vid-fmt-all" class="' + fmtBtnCls(videoFormatTab === 'all') + '">All</button>' +
+                    '<button type="button" id="dg-vid-fmt-long" class="' + fmtBtnCls(videoFormatTab === 'long') + '">Long-form</button>' +
+                    '<button type="button" id="dg-vid-fmt-shorts" class="' + fmtBtnCls(videoFormatTab === 'shorts') + '">Shorts</button>' +
+                  '</div>' +
+                '</div>' +
+                '<div class="overflow-x-auto">' +
+                  '<table class="w-full text-left border-collapse text-xs sm:text-sm">' +
+                    '<thead>' +
+                      '<tr class="border-b border-slate-800/80 text-[11px] uppercase tracking-wider text-slate-400">' +
+                        '<th class="py-2.5 pr-3">Videos</th>' +
+                        '<th class="py-2.5 px-3">Total views</th>' +
+                        '<th class="py-2.5 px-3">VPH</th>' +
+                        '<th class="py-2.5 px-3">Outlier score</th>' +
+                        '<th class="py-2.5 pl-3 text-right">Action</th>' +
+                      '</tr>' +
+                    '</thead>' +
+                    '<tbody class="divide-y divide-slate-800/70">' + videoRowsHtml + '</tbody>' +
+                  '</table>' +
+                '</div>' +
+              '</div>' +
+              '<div class="pt-2">' +
+                '<a href="' + escHtml(ch.url || '#') + '" target="_blank" rel="noopener" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition shadow">' +
+                  'View full channel on YouTube &rarr;' +
+                '</a>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="lg:col-span-4 rounded-3xl bg-slate-900/70 border border-slate-800 p-6 shadow-xl flex flex-col justify-between space-y-5">' +
+              '<div class="space-y-4">' +
+                '<h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">' +
+                  chName + '’s long-form vs Shorts performance' +
+                '</h3>' +
+                '<div class="flex flex-wrap items-center gap-1.5">' + tfTabsHtml + '</div>' +
+              '</div>' +
+
+              '<div class="space-y-2 pt-2 border-t border-slate-800/80">' +
+                '<p class="text-xs font-bold uppercase tracking-wider text-slate-400">Uploads</p>' +
+                '<div class="flex items-center justify-between gap-4">' +
+                  '<div class="space-y-2.5">' +
+                    '<div class="pl-2.5 border-l-2 border-sky-400">' +
+                      '<span class="text-[11px] text-slate-400 block">Long-form</span>' +
+                      '<span class="text-sm font-extrabold text-white">' + fmtNum(longCount) + ' <span class="text-xs font-normal text-slate-400">' + longUplPct + '%</span></span>' +
+                    '</div>' +
+                    '<div class="pl-2.5 border-l-2 border-rose-400">' +
+                      '<span class="text-[11px] text-slate-400 block">Shorts</span>' +
+                      '<span class="text-sm font-extrabold text-white">' + fmtNum(shortCount) + ' <span class="text-xs font-normal text-slate-400">' + shortUplPct + '%</span></span>' +
+                    '</div>' +
+                  '</div>' +
+                  buildDonutSvg(longUplPct, shortUplPct) +
+                '</div>' +
+              '</div>' +
+
+              '<div class="space-y-2 pt-3 border-t border-slate-800/80">' +
+                '<p class="text-xs font-bold uppercase tracking-wider text-slate-400">Views</p>' +
+                '<div class="flex items-center justify-between gap-4">' +
+                  '<div class="space-y-2.5">' +
+                    '<div class="pl-2.5 border-l-2 border-sky-400">' +
+                      '<span class="text-[11px] text-slate-400 block">Long-form</span>' +
+                      '<span class="text-sm font-extrabold text-white">' + fmtCompact(longViews) + ' <span class="text-xs font-normal text-slate-400">' + longVwPct + '%</span></span>' +
+                    '</div>' +
+                    '<div class="pl-2.5 border-l-2 border-rose-400">' +
+                      '<span class="text-[11px] text-slate-400 block">Shorts</span>' +
+                      '<span class="text-sm font-extrabold text-white">' + fmtCompact(shortViews) + ' <span class="text-xs font-normal text-slate-400">' + shortVwPct + '%</span></span>' +
+                    '</div>' +
+                  '</div>' +
+                  buildDonutSvg(longVwPct, shortVwPct) +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+
+        var btnTop = document.getElementById('dg-vid-sort-top');
+        var btnLatest = document.getElementById('dg-vid-sort-latest');
+        var btnAll = document.getElementById('dg-vid-fmt-all');
+        var btnLong = document.getElementById('dg-vid-fmt-long');
+        var btnShorts = document.getElementById('dg-vid-fmt-shorts');
+
+        if (btnTop) btnTop.onclick = function () { videoSortTab = 'top'; renderFormatAndTopVideosSection(lastAuditData); };
+        if (btnLatest) btnLatest.onclick = function () { videoSortTab = 'latest'; renderFormatAndTopVideosSection(lastAuditData); };
+        if (btnAll) btnAll.onclick = function () { videoFormatTab = 'all'; renderFormatAndTopVideosSection(lastAuditData); };
+        if (btnLong) btnLong.onclick = function () { videoFormatTab = 'long'; renderFormatAndTopVideosSection(lastAuditData); };
+        if (btnShorts) btnShorts.onclick = function () { videoFormatTab = 'shorts'; renderFormatAndTopVideosSection(lastAuditData); };
+
+        container.querySelectorAll('[data-dg-tf]').forEach(function (btn) {
+          btn.onclick = function () {
+            formatTimeframe = btn.getAttribute('data-dg-tf') || 'YTD';
+            renderFormatAndTopVideosSection(lastAuditData);
+          };
+        });
+      }
+
+      function renderDailyHistoryLedger(payload) {
+        if (!payload || !payload.ok || !payload.channel || !payload.history) return;
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var faqWrapper = locateAndWidenFaqWrapper();
+        var container = document.getElementById('dg-daily-history-section');
+        if (!container) {
+          container = document.createElement('section');
+          container.id = 'dg-daily-history-section';
+          container.className = 'w-full mx-auto pt-6 pb-4';
+          if (faqWrapper && faqWrapper.parentNode) {
+            faqWrapper.parentNode.insertBefore(container, faqWrapper);
+          } else {
+            mainEl.appendChild(container);
+          }
+        }
+        applyUniformSectionGeometry(container);
+
+        var chName = escHtml(payload.channel.title || 'Channel');
+        var rows = (ledgerMode === 'monthly')
+          ? (payload.history.monthly || [])
+          : (payload.history.daily || []);
+
+        var visibleRows = (ledgerMode === 'daily' && !ledgerExpanded) ? rows.slice(0, 14) : rows;
+        var hiddenCount = Math.max(0, rows.length - visibleRows.length);
+
+        var tbodyHtml = visibleRows.map(function (r) {
+          var subDelta = Number(r.subsChange || 0);
+          var subBadge = subDelta > 0
+            ? '<span class="ml-1.5 text-xs font-bold text-emerald-400">+' + fmtCompact(subDelta) + '</span>'
+            : (subDelta < 0
+                ? '<span class="ml-1.5 text-xs font-bold text-rose-400">' + fmtCompact(subDelta) + '</span>'
+                : '');
+
+          var viewDelta = Number(r.viewsChange || 0);
+          var viewChangeHtml = viewDelta > 0
+            ? '<span class="text-emerald-400 font-semibold">+' + fmtCompact(viewDelta) + '</span>'
+            : '<span class="text-slate-400">0</span>';
+
+          var earnVal = Number(r.estimatedEarnings || 0);
+          var earnHtml = '$' + (earnVal >= 100 ? Math.round(earnVal).toLocaleString('en-US') : earnVal.toFixed(earnVal > 0 && earnVal < 1 ? 2 : 0));
+
+          return (
+            '<tr class="hover:bg-slate-800/35 transition">' +
+              '<td class="py-3 pr-4 font-medium text-slate-300 whitespace-nowrap">' + escHtml(r.date) + '</td>' +
+              '<td class="py-3 px-4 font-bold text-white whitespace-nowrap">' + fmtCompact(r.subscribers) + subBadge + '</td>' +
+              '<td class="py-3 px-4 font-semibold text-white whitespace-nowrap">' + fmtCompact(r.views) + '</td>' +
+              '<td class="py-3 px-4 whitespace-nowrap">' + viewChangeHtml + '</td>' +
+              '<td class="py-3 pl-4 font-bold text-white whitespace-nowrap">' + earnHtml + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        var dailyBtnClass = (ledgerMode === 'daily')
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow'
+          : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+        var monthlyBtnClass = (ledgerMode === 'monthly')
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow'
+          : 'px-3 py-1 rounded-lg text-xs font-semibold text-slate-400 hover:text-white transition';
+
+        var expandBtnHtml = '';
+        if (ledgerMode === 'daily' && rows.length > 14) {
+          var btnText = ledgerExpanded ? 'Show fewer days' : ('View ' + hiddenCount + ' more days');
+          expandBtnHtml =
+            '<div class="pt-4 text-center border-t border-slate-800/70">' +
+              '<button type="button" id="dg-ledger-expand-btn" class="text-xs sm:text-sm font-semibold text-slate-300 hover:text-indigo-400 transition cursor-pointer">' +
+                btnText +
+              '</button>' +
+            '</div>';
+        }
+
+        var activeSinceNote = payload.history.activeSince ? ('Active since ' + escHtml(payload.history.activeSince) + '. ') : '';
+        var subtitleText = (ledgerMode === 'monthly')
+          ? activeSinceNote + 'Monthly subscriber growth, view velocity &amp; estimated earnings ledger (IST +05:30).'
+          : activeSinceNote + 'Daily subscriber, view velocity &amp; estimated earnings ledger (IST +05:30).';
+
+        container.innerHTML =
+          '<div class="w-full rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-4">' +
+            '<div class="flex flex-wrap items-start justify-between gap-3">' +
+              '<div>' +
+                '<h2 class="text-lg sm:text-xl font-extrabold text-white">' +
+                  (ledgerMode === 'monthly' ? 'Monthly' : 'Daily') + ' subscribers &amp; views for ' + chName +
+                '</h2>' +
+                '<p class="text-xs text-slate-400 mt-1">' + subtitleText + '</p>' +
+              '</div>' +
+              '<div class="inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800">' +
+                '<button type="button" id="dg-ledger-daily-btn" class="' + dailyBtnClass + '">Daily</button>' +
+                '<button type="button" id="dg-ledger-monthly-btn" class="' + monthlyBtnClass + '">Monthly</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="overflow-x-auto">' +
+              '<table class="w-full text-left border-collapse text-xs sm:text-sm">' +
+                '<thead>' +
+                  '<tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">' +
+                    '<th class="py-3 pr-4">' + (ledgerMode === 'monthly' ? 'Month' : 'Date') + '</th>' +
+                    '<th class="py-3 px-4">Subscribers</th>' +
+                    '<th class="py-3 px-4">Views</th>' +
+                    '<th class="py-3 px-4">' + (ledgerMode === 'monthly' ? 'Views Gained' : 'Views Change') + '</th>' +
+                    '<th class="py-3 pl-4">Estimated earnings (USD)</th>' +
+                  '</tr>' +
+                '</thead>' +
+                '<tbody class="divide-y divide-slate-800/70">' +
+                  tbodyHtml +
+                '</tbody>' +
+              '</table>' +
+            '</div>' +
+            expandBtnHtml +
+          '</div>';
+
+        var dailyBtn = document.getElementById('dg-ledger-daily-btn');
+        var monthlyBtn = document.getElementById('dg-ledger-monthly-btn');
+        var expandBtn = document.getElementById('dg-ledger-expand-btn');
+
+        if (dailyBtn) {
+          dailyBtn.onclick = function () {
+            ledgerMode = 'daily';
+            renderDailyHistoryLedger(lastAuditData);
+          };
+        }
+        if (monthlyBtn) {
+          monthlyBtn.onclick = function () {
+            ledgerMode = 'monthly';
+            renderDailyHistoryLedger(lastAuditData);
+          };
+        }
+        if (expandBtn) {
+          expandBtn.onclick = function () {
+            ledgerExpanded = !ledgerExpanded;
+            renderDailyHistoryLedger(lastAuditData);
+          };
+        }
+      }
+
+      function renderUnifiedChannelFaq(payload) {
+        if (!payload || !payload.ok || !payload.channel) return;
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var items = buildChannelFaqItems(payload);
+        injectFaqSchema(items);
+
+        var targetSection = locateAndWidenFaqWrapper();
+        if (!targetSection) {
+          targetSection = document.createElement('section');
+          targetSection.id = 'dg-unified-faq-wrapper';
+          targetSection.className = 'w-full mx-auto pt-4 pb-14';
+          mainEl.appendChild(targetSection);
+        }
+        applyUniformSectionGeometry(targetSection);
+
+        var headingTitle = escHtml(payload.channel.title || 'Channel') + ' Frequently Asked Questions';
+        var rowsHtml = items.map(function (item, idx) {
+          var openAttr = idx === 0 ? ' open' : '';
+          return (
+            '<details' + openAttr + ' class="dg-faq-item py-4 border-b border-slate-800/80">' +
+              '<summary class="flex items-center justify-between gap-4 cursor-pointer font-semibold text-sm sm:text-base text-white hover:text-indigo-300 transition">' +
+                '<span>' + escHtml(item.q) + '</span>' +
+                '<svg class="dg-faq-chevron w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">' +
+                  '<path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />' +
+                '</svg>' +
+              '</summary>' +
+              '<p class="mt-2.5 text-xs sm:text-sm text-slate-400 leading-relaxed pr-6">' +
+                escHtml(item.a) +
+              '</p>' +
+            '</details>'
+          );
+        }).join('');
+
+        targetSection.innerHTML =
+          '<div class="w-full rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl">' +
+            '<h2 class="text-xl sm:text-2xl font-extrabold text-white mb-4">' + headingTitle + '</h2>' +
+            '<div class="divide-y divide-slate-800/80 border-t border-slate-800/80">' +
+              rowsHtml +
+            '</div>' +
+          '</div>';
+      }
+
+      function syncAuditUiSafely(payload) {
+        if (isSyncingDom) return;
+        isSyncingDom = true;
+        try {
+          enforceTwoByTwoTrajectoryGrid();
+          locateAndWidenFaqWrapper();
+          var fmtEl = document.getElementById('dg-format-videos-section');
+          if (fmtEl) applyUniformSectionGeometry(fmtEl);
+          var historyEl = document.getElementById('dg-daily-history-section');
+          if (historyEl) applyUniformSectionGeometry(historyEl);
+
+          var gradeMap = {
+            'A+': 'Elite Momentum',
+            'A':  'High Growth',
+            'B+': 'Strong Momentum',
+            'B':  'Developing Channel',
+            'C+': 'Early Stage',
+            'C':  'Growing Channel'
+          };
+
+          var mainRoot = document.querySelector('main') || document.body;
+          if (!mainRoot) return;
+
+          mainRoot.querySelectorAll('span, div, p').forEach(function (el) {
+            if (el.children.length === 0) {
+              var txt = (el.textContent || '').trim();
+              var gm = txt.match(/^Grade\s+([A-F][+-]?)\s*\(\s*\)$/i);
+              if (gm) {
+                var g = gm[1].toUpperCase();
+                el.textContent = 'Grade ' + g + ' (' + (gradeMap[g] || 'Verified Score') + ')';
+              }
+            }
+          });
+
+          if (!payload || !payload.ok || !payload.channel) return;
+          var ch = payload.channel;
+          var m  = payload.metrics || ch;
+          var subs = Number(ch.subscribers || 0);
+          var isMonetized = Boolean(ch.monetized) && subs >= 1000;
+          var blendedRpm = Number(m.rpm != null ? m.rpm : (ch.rpm != null ? ch.rpm : 0));
+          var monthlyRev = isMonetized ? Math.round(Number(m.monthlyRevenue != null ? m.monthlyRevenue : (ch.monthlyRevenue || 0))) : 0;
+          var annualRev  = isMonetized ? Math.round(Number(m.annualRevenue != null ? m.annualRevenue : (monthlyRev * 12))) : 0;
+          var shortsPct  = Number(ch.shortsSharePct || m.shortsSharePct || 0);
+
+          mainRoot.querySelectorAll('div').forEach(function (box) {
+            if (box.children.length >= 2 && box.children.length <= 4) {
+              var label = (box.children[0].textContent || '').trim();
+              if (/^Est\.\s*(Monthly|Blended)\s*(RPM|Ad\s*Income)/i.test(label)) {
+                var targetLabel = !isMonetized
+                  ? 'Est. Monthly Ad Income'
+                  : (shortsPct >= 50
+                      ? 'Est. Blended RPM ($' + blendedRpm.toFixed(2) + ')'
+                      : 'Est. Monthly RPM ($' + blendedRpm.toFixed(2) + ')');
+                var targetVal = !isMonetized ? '$0' : '$' + monthlyRev.toLocaleString('en-US');
+                var targetSub = !isMonetized ? 'Not Monetized (<1K subs)' : '$' + annualRev.toLocaleString('en-US') + '/yr';
+
+                if (box.children[0].textContent !== targetLabel) box.children[0].textContent = targetLabel;
+                if (box.children[1].textContent !== targetVal)   box.children[1].textContent = targetVal;
+                if (box.children[2] && box.children[2].textContent !== targetSub) {
+                  box.children[2].textContent = targetSub;
+                }
+              }
+            }
+          });
+
+          renderDailyHistoryLedger(payload);
+          renderFormatAndTopVideosSection(payload);
+          renderUnifiedChannelFaq(payload);
+          enforceTwoByTwoTrajectoryGrid();
+        } finally {
+          isSyncingDom = false;
+        }
+      }
+
+      if (window.fetch) {
+        var origFetch = window.fetch;
+        window.fetch = function () {
+          var reqUrl = (typeof arguments[0] === 'string') ? arguments[0] : (arguments[0] && arguments[0].url) || '';
+          return origFetch.apply(this, arguments).then(function (response) {
+            try {
+              if (reqUrl.indexOf('api.php') !== -1 && reqUrl.indexOf('action=domain') === -1) {
+                response.clone().json().then(function (data) {
+                  lastAuditData = data;
+                  ledgerExpanded = false;
+                  syncChannelCleanUrl(data);
+                  setTimeout(function () { syncAuditUiSafely(data); }, 60);
+                  setTimeout(function () { syncAuditUiSafely(data); }, 300);
+                }).catch(function () {});
+              }
+            } catch (e) {}
+            return response;
+          });
+        };
+      }
+
+      applyDgTheme(getSavedTheme());
+      locateAndWidenFaqWrapper();
+      enforceTwoByTwoTrajectoryGrid();
+
+      window.addEventListener('resize', function () {
+        enforceTwoByTwoTrajectoryGrid();
+        locateAndWidenFaqWrapper();
+        var fmtEl = document.getElementById('dg-format-videos-section');
+        if (fmtEl) applyUniformSectionGeometry(fmtEl);
+        var historyEl = document.getElementById('dg-daily-history-section');
+        if (historyEl) applyUniformSectionGeometry(historyEl);
+      });
+
+      document.addEventListener('click', function (e) {
+        var target = e.target && e.target.closest ? e.target.closest('#theme-toggle, #theme-btn, [data-theme-toggle], header button') : null;
+        if (target) {
+          var idMatch = (target.id === 'theme-toggle' || target.id === 'theme-btn' || target.hasAttribute('data-theme-toggle'));
+          var textMatch = !target.hasAttribute('onclick') && /^(light|dark)$/i.test((target.textContent || '').replace(/[^a-z]/gi, ''));
+          if (idMatch || textMatch) {
+            e.preventDefault();
+            window.toggleTheme();
+            return;
+          }
+        }
+        var isLightNow = document.documentElement.classList.contains('light') ||
+                         document.documentElement.getAttribute('data-theme') === 'light';
+        setTimeout(function () { syncLanguageMenuTheme(isLightNow); }, 0);
+      });
+
+      document.addEventListener('DOMContentLoaded', function () {
+        applyDgTheme(getSavedTheme());
+        locateAndWidenFaqWrapper();
+        enforceTwoByTwoTrajectoryGrid();
+        syncAuditUiSafely(lastAuditData);
+        setTimeout(autoTriggerChannelFromPath, 120);
+      });
+    })();
+  </script>
+</body>
+</html>

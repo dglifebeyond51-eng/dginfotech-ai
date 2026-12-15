@@ -1,0 +1,25 @@
+// 1. Hostinger MySQL Credentials (update with your hPanel values)
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'u581324308_dginfotech');
+define('DB_USER', 'u581324308_deepak');
+define('DB_PASS', '7!eGqI$8iEX');
+*/
+
+
+SUCCESS: Created new ADMIN user (admin@dginfotech.ai).
+Admin Login URL: https://dginfotech.ai/login
+Admin Email: admin@dginfotech.ai
+Admin Password: ChangeMe@2026!
+
+IMPORTANT: Delete setup-admin.php from public_html right now!
+
+
+youtube api key: AIzaSyB01h-ETbVa1vVk2FGeegyLLhb2nQix5yg
+site verification: google-site-verification=EhrF37vZEsgp3zkT5Bxu9k0RY_VN0Tl9jYeFNjdWTew
+google client id: 721555520562-04645qdt53spt0eggnpie0fu4o5e5qlm.apps.googleusercontent.com
+user: deepak
+pw: 7!eGqI$8iEX
+
+
+put in safari console for error checks
+Promise.all(['/','/revenue-estimator','/outliers-seo','/growth-forecaster','/top-channels','/niche-benchmarks','/top-websites','/about','/contact','/privacy-policy','/terms','/login','/signup','/api.php?q=@dgbhaktideep'].map(u=>fetch(u).then(r=>({u,status:r.status})))).then(res=>console.table(res));console.log('Theme buttons:',document.querySelectorAll('[data-theme-toggle]').length,'Lang triggers:',document.querySelectorAll('[data-lang-trigger]').length);

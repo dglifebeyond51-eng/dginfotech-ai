@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Allow: /channel/
+Disallow: /api.php
+Disallow: /cache/
+Disallow: /plan-guard.php
+
+Sitemap: https://dginfotech.ai/sitemap.xml

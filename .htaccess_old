@@ -1,0 +1,47 @@
+# .htaccess — Human-readable SEO URL routing for dginfotech.ai
+Options -MultiViews
+RewriteEngine On
+RewriteBase /
+
+# Prefer index.php over index.html if both exist
+DirectoryIndex index.php index.html
+
+RewriteRule ^about/?$ about.php [L,QSA]
+RewriteRule ^contact/?$ contact.php [L,QSA]
+RewriteRule ^privacy-policy/?$ privacy-policy.php [L,QSA]
+RewriteRule ^terms/?$ terms.php [L,QSA]
+
+# Programmatic Top Channels Directory & Subpages
+RewriteRule ^top-channels/?$ top-channels.php [L,QSA]
+RewriteRule ^top-channels/([a-z0-9-]+)/?$ top-channels.php?slug=$1 [L,QSA]
+
+# Redirect direct .php requests to clean human-readable URLs (301 permanent redirect)
+RewriteCond %{THE_REQUEST} \s/+rpm-calculator\.php[\s?] [NC]
+RewriteRule ^ /revenue-estimator [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+outliers-seo\.php[\s?] [NC]
+RewriteRule ^ /outliers-seo [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+growth-forecaster\.php[\s?] [NC]
+RewriteRule ^ /growth-forecaster [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+top-websites\.php[\s?] [NC]
+RewriteRule ^ /top-websites [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+niche-benchmarks\.php[\s?] [NC]
+RewriteRule ^ /niche-benchmarks [R=301,L]
+
+RewriteCond %{THE_REQUEST} \s/+index\.php[\s?] [NC]
+RewriteRule ^ / [R=301,L]
+
+# Map clean human-readable URLs to internal PHP scripts
+RewriteRule ^revenue-estimator/?$ rpm-calculator.php [L,QSA]
+RewriteRule ^outliers-seo/?$ outliers-seo.php [L,QSA]
+RewriteRule ^growth-forecaster/?$ growth-forecaster.php [L,QSA]
+RewriteRule ^top-websites/?$ top-websites.php [L,QSA]
+RewriteRule ^niche-benchmarks/?$ niche-benchmarks.php [L,QSA]
+
+# If a requested path matches an existing file or folder, serve it directly
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
