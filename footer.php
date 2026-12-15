@@ -664,6 +664,12 @@
         var mainEl = document.querySelector('main');
         if (!mainEl) return null;
 
+        var historyEl = document.getElementById('dg-daily-history-section');
+        if (historyEl) {
+          var hw = Math.round(historyEl.getBoundingClientRect().width);
+          if (hw >= 300) return hw;
+        }
+
         var headings = mainEl.querySelectorAll('h2, h3');
         for (var i = 0; i < headings.length; i++) {
           if (/How\s+dginfotech\.ai\s+Audits\s+YouTube\s+Channels/i.test(headings[i].textContent || '')) {
@@ -809,7 +815,9 @@
         var mainEl = document.querySelector('main');
         if (!mainEl) return null;
 
+        var historyEl = document.getElementById('dg-daily-history-section');
         var targetSection = document.getElementById('dg-unified-faq-wrapper');
+
         if (!targetSection) {
           var headings = mainEl.querySelectorAll('h2, h3');
           for (var i = 0; i < headings.length; i++) {
@@ -821,6 +829,13 @@
               }
               break;
             }
+          }
+        }
+
+        // Keep FAQ as a direct sibling right after #dg-daily-history-section so it inherits the exact same container width & alignment
+        if (targetSection && historyEl && historyEl.parentNode) {
+          if (targetSection.parentNode !== historyEl.parentNode || targetSection.previousElementSibling !== historyEl) {
+            historyEl.parentNode.insertBefore(targetSection, historyEl.nextSibling);
           }
         }
 
@@ -862,8 +877,7 @@
 
         var chartWrapper = document.getElementById('dg-growth-chart-section');
         var historyWrapper = document.getElementById('dg-daily-history-section');
-        var faqWrapper = locateAndWidenFaqWrapper();
-        var anchorEl = chartWrapper || historyWrapper || faqWrapper;
+        var anchorEl = chartWrapper || historyWrapper;
 
         var container = document.getElementById('dg-format-videos-section');
         if (!container) {
@@ -1108,16 +1122,13 @@
         if (!mainEl) return;
 
         var historyWrapper = document.getElementById('dg-daily-history-section');
-        var faqWrapper = locateAndWidenFaqWrapper();
-        var anchorEl = historyWrapper || faqWrapper;
-
         var container = document.getElementById('dg-growth-chart-section');
         if (!container) {
           container = document.createElement('section');
           container.id = 'dg-growth-chart-section';
           container.className = 'w-full mx-auto';
-          if (anchorEl && anchorEl.parentNode) {
-            anchorEl.parentNode.insertBefore(container, anchorEl);
+          if (historyWrapper && historyWrapper.parentNode) {
+            historyWrapper.parentNode.insertBefore(container, historyWrapper);
           } else {
             mainEl.appendChild(container);
           }
@@ -1255,17 +1266,12 @@
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
-        var faqWrapper = locateAndWidenFaqWrapper();
         var container = document.getElementById('dg-daily-history-section');
         if (!container) {
           container = document.createElement('section');
           container.id = 'dg-daily-history-section';
           container.className = 'w-full mx-auto';
-          if (faqWrapper && faqWrapper.parentNode) {
-            faqWrapper.parentNode.insertBefore(container, faqWrapper);
-          } else {
-            mainEl.appendChild(container);
-          }
+          mainEl.appendChild(container);
         }
         applyUniformSectionGeometry(container);
 
@@ -1392,12 +1398,17 @@
         var items = buildChannelFaqItems(payload);
         injectFaqSchema(items);
 
+        var historyEl = document.getElementById('dg-daily-history-section');
         var targetSection = locateAndWidenFaqWrapper();
         if (!targetSection) {
           targetSection = document.createElement('section');
           targetSection.id = 'dg-unified-faq-wrapper';
           targetSection.className = 'w-full mx-auto';
-          mainEl.appendChild(targetSection);
+          if (historyEl && historyEl.parentNode) {
+            historyEl.parentNode.insertBefore(targetSection, historyEl.nextSibling);
+          } else {
+            mainEl.appendChild(targetSection);
+          }
         }
         applyUniformSectionGeometry(targetSection);
 
@@ -1428,7 +1439,7 @@
           '</div>';
       }
 
-      // Pushes "Popular YouTube Channels to Inspect" & "How dginfotech.ai Audits YouTube Channels" below all channel audit sections while preserving card inner padding
+      // Pushes "Popular YouTube Channels to Inspect" & "How dginfotech.ai Audits YouTube Channels" below all channel audit sections with identical alignment & inner padding
       function moveStaticHomepageBlocksToBottom() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1471,6 +1482,7 @@
         });
 
         blocksToMove.forEach(function (blk) {
+          applyUniformSectionGeometry(blk);
           blk.style.marginTop = '1.25rem';
           blk.style.marginBottom = '0';
           if (blk.className && blk.className.indexOf('border') !== -1) {
@@ -1490,13 +1502,13 @@
         isSyncingDom = true;
         try {
           enforceTwoByTwoTrajectoryGrid();
-          locateAndWidenFaqWrapper();
+          var historyEl = document.getElementById('dg-daily-history-section');
+          if (historyEl) applyUniformSectionGeometry(historyEl);
           var fmtEl = document.getElementById('dg-format-videos-section');
           if (fmtEl) applyUniformSectionGeometry(fmtEl);
           var chartEl = document.getElementById('dg-growth-chart-section');
           if (chartEl) applyUniformSectionGeometry(chartEl);
-          var historyEl = document.getElementById('dg-daily-history-section');
-          if (historyEl) applyUniformSectionGeometry(historyEl);
+          locateAndWidenFaqWrapper();
 
           var gradeMap = {
             'A+': 'Elite Momentum',
@@ -1590,13 +1602,13 @@
 
       window.addEventListener('resize', function () {
         enforceTwoByTwoTrajectoryGrid();
-        locateAndWidenFaqWrapper();
+        var historyEl = document.getElementById('dg-daily-history-section');
+        if (historyEl) applyUniformSectionGeometry(historyEl);
         var fmtEl = document.getElementById('dg-format-videos-section');
         if (fmtEl) applyUniformSectionGeometry(fmtEl);
         var chartEl = document.getElementById('dg-growth-chart-section');
         if (chartEl) applyUniformSectionGeometry(chartEl);
-        var historyEl = document.getElementById('dg-daily-history-section');
-        if (historyEl) applyUniformSectionGeometry(historyEl);
+        locateAndWidenFaqWrapper();
       });
 
       document.addEventListener('click', function (e) {
