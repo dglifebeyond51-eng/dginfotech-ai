@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer (Matching Header Logo Lockup + /methodology Link), CLS-Safe Ad Slot Containers, Phase 3 Retention Suite (Saved Watchlist Toggle, One-Click CSV Audit Export, AI High-CTR Title & Tag Optimizer), Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Milestone & Trajectory Grids, High-Contrast Dual-Theme Buttons & Badges, Single-Source Theme Engine, Compare Quick Matchup & Unified FAQ System
+// footer.php — Global Footer (Matching Header Logo Lockup + /methodology Link), Fixed Rounded FAQ Card Box, Compact Centered Channel Header Buttons, CLS-Safe Ad Slot Containers, Phase 3 Retention Suite, Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Grids, Dual-Theme Engine & Unified FAQ System
 ?>
   </main>
 
@@ -73,7 +73,7 @@
     </div>
   </footer>
 
-  <!-- Pure-CSS Site-Wide Uniform Width, CLS-Safe Ad Slot Containers, Unified FAQ Styling, Dual-Theme Button System & 20px Vertical Rhythm -->
+  <!-- Pure-CSS Site-Wide Uniform Width, CLS-Safe Ad Slot Containers, Unified FAQ Card Box, Dual-Theme Button System & 20px Vertical Rhythm -->
   <style id="dg-unified-faq-styles">
     .dg-faq-item summary::-webkit-details-marker {
       display: none;
@@ -99,7 +99,7 @@
       }
     }
 
-    /* CLS-Safe Fixed-Height Ad Slot Containers (Zero Cumulative Layout Shift for AdSense) */
+    /* CLS-Safe Fixed-Height Ad Slot Containers */
     .dg-ad-slot-container {
       box-sizing: border-box !important;
       width: calc(100% - 2rem) !important;
@@ -143,8 +143,6 @@
       max-width: 76rem !important;
       margin-left: auto !important;
       margin-right: auto !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
     }
     @media (min-width: 640px) {
       main > section:not(:has(input[type="password"])),
@@ -180,8 +178,6 @@
       max-width: 100% !important;
       margin-left: 0 !important;
       margin-right: 0 !important;
-      padding-left: 0 !important;
-      padding-right: 0 !important;
     }
 
     /* Ensure inner direct card inside any section fills 100% of that exact 76rem width */
@@ -208,13 +204,11 @@
     #dg-daily-history-section,
     #dg-unified-faq-wrapper,
     .dg-bottom-static-section {
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
       margin-top: 1.25rem !important;
       margin-bottom: 0 !important;
     }
 
-    /* 5. Unified Card Padding & Typography for Static "Frequently asked questions" Cards across ALL pages */
+    /* 5. Restored Rounded Card Styling & Balanced Inner Padding for Static "Frequently asked questions" Cards across ALL pages */
     .dg-static-faq-card,
     main .dg-static-faq-card {
       box-sizing: border-box !important;
@@ -222,6 +216,18 @@
       margin-top: 1.25rem !important;
       margin-bottom: 0 !important;
       border-radius: 1.5rem !important;
+      border: 1px solid rgba(30, 41, 59, 0.9) !important;
+      background-color: rgba(15, 23, 42, 0.72) !important;
+      box-shadow: 0 12px 30px -10px rgba(2, 6, 23, 0.55) !important;
+    }
+    html.light .dg-static-faq-card,
+    html.light main .dg-static-faq-card,
+    html.light-theme .dg-static-faq-card,
+    html.light-theme main .dg-static-faq-card,
+    html[data-theme="light"] .dg-static-faq-card {
+      background-color: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08) !important;
     }
     @media (max-width: 639px) {
       .dg-static-faq-card,
@@ -238,9 +244,6 @@
       letter-spacing: -0.015em !important;
       margin-top: 0 !important;
       margin-bottom: 1rem !important;
-    }
-    .dg-static-faq-card > div {
-      border-top-width: 1px !important;
     }
     .dg-static-faq-card details {
       padding-top: 1rem !important;
@@ -328,27 +331,6 @@
       font-weight: 700 !important;
       transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
     }
-/* 9. Compact Uniform Height & Vertical Centering for Channel Header Action Buttons */
-    main div:has(> #dg-watchlist-action-btn) {
-      display: flex !important;
-      flex-wrap: wrap !important;
-      align-items: center !important;
-      gap: 0.625rem !important;
-    }
-    main div:has(> #dg-watchlist-action-btn) > a,
-    main div:has(> #dg-watchlist-action-btn) > button {
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-      gap: 0.375rem !important;
-      height: 2.5rem !important;
-      min-height: 2.5rem !important;
-      max-height: 2.5rem !important;
-      padding: 0 1rem !important;
-      border-radius: 0.75rem !important;
-      line-height: 1 !important;
-      white-space: nowrap !important;
-    }
 
     a[class*="bg-indigo-"]:hover,
     button[class*="bg-indigo-"]:not([data-lang]):not([data-locale]):hover,
@@ -371,6 +353,33 @@
     table button[class*="bg-indigo-"] *,
     table td a[class*="rounded-"] * {
       color: #ffffff !important;
+    }
+
+    /* 9. Compact Uniform 40px Height & Vertical Centering for Channel Header Action Buttons */
+    .dg-channel-action-bar,
+    main div:has(> #dg-watchlist-action-btn) {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 0.625rem !important;
+    }
+    .dg-channel-action-bar > a,
+    .dg-channel-action-bar > button,
+    main div:has(> #dg-watchlist-action-btn) > a,
+    main div:has(> #dg-watchlist-action-btn) > button {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.375rem !important;
+      height: 2.5rem !important;
+      min-height: 2.5rem !important;
+      max-height: 2.5rem !important;
+      padding: 0 1rem !important;
+      border-radius: 0.75rem !important;
+      font-size: 0.8125rem !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+      vertical-align: middle !important;
     }
   </style>
 
@@ -711,7 +720,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Phase 3 Retention Suite (Watchlist Toggle, One-Click CSV Audit Export, AI High-CTR Title & Tag Optimizer) + Per-Page Query Tracking + Outlier Cards Format Filter + Compare Quick Matchup Injector + Unified Static FAQ Normalizer + 2x2 Trajectory & Milestone Grids + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
+  <!-- Phase 3 Retention Suite + Compact Centered Channel Action Buttons + Restored Rounded FAQ Cards + Per-Page Query Tracking + Outlier Format Filter + Compare Quick Matchup + 2x2 Grids + /channel/@handle URL Sync + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -826,6 +835,7 @@
         document.querySelectorAll('[data-theme-label]').forEach(function (el) { el.textContent = isLight ? 'Dark' : 'Light'; });
 
         syncLanguageMenuTheme(isLight);
+        normalizeStaticFaqCards();
         if (lastAuditData && isChannelAuditPage()) {
           renderGrowthChartSection(lastAuditData);
         }
@@ -977,23 +987,6 @@
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
-var actionAnchor = mainEl.querySelector('a[href*="outliers-seo"], a[href*="revenue-estimator"]');
-        if (actionAnchor && actionAnchor.parentElement && !document.getElementById('dg-watchlist-action-btn')) {
-          var bar = actionAnchor.parentElement;
-          bar.style.setProperty('display', 'flex', 'important');
-          bar.style.setProperty('flex-wrap', 'wrap', 'important');
-          bar.style.setProperty('align-items', 'center', 'important');
-          bar.style.setProperty('gap', '0.625rem', 'important');
-
-          Array.prototype.slice.call(bar.children).forEach(function (el) {
-            el.style.setProperty('display', 'inline-flex', 'important');
-            el.style.setProperty('align-items', 'center', 'important');
-            el.style.setProperty('justify-content', 'center', 'important');
-            el.style.setProperty('height', '2.5rem', 'important');
-            el.style.setProperty('padding', '0 1rem', 'important');
-            el.style.setProperty('line-height', '1', 'important');
-          });
-
         var spans = mainEl.querySelectorAll('span, div, p');
         for (var i = 0; i < spans.length; i++) {
           if (/Quick\s+matchups:/i.test((spans[i].textContent || '').trim()) && spans[i].children.length === 0) {
@@ -1094,10 +1087,14 @@ var actionAnchor = mainEl.querySelector('a[href*="outliers-seo"], a[href*="reven
         }
       }
 
-      // Normalizes static "Frequently asked questions" cards across all pages with full inner padding and unified typography
+      // Restores & normalizes static "Frequently asked questions" cards across ALL pages with rounded borders, card background, and 32px inner padding
       function normalizeStaticFaqCards() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
+
+        var isLight = document.documentElement.classList.contains('light') ||
+                      document.documentElement.classList.contains('light-theme') ||
+                      document.documentElement.getAttribute('data-theme') === 'light';
 
         var headings = mainEl.querySelectorAll('h2, h3');
         for (var i = 0; i < headings.length; i++) {
@@ -1105,13 +1102,19 @@ var actionAnchor = mainEl.querySelector('a[href*="outliers-seo"], a[href*="reven
           if (h.closest('#dg-unified-faq-wrapper')) continue;
           if (/Frequently\s+asked\s+questions/i.test((h.textContent || '').trim())) {
             h.classList.add('dg-static-faq-heading');
-            var card = h.closest('div[class*="rounded-"]') || h.closest('section') || h.parentElement;
+
+            // Target the immediate container holding the heading + <details> list
+            var card = h.parentElement;
             if (card && card !== mainEl && !card.querySelector('input')) {
-              card.classList.add('dg-static-faq-card');
-              card.style.setProperty('padding', '2rem', 'important');
-              if (!/rounded-/.test(card.className || '')) {
-                card.classList.add('rounded-3xl', 'bg-slate-900/70', 'border', 'border-slate-800', 'shadow-xl');
+              // If the immediate parent is just a header wrapper and <details> live in the grandparent, promote to grandparent
+              if (!card.querySelector('details') && card.parentElement && card.parentElement !== mainEl && card.parentElement.querySelector('details')) {
+                card = card.parentElement;
               }
+              card.classList.add('dg-static-faq-card', 'rounded-3xl', 'border', 'shadow-xl');
+              card.style.setProperty('padding', '2rem', 'important');
+              card.style.setProperty('border-radius', '1.5rem', 'important');
+              card.style.setProperty('background-color', isLight ? '#ffffff' : 'rgba(15, 23, 42, 0.72)', 'important');
+              card.style.setProperty('border-color', isLight ? '#e2e8f0' : 'rgba(30, 41, 59, 0.9)', 'important');
             }
           }
         }
@@ -1231,7 +1234,7 @@ var actionAnchor = mainEl.querySelector('a[href*="outliers-seo"], a[href*="reven
           var h = headings[i];
           if (h.closest('#dg-unified-faq-wrapper')) continue;
           if (/Frequently\s+asked\s+questions/i.test((h.textContent || '').trim())) {
-            var legacyCard = h.closest('section') || h.closest('div[class*="rounded-"]');
+            var legacyCard = h.closest('.dg-static-faq-card') || h.closest('section') || h.closest('div[class*="rounded-"]');
             if (legacyCard && legacyCard !== mainEl && !legacyCard.querySelector('input')) {
               legacyCard.style.display = 'none';
             }
@@ -1958,36 +1961,61 @@ var actionAnchor = mainEl.querySelector('a[href*="outliers-seo"], a[href*="reven
         };
       }
 
+      function styleActionBarButtons(bar) {
+        if (!bar) return;
+        bar.classList.add('dg-channel-action-bar');
+        bar.style.setProperty('display', 'flex', 'important');
+        bar.style.setProperty('flex-wrap', 'wrap', 'important');
+        bar.style.setProperty('align-items', 'center', 'important');
+        bar.style.setProperty('gap', '0.625rem', 'important');
+
+        Array.prototype.slice.call(bar.children).forEach(function (el) {
+          el.style.setProperty('display', 'inline-flex', 'important');
+          el.style.setProperty('align-items', 'center', 'important');
+          el.style.setProperty('justify-content', 'center', 'important');
+          el.style.setProperty('height', '2.5rem', 'important');
+          el.style.setProperty('min-height', '2.5rem', 'important');
+          el.style.setProperty('max-height', '2.5rem', 'important');
+          el.style.setProperty('padding', '0 1rem', 'important');
+          el.style.setProperty('line-height', '1', 'important');
+          el.style.setProperty('white-space', 'nowrap', 'important');
+        });
+      }
+
       function renderRetentionTools(payload) {
         if (!payload || !payload.ok || !payload.channel) return;
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
-        // 1. Inject Watchlist + Export CSV buttons into the channel header action bar
+        // 1. Inject Watchlist + Export CSV buttons into the channel header action bar with uniform 40px centered pill height
         var actionAnchor = mainEl.querySelector('a[href*="outliers-seo"], a[href*="revenue-estimator"]');
-        if (actionAnchor && actionAnchor.parentElement && !document.getElementById('dg-watchlist-action-btn')) {
+        if (actionAnchor && actionAnchor.parentElement) {
           var bar = actionAnchor.parentElement;
 
-          var watchBtn = document.createElement('button');
-          watchBtn.id = 'dg-watchlist-action-btn';
-          watchBtn.type = 'button';
-          watchBtn.className = 'dg-nav-pill px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer';
-          watchBtn.innerHTML = payload.watchlisted ? '&#9733; Saved in Watchlist' : '&#9734; Save to Watchlist';
-          watchBtn.onclick = function () { toggleChannelWatchlist(lastAuditData, watchBtn); };
+          if (!document.getElementById('dg-watchlist-action-btn')) {
+            var watchBtn = document.createElement('button');
+            watchBtn.id = 'dg-watchlist-action-btn';
+            watchBtn.type = 'button';
+            watchBtn.className = 'dg-nav-pill inline-flex items-center justify-center h-10 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer';
+            watchBtn.innerHTML = payload.watchlisted ? '&#9733; Saved in Watchlist' : '&#9734; Save to Watchlist';
+            watchBtn.onclick = function () { toggleChannelWatchlist(lastAuditData, watchBtn); };
 
-          var csvBtn = document.createElement('button');
-          csvBtn.id = 'dg-export-csv-btn';
-          csvBtn.type = 'button';
-          csvBtn.className = 'dg-nav-pill px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer';
-          csvBtn.innerHTML = '&#11015; Export CSV';
-          csvBtn.onclick = function () { exportChannelAuditCsv(lastAuditData); };
+            var csvBtn = document.createElement('button');
+            csvBtn.id = 'dg-export-csv-btn';
+            csvBtn.type = 'button';
+            csvBtn.className = 'dg-nav-pill inline-flex items-center justify-center h-10 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer';
+            csvBtn.innerHTML = '&#11015; Export CSV';
+            csvBtn.onclick = function () { exportChannelAuditCsv(lastAuditData); };
 
-          bar.insertBefore(csvBtn, bar.firstChild);
-          bar.insertBefore(watchBtn, bar.firstChild);
-        } else if (document.getElementById('dg-watchlist-action-btn')) {
-          document.getElementById('dg-watchlist-action-btn').innerHTML = payload.watchlisted
-            ? '&#9733; Saved in Watchlist'
-            : '&#9734; Save to Watchlist';
+            bar.insertBefore(csvBtn, bar.firstChild);
+            bar.insertBefore(watchBtn, bar.firstChild);
+          } else {
+            document.getElementById('dg-watchlist-action-btn').innerHTML = payload.watchlisted
+              ? '&#9733; Saved in Watchlist'
+              : '&#9734; Save to Watchlist';
+          }
+
+          styleActionBarButtons(bar);
         }
 
         // 2. Render AI High-CTR Title & Tag Optimizer Card on Channel Audit Pages
