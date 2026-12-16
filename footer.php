@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger, Unified FAQ & Safe Bottom Section Ordering
+// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger, Unified FAQ & Exact max-w-7xl Section Alignment
 ?>
   </main>
 
@@ -81,18 +81,14 @@
         grid-template-columns: minmax(0, 1fr) !important;
       }
     }
+    #dg-format-videos-section,
     #dg-growth-chart-section,
     #dg-daily-history-section,
-    #dg-unified-faq-wrapper {
+    #dg-unified-faq-wrapper,
+    .dg-bottom-static-section {
       padding-top: 0 !important;
       padding-bottom: 0 !important;
       margin-top: 1.25rem !important;
-      margin-bottom: 0 !important;
-    }
-    #dg-format-videos-section {
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-      margin-top: -1.75rem !important;
       margin-bottom: 0 !important;
     }
   </style>
@@ -446,7 +442,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ + Safe Bottom Section Ordering -->
+  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ + Exact max-w-7xl Section Alignment -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -658,41 +654,39 @@
         }
       }
 
-      function getReferenceCardWidthPx() {
-        var mainEl = document.querySelector('main');
-        if (!mainEl) return null;
-
-        var heroInput = mainEl.querySelector('input[type="text"], input[type="search"]');
-        if (heroInput) {
-          var heroCard = heroInput.closest('div[class*="rounded-3xl"]') || heroInput.closest('section');
-          if (heroCard) {
-            var hw = Math.round(heroCard.getBoundingClientRect().width);
-            if (hw >= 300) return hw;
-          }
-        }
-
-        var firstCard = mainEl.querySelector('div[class*="rounded-3xl"]');
-        if (firstCard) {
-          var fw = Math.round(firstCard.getBoundingClientRect().width);
-          if (fw >= 300) return fw;
-        }
-
-        return null;
+      // Standardizes outer section wrapper geometry to exact `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` matching header, hero & footer
+      function applyStandardContainerGeometry(wrapperEl) {
+        if (!wrapperEl) return;
+        wrapperEl.style.removeProperty('max-width');
+        wrapperEl.style.removeProperty('width');
+        wrapperEl.classList.remove('max-w-2xl', 'max-w-3xl', 'max-w-4xl', 'max-w-5xl', 'max-w-6xl');
+        wrapperEl.classList.add('max-w-7xl', 'w-full', 'mx-auto', 'px-4', 'sm:px-6', 'lg:px-8');
       }
 
-      function applyUniformSectionGeometry(sectionEl) {
-        if (!sectionEl) return;
-        var refWidth = getReferenceCardWidthPx();
+      // Ensures static homepage FAQ ("Frequently asked questions") aligns identically with the rest of the homepage cards
+      function alignStaticHomepageFaqSection() {
+        var mainEl = document.querySelector('main');
+        if (!mainEl || lastAuditData) return;
 
-        sectionEl.classList.remove('max-w-2xl', 'max-w-3xl', 'max-w-4xl', 'max-w-5xl', 'max-w-6xl', 'max-w-7xl');
-        sectionEl.classList.add('w-full', 'mx-auto', 'px-4', 'sm:px-6', 'lg:px-8');
-
-        if (refWidth) {
-          sectionEl.style.width = '100%';
-          sectionEl.style.maxWidth = (refWidth + 64) + 'px';
-        } else {
-          sectionEl.style.width = '100%';
-          sectionEl.style.maxWidth = '80rem';
+        var headings = mainEl.querySelectorAll('h2, h3');
+        for (var i = 0; i < headings.length; i++) {
+          var h = headings[i];
+          if (h.closest('#dg-unified-faq-wrapper')) continue;
+          if (/Frequently\s+asked\s+questions/i.test((h.textContent || '').trim())) {
+            var card = h.closest('section') || h.closest('div[class*="rounded-"]') || h.parentElement;
+            if (card && card !== mainEl) {
+              var outer = (card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1 && !card.parentElement.querySelector('input'))
+                ? card.parentElement
+                : card;
+              applyStandardContainerGeometry(outer);
+              outer.style.marginTop = '1.25rem';
+              if (card !== outer) {
+                card.style.removeProperty('max-width');
+                card.style.width = '100%';
+              }
+            }
+            break;
+          }
         }
       }
 
@@ -853,7 +847,7 @@
           container.id = 'dg-format-videos-section';
           mainEl.appendChild(container);
         }
-        applyUniformSectionGeometry(container);
+        applyStandardContainerGeometry(container);
 
         var ch = payload.channel;
         var chName = escHtml(ch.title || 'Channel');
@@ -1090,7 +1084,7 @@
           container.id = 'dg-growth-chart-section';
           mainEl.appendChild(container);
         }
-        applyUniformSectionGeometry(container);
+        applyStandardContainerGeometry(container);
 
         var ordered = dailyRows.slice(0, 30).reverse();
         var labels = ordered.map(function (r) { return r.date; });
@@ -1229,7 +1223,7 @@
           container.id = 'dg-daily-history-section';
           mainEl.appendChild(container);
         }
-        applyUniformSectionGeometry(container);
+        applyStandardContainerGeometry(container);
 
         var chName = escHtml(payload.channel.title || 'Channel');
         var rows = (ledgerMode === 'monthly')
@@ -1362,7 +1356,7 @@
           targetSection.id = 'dg-unified-faq-wrapper';
           mainEl.appendChild(targetSection);
         }
-        applyUniformSectionGeometry(targetSection);
+        applyStandardContainerGeometry(targetSection);
 
         var headingTitle = escHtml(payload.channel.title || 'Channel') + ' Frequently Asked Questions';
         var rowsHtml = items.map(function (item, idx) {
@@ -1423,8 +1417,7 @@
         return null;
       }
 
-      // Enforces exact vertical order at the bottom of <main>:
-      // [Hero + Channel Overview + 1-5 Yr Trajectory] -> Top Videos/Format -> 30-Day Chart -> Daily Ledger -> Channel FAQ -> Popular Channels -> How Audits Work
+      // Enforces exact vertical order at the bottom of <main> with uniform max-w-7xl alignment
       function enforceSectionOrderAndBottomCards() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1436,7 +1429,7 @@
 
         [fmtEl, chartEl, historyEl, faqEl].forEach(function (sec) {
           if (sec) {
-            applyUniformSectionGeometry(sec);
+            applyStandardContainerGeometry(sec);
             mainEl.appendChild(sec);
           }
         });
@@ -1457,12 +1450,15 @@
 
         [popularCard, howCard].forEach(function (card) {
           if (card) {
-            var wrapper = card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1 && !card.parentElement.querySelector('input')
+            var wrapper = (card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1 && !card.parentElement.querySelector('input'))
               ? card.parentElement
               : card;
-            applyUniformSectionGeometry(wrapper);
-            wrapper.style.marginTop = '1.25rem';
-            wrapper.style.marginBottom = '0';
+            wrapper.classList.add('dg-bottom-static-section');
+            applyStandardContainerGeometry(wrapper);
+            if (card !== wrapper) {
+              card.style.removeProperty('max-width');
+              card.style.width = '100%';
+            }
             if (card.className && card.className.indexOf('rounded-') !== -1) {
               card.style.paddingTop = '1.75rem';
               card.style.paddingBottom = '1.75rem';
@@ -1477,6 +1473,7 @@
         isSyncingDom = true;
         try {
           enforceTwoByTwoTrajectoryGrid();
+          alignStaticHomepageFaqSection();
 
           var gradeMap = {
             'A+': 'Elite Momentum',
@@ -1566,12 +1563,14 @@
 
       applyDgTheme(getSavedTheme());
       enforceTwoByTwoTrajectoryGrid();
+      alignStaticHomepageFaqSection();
 
       window.addEventListener('resize', function () {
         enforceTwoByTwoTrajectoryGrid();
+        alignStaticHomepageFaqSection();
         ['dg-format-videos-section', 'dg-growth-chart-section', 'dg-daily-history-section', 'dg-unified-faq-wrapper'].forEach(function (id) {
           var el = document.getElementById(id);
-          if (el) applyUniformSectionGeometry(el);
+          if (el) applyStandardContainerGeometry(el);
         });
       });
 
@@ -1594,6 +1593,7 @@
       document.addEventListener('DOMContentLoaded', function () {
         applyDgTheme(getSavedTheme());
         enforceTwoByTwoTrajectoryGrid();
+        alignStaticHomepageFaqSection();
         syncAuditUiSafely(lastAuditData);
         setTimeout(autoTriggerChannelFromPath, 120);
       });
