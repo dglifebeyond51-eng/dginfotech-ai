@@ -1,5 +1,5 @@
 <?php
-// api.php — Hardened YouTube Data API v3 Intelligence Engine + Open Access Exploration Mode + Active-Date Clamped Ledger + channel_handle Sitemap Persistence + Live Domain Probe
+// api.php — Hardened YouTube Data API v3 Intelligence Engine + Saved Channel Watchlist API + Open Access Exploration Mode + Active-Date Clamped Ledger + channel_handle Sitemap Persistence + Live Domain Probe
 ob_start();
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -68,17 +68,15 @@ try {
     }
     if (file_exists(__DIR__ . '/activity-logger.php')) {
         require_once __DIR__ . '/activity-logger.php';
-if (($_GET['action'] ?? '') === 'track_query') {
-    header('Content-Type: application/json; charset=UTF-8');
-    $pg = substr(trim((string)($_GET['page'] ?? '/')), 0, 255);
-    $dt = substr(trim((string)($_GET['detail'] ?? '')), 0, 255);
-    if ($dt !== '') {
-        $act = (strpos($pg, '/compare') === 0) ? 'compare_query' : ((strpos($pg, '/top-websites') === 0) ? 'domain_check' : 'tool_query');
-        logUserActivity($act, $pg, $dt);
-    }
-    echo json_encode(['ok' => true]);
-    exit;
-}
+        if (($_GET['action'] ?? '') === 'track_query') {
+            $pg = substr(trim((string)($_GET['page'] ?? '/')), 0, 255);
+            $dt = substr(trim((string)($_GET['detail'] ?? '')), 0, 255);
+            if ($dt !== '') {
+                $act = (strpos($pg, '/compare') === 0) ? 'compare_query' : ((strpos($pg, '/top-websites') === 0) ? 'domain_check' : 'tool_query');
+                logUserActivity($act, $pg, $dt);
+            }
+            jsonOut(['ok' => true]);
+        }
     }
     if (file_exists(__DIR__ . '/config.php')) {
         require_once __DIR__ . '/config.php';
@@ -90,11 +88,124 @@ if (($_GET['action'] ?? '') === 'track_query') {
     jsonOut(['ok' => false, 'error' => 'Config/DB load error: ' . $e->getMessage()], 500);
 }
 
-$currentUserId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+$activeUser = function_exists('currentUser') ? currentUser() : null;
+$currentUserId = $activeUser ? (int)($activeUser['id'] ?? 0) : (isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null);
+
+function ensureWatchlistSchema(PDO $pdo): void
+{
+    static $checked = false;
+    if ($checked) {
+        return;
+    }
+    $checked = true;
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS user_watchlist (
+            id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            user_id INT NOT NULL,
+            channel_id VARCHAR(64) NOT NULL,
+            channel_handle VARCHAR(128) NOT NULL DEFAULT '',
+            channel_title VARCHAR(190) NOT NULL DEFAULT '',
+            channel_avatar VARCHAR(255) NOT NULL DEFAULT '',
+            niche VARCHAR(120) NOT NULL DEFAULT '',
+            grade VARCHAR(16) NOT NULL DEFAULT 'B',
+            saved_subscribers BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            saved_views BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            latest_subscribers BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            latest_views BIGINT UNSIGNED NOT NULL DEFAULT 0,
+            estimated_rpm DECIMAL(8,2) NOT NULL DEFAULT 0.00,
+            monthly_revenue DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_user_channel (user_id, channel_id),
+            INDEX idx_user_id (user_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+}
+
+$requestedAction = strtolower(trim((string)($_GET['action'] ?? $_POST['action'] ?? '')));
+
+/**
+ * Mode W: Saved Channel Watchlist Endpoints (Authenticated Members)
+ */
+if (in_array($requestedAction, ['watchlist_list', 'watchlist_toggle', 'watchlist_remove'], true)) {
+    if (!$currentUserId) {
+        jsonOut(['ok' => false, 'auth_required' => true, 'login_url' => '/login', 'error' => 'Sign in to save channels to your watchlist.'], 401);
+    }
+    if (!$pdo) {
+        jsonOut(['ok' => false, 'error' => 'Database connection unavailable.'], 500);
+    }
+    ensureWatchlistSchema($pdo);
+
+    if ($requestedAction === 'watchlist_list') {
+        $stmt = $pdo->prepare("
+            SELECT id, channel_id, channel_handle, channel_title, channel_avatar, niche, grade,
+                   saved_subscribers, saved_views, latest_subscribers, latest_views,
+                   estimated_rpm, monthly_revenue, created_at, updated_at
+            FROM user_watchlist
+            WHERE user_id = ?
+            ORDER BY updated_at DESC
+        ");
+        $stmt->execute([$currentUserId]);
+        $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        jsonOut(['ok' => true, 'items' => $items]);
+    }
+
+    $rawBody = file_get_contents('php://input');
+    $jsonBody = is_string($rawBody) && $rawBody !== '' ? json_decode($rawBody, true) : [];
+    if (!is_array($jsonBody)) {
+        $jsonBody = [];
+    }
+
+    $cid = trim((string)($jsonBody['channel_id'] ?? $_POST['channel_id'] ?? $_GET['channel_id'] ?? ''));
+    if ($cid === '') {
+        jsonOut(['ok' => false, 'error' => 'Missing channel_id.'], 400);
+    }
+
+    if ($requestedAction === 'watchlist_remove') {
+        $del = $pdo->prepare('DELETE FROM user_watchlist WHERE user_id = ? AND channel_id = ?');
+        $del->execute([$currentUserId, $cid]);
+        jsonOut(['ok' => true, 'saved' => false]);
+    }
+
+    // watchlist_toggle
+    $check = $pdo->prepare('SELECT id FROM user_watchlist WHERE user_id = ? AND channel_id = ? LIMIT 1');
+    $check->execute([$currentUserId, $cid]);
+    if ($check->fetchColumn()) {
+        $pdo->prepare('DELETE FROM user_watchlist WHERE user_id = ? AND channel_id = ?')->execute([$currentUserId, $cid]);
+        jsonOut(['ok' => true, 'saved' => false, 'message' => 'Removed from Watchlist']);
+    }
+
+    $handle = substr(trim((string)($jsonBody['channel_handle'] ?? $_POST['channel_handle'] ?? '')), 0, 128);
+    $title  = substr(trim((string)($jsonBody['channel_title'] ?? $_POST['channel_title'] ?? 'YouTube Channel')), 0, 190);
+    $avatar = substr(trim((string)($jsonBody['channel_avatar'] ?? $_POST['channel_avatar'] ?? '')), 0, 255);
+    $niche  = substr(trim((string)($jsonBody['niche'] ?? $_POST['niche'] ?? '')), 0, 120);
+    $grade  = substr(trim((string)($jsonBody['grade'] ?? $_POST['grade'] ?? 'B')), 0, 16);
+    $subs   = max(0, (int)($jsonBody['subscribers'] ?? $_POST['subscribers'] ?? 0));
+    $views  = max(0, (int)($jsonBody['total_views'] ?? $_POST['total_views'] ?? 0));
+    $rpm    = max(0.0, (float)($jsonBody['rpm'] ?? $_POST['rpm'] ?? 0));
+    $rev    = max(0.0, (float)($jsonBody['monthly_revenue'] ?? $_POST['monthly_revenue'] ?? 0));
+
+    $ins = $pdo->prepare("
+        INSERT INTO user_watchlist
+        (user_id, channel_id, channel_handle, channel_title, channel_avatar, niche, grade,
+         saved_subscribers, saved_views, latest_subscribers, latest_views, estimated_rpm, monthly_revenue)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ");
+    $ins->execute([$currentUserId, $cid, $handle, $title, $avatar, $niche, $grade, $subs, $views, $subs, $views, $rpm, $rev]);
+
+    if (function_exists('logUserActivity')) {
+        try {
+            logUserActivity('watchlist_save', '/', 'Saved channel to watchlist: ' . ($handle ?: $title));
+        } catch (Throwable $e) {}
+    }
+
+    jsonOut(['ok' => true, 'saved' => true, 'message' => 'Saved to Watchlist']);
+}
+
 $entitlements = function_exists('dgGetEntitlements')
     ? dgGetEntitlements($pdo, $currentUserId)
     : [
-        'authenticated' => false,
+        'authenticated' => (bool)$currentUserId,
         'plan_code' => 'free',
         'plan_name' => 'Free',
         'billing_cycle' => 'monthly',
@@ -103,7 +214,7 @@ $entitlements = function_exists('dgGetEntitlements')
         'credits_remaining' => 150,
         'features' => [
             'full_history_ledger' => true,
-            'bulk_csv_export' => false,
+            'bulk_csv_export' => true,
             'competitor_slots' => 5,
             'daily_audit_cap' => 500,
         ],
@@ -112,6 +223,7 @@ $entitlements = function_exists('dgGetEntitlements')
 if (!$enforcePlanLimits) {
     $entitlements['open_access'] = true;
     $entitlements['features']['full_history_ledger'] = true;
+    $entitlements['features']['bulk_csv_export'] = true;
 }
 
 function enforceDailyAuditCap(?PDO $pdo, ?int $userId, array $entitlements): ?array
@@ -150,7 +262,6 @@ function enforceDailyAuditCap(?PDO $pdo, ?int $userId, array $entitlements): ?ar
 /**
  * Mode A: Live Domain Status, SSL Certificate, Latency & Server Header Probe
  */
-$requestedAction = strtolower(trim((string)($_GET['action'] ?? $_POST['action'] ?? '')));
 $rawDomainParam  = trim((string)($_GET['domain'] ?? $_POST['domain'] ?? ''));
 
 if ($rawDomainParam !== '' or $requestedAction === 'domain' or $requestedAction === 'probe') {
@@ -170,7 +281,7 @@ if ($rawDomainParam !== '' or $requestedAction === 'domain' or $requestedAction 
 
     if (function_exists('logUserActivity')) {
         try {
-            logUserActivity('domain_probe', '/api.php', 'Probed domain: ' . $host);
+            logUserActivity('domain_probe', '/top-websites', 'Probed domain: ' . $host);
         } catch (Throwable $e) {}
     }
 
@@ -686,6 +797,51 @@ function buildChannelHistoryLedger(
     ];
 }
 
+function attachWatchlistStatus(?PDO $pdo, ?int $userId, array &$payload): void
+{
+    $payload['watchlisted'] = false;
+    if (!$pdo || !$userId || empty($payload['channel']['id'])) {
+        return;
+    }
+    try {
+        ensureWatchlistSchema($pdo);
+        $cid = (string)$payload['channel']['id'];
+        $stmt = $pdo->prepare('SELECT id FROM user_watchlist WHERE user_id = ? AND channel_id = ? LIMIT 1');
+        $stmt->execute([$userId, $cid]);
+        $payload['watchlisted'] = (bool)$stmt->fetchColumn();
+
+        // Keep saved watchlist metrics fresh whenever the member audits the channel
+        if ($payload['watchlisted']) {
+            $ch = $payload['channel'];
+            $m  = $payload['metrics'] ?? $ch;
+            $upd = $pdo->prepare("
+                UPDATE user_watchlist
+                SET channel_title = ?,
+                    channel_handle = ?,
+                    channel_avatar = ?,
+                    grade = ?,
+                    latest_subscribers = ?,
+                    latest_views = ?,
+                    estimated_rpm = ?,
+                    monthly_revenue = ?
+                WHERE user_id = ? AND channel_id = ?
+            ");
+            $upd->execute([
+                (string)($ch['title'] ?? ''),
+                (string)($ch['handle'] ?? ''),
+                (string)($ch['avatar'] ?? ''),
+                (string)($ch['grade'] ?? 'B'),
+                (int)($ch['subscribers'] ?? 0),
+                (int)($ch['totalViews'] ?? 0),
+                (float)($m['rpm'] ?? $ch['rpm'] ?? 0),
+                (float)($m['monthlyRevenue'] ?? $ch['monthlyRevenue'] ?? 0),
+                $userId,
+                $cid,
+            ]);
+        }
+    } catch (Throwable $e) {}
+}
+
 $apiKey = '';
 if (defined('YOUTUBE_API_KEY')) {
     $apiKey = trim((string)YOUTUBE_API_KEY);
@@ -735,6 +891,7 @@ if (!$forceRefresh and file_exists($cacheFile) and (time() - filemtime($cacheFil
         $decodedCache = json_decode($cachedJson, true);
         if (is_array($decodedCache) and !empty($decodedCache['ok'])) {
             $decodedCache['entitlements'] = $entitlements;
+            attachWatchlistStatus($pdo, $currentUserId, $decodedCache);
             jsonOut($decodedCache, 200);
         }
     }
@@ -764,7 +921,7 @@ if ($enforcePlanLimits) {
 
 if (function_exists('logUserActivity')) {
     try {
-        logUserActivity('channel_audit', '/api.php', 'Audited channel: ' . $rawQuery . ' (plan: ' . $entitlements['plan_code'] . ')');
+        logUserActivity('channel_audit', '/', 'Audited channel: ' . $rawQuery . ' (plan: ' . $entitlements['plan_code'] . ')');
     } catch (Throwable $e) {}
 }
 
@@ -1281,5 +1438,6 @@ $response = [
 $encoded = json_encode($response, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 if (is_string($encoded)) {
     @file_put_contents($cacheFile, $encoded, LOCK_EX);
-    jsonOut($response, 200);
 }
+attachWatchlistStatus($pdo, $currentUserId, $response);
+jsonOut($response, 200);

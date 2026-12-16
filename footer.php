@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, Format Filter (All / Long-form / Shorts) on "Top Performing & Outlier Videos (Last 30 Uploads)", 2x2 Milestone & Trajectory Grids, High-Contrast Dual-Theme Buttons & Badges, Single-Source Theme Engine, Compare Quick Matchup, Unified FAQ & Layout System
+// footer.php — Global Footer (Matching Header Logo Lockup), Phase 3 Retention Suite (Saved Watchlist Toggle, One-Click CSV Audit Export, AI High-CTR Title & Tag Optimizer), Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Milestone & Trajectory Grids, High-Contrast Dual-Theme Buttons & Badges, Single-Source Theme Engine, Compare Quick Matchup & Unified FAQ System
 ?>
   </main>
 
@@ -57,7 +57,7 @@
           <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">Account &amp; Legal</h3>
           <ul class="space-y-2 text-xs sm:text-sm">
             <li><a href="/login" class="hover:text-indigo-400 transition">Sign In / Create Free Account</a></li>
-            <li><a href="/dashboard" class="hover:text-indigo-400 transition">Creator Dashboard</a></li>
+            <li><a href="/dashboard" class="hover:text-indigo-400 transition">Creator Dashboard &amp; Watchlist</a></li>
             <li><a href="/pricing" class="hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
             <li><a href="/privacy-policy" class="hover:text-indigo-400 transition">Privacy Policy</a></li>
             <li><a href="/terms" class="hover:text-indigo-400 transition">Terms of Service</a></li>
@@ -107,6 +107,7 @@
     /* 2. Exact card width matching `max-w-7xl (80rem) minus px-4 / sm:px-6 / lg:px-8` across EVERY top-level page container */
     main > section:not(:has(input[type="password"])),
     main > div[class*="max-w-"]:not(:has(input[type="password"])),
+    #dg-title-optimizer-section,
     #dg-format-videos-section,
     #dg-growth-chart-section,
     #dg-daily-history-section,
@@ -123,6 +124,7 @@
     @media (min-width: 640px) {
       main > section:not(:has(input[type="password"])),
       main > div[class*="max-w-"]:not(:has(input[type="password"])),
+      #dg-title-optimizer-section,
       #dg-format-videos-section,
       #dg-growth-chart-section,
       #dg-daily-history-section,
@@ -134,6 +136,7 @@
     @media (min-width: 1024px) {
       main > section:not(:has(input[type="password"])),
       main > div[class*="max-w-"]:not(:has(input[type="password"])),
+      #dg-title-optimizer-section,
       #dg-format-videos-section,
       #dg-growth-chart-section,
       #dg-daily-history-section,
@@ -174,6 +177,7 @@
     main > section + div[class*="max-w-"]:not(.dg-static-faq-card),
     main > div[class*="max-w-"] + div[class*="max-w-"]:not(.dg-static-faq-card),
     main section + section:not(.dg-static-faq-card),
+    #dg-title-optimizer-section,
     #dg-format-videos-section,
     #dg-growth-chart-section,
     #dg-daily-history-section,
@@ -661,7 +665,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Theme Sync Listener + Outlier Cards Format Filter (All / Long-form / Shorts) + Compare Quick Matchup Injector + Unified Static FAQ Normalizer + 2x2 Trajectory & Milestone Grids + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
+  <!-- Phase 3 Retention Suite (Watchlist Toggle, One-Click CSV Audit Export, AI High-CTR Title & Tag Optimizer) + Per-Page Query Tracking + Outlier Cards Format Filter + Compare Quick Matchup Injector + Unified Static FAQ Normalizer + 2x2 Trajectory & Milestone Grids + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -815,7 +819,6 @@
         var cardWrapper = headerBar ? headerBar.parentElement : null;
         if (!headerBar || !cardWrapper) return;
 
-        // Build lookup map of videoId -> isShort from API payload
         var shortById = {};
         if (payload && Array.isArray(payload.videos)) {
           payload.videos.forEach(function (v) {
@@ -824,12 +827,10 @@
           });
         }
 
-        // Locate the grid of video cards inside this section
         var gridEl = null;
         var divs = cardWrapper.querySelectorAll('div');
         for (var g = 0; g < divs.length; g++) {
           if (divs[g].querySelector('a[href*="youtube.com/watch"], a[href*="youtu.be/"], a[href*="/shorts/"]') && divs[g].children.length >= 1) {
-            // Pick the direct grid container whose children each hold a video link
             var firstChild = divs[g].children[0];
             if (firstChild && firstChild.querySelector('a[href*="youtube.com/watch"], a[href*="youtu.be/"], a[href*="/shorts/"]')) {
               gridEl = divs[g];
@@ -860,7 +861,6 @@
           else totalLong++;
         });
 
-        // Inject or update the All / Long-form / Shorts toggle bar in the section header
         var filterBar = document.getElementById('dg-outlier-format-filter-bar');
         if (!filterBar) {
           filterBar = document.createElement('div');
@@ -890,7 +890,6 @@
           '<button type="button" data-dg-outlier-fmt="long" class="' + pillCls(outlierFormatTab === 'long') + '">Long-form (' + totalLong + ')</button>' +
           '<button type="button" data-dg-outlier-fmt="shorts" class="' + pillCls(outlierFormatTab === 'shorts') + '">Shorts (' + totalShorts + ')</button>';
 
-        // Apply active filter to video cards
         var visibleCount = 0;
         cards.forEach(function (card) {
           var fmt = card.getAttribute('data-dg-video-format') || 'long';
@@ -1746,6 +1745,288 @@
           '</div>';
       }
 
+      // Phase 3 Retention Suite: 1) Watchlist Bookmark Button, 2) One-Click CSV Audit Export, 3) AI High-CTR Title & Tag Optimizer
+      function exportChannelAuditCsv(payload) {
+        if (!payload || !payload.ok || !payload.channel) return;
+        var ch = payload.channel;
+        var m  = payload.metrics || ch;
+        var rows = [
+          ['dginfotech.ai Channel Intelligence Report', new Date().toISOString().slice(0, 10)],
+          [],
+          ['Channel Title', ch.title || ''],
+          ['Handle', ch.handle || ''],
+          ['Channel ID', ch.id || ''],
+          ['Country', ch.country || ''],
+          ['Niche', ch.niche || ''],
+          ['Grade', (ch.grade || '') + ' (' + (ch.gradeLabel || '') + ')'],
+          ['Subscribers', ch.subscribers || 0],
+          ['Total Views', ch.totalViews || 0],
+          ['Total Videos', ch.videoCount || 0],
+          ['Est. Monthly Views', ch.monthlyViews || 0],
+          ['Avg SEO Score', (ch.seoScore || 0) + '/100'],
+          ['Engagement Rate (%)', ch.engagementRate || 0],
+          ['Blended RPM (USD)', m.rpm || 0],
+          ['Est. Monthly Ad Income (USD)', m.monthlyRevenue || 0],
+          ['Est. Annual Ad Income (USD)', m.annualRevenue || 0],
+          [],
+          ['Top Videos (Last 30 Uploads)'],
+          ['Title', 'Format', 'Published Date', 'Views', 'Likes', 'Comments', 'Outlier Ratio', 'SEO Score', 'URL']
+        ];
+
+        (payload.videos || []).forEach(function (v) {
+          rows.push([
+            v.title || '',
+            v.isShort ? 'Short' : 'Long-Form',
+            v.date || '',
+            v.views || 0,
+            v.likes || 0,
+            v.comments || 0,
+            (v.outlierRatio || 0) + 'x',
+            (v.seoScore || 0) + '/100',
+            v.url || ''
+          ]);
+        });
+
+        rows.push([]);
+        rows.push(['30-Day Daily Growth Ledger']);
+        rows.push(['Date', 'Subscribers', 'Subs Change', 'Total Views', 'Views Change', 'Est. Earnings (USD)']);
+        ((payload.history && payload.history.daily) || []).forEach(function (d) {
+          rows.push([d.date || '', d.subscribers || 0, d.subsChange || 0, d.views || 0, d.viewsChange || 0, d.estimatedEarnings || 0]);
+        });
+
+        var csvContent = rows.map(function (r) {
+          return r.map(function (cell) {
+            var s = String(cell == null ? '' : cell).replace(/"/g, '""');
+            return '"' + s + '"';
+          }).join(',');
+        }).join('\r\n');
+
+        var blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+        var link = document.createElement('a');
+        var slug = (ch.handle || ch.id || 'channel').replace(/[^a-zA-Z0-9@_-]/g, '');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'dginfotech-audit-' + slug + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+
+      function toggleChannelWatchlist(payload, btnEl) {
+        if (!payload || !payload.ok || !payload.channel) return;
+        var ch = payload.channel;
+        var m  = payload.metrics || ch;
+        btnEl.disabled = true;
+
+        fetch('/api.php?action=watchlist_toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'same-origin',
+          body: JSON.stringify({
+            channel_id: ch.id || '',
+            channel_handle: ch.handle || '',
+            channel_title: ch.title || '',
+            channel_avatar: ch.avatar || '',
+            niche: ch.niche || '',
+            grade: ch.grade || 'B',
+            subscribers: ch.subscribers || 0,
+            total_views: ch.totalViews || 0,
+            rpm: m.rpm || 0,
+            monthly_revenue: m.monthlyRevenue || 0
+          })
+        })
+        .then(function (r) {
+          if (r.status === 401) {
+            window.location.href = '/login';
+            return null;
+          }
+          return r.json();
+        })
+        .then(function (res) {
+          btnEl.disabled = false;
+          if (!res || !res.ok) return;
+          payload.watchlisted = Boolean(res.saved);
+          btnEl.innerHTML = payload.watchlisted
+            ? '&#9733; Saved in Watchlist'
+            : '&#9734; Save to Watchlist';
+        })
+        .catch(function () {
+          btnEl.disabled = false;
+        });
+      }
+
+      function generateHighCtrTitles(topic, payload) {
+        var ch = (payload && payload.channel) || {};
+        var videos = (payload && Array.isArray(payload.videos)) ? payload.videos : [];
+        var cleanTopic = (topic || '').trim();
+        if (!cleanTopic && videos.length > 0) {
+          cleanTopic = String(videos[0].title || '').split(/[|\-–:?]/)[0].trim();
+        }
+        if (!cleanTopic) cleanTopic = ch.niche || 'YouTube Growth';
+
+        var topOutlier = videos[0] || {};
+        var topRatio = Number(topOutlier.outlierRatio || 2.5).toFixed(1);
+        var year = new Date().getFullYear();
+
+        var tagFreq = {};
+        videos.slice(0, 10).forEach(function (v) {
+          (v.tags || []).forEach(function (t) {
+            var k = String(t || '').trim();
+            if (k.length >= 2) tagFreq[k] = (tagFreq[k] || 0) + 1;
+          });
+        });
+        var topTags = Object.keys(tagFreq).sort(function (a, b) { return tagFreq[b] - tagFreq[a]; }).slice(0, 10);
+        if (topTags.indexOf(cleanTopic) === -1) topTags.unshift(cleanTopic);
+        if (ch.title && topTags.indexOf(ch.title) === -1) topTags.push(ch.title);
+
+        var titles = [
+          cleanTopic + ' — The Complete Truth Nobody Tells You (' + year + ')',
+          'Why ' + cleanTopic + ' Is Exploding Right Now | Full Breakdown',
+          cleanTopic + ': 7 Mistakes You Must Avoid Before It’s Too Late',
+          'How ' + cleanTopic + ' Actually Works (Step-by-Step Guide)',
+          cleanTopic + ' vs Everything Else — What Really Matters in ' + year
+        ];
+
+        return {
+          titles: titles,
+          tagsCsv: topTags.slice(0, 12).join(', '),
+          benchmarkNote: topOutlier.title
+            ? ('Modeled on your #1 breakout video (' + topRatio + 'x median views): "' + String(topOutlier.title).slice(0, 68) + '"')
+            : 'Modeled on high-CTR curiosity + bracket structure'
+        };
+      }
+
+      function renderRetentionTools(payload) {
+        if (!payload || !payload.ok || !payload.channel) return;
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        // 1. Inject Watchlist + Export CSV buttons into the channel header action bar
+        var actionAnchor = mainEl.querySelector('a[href*="outliers-seo"], a[href*="revenue-estimator"]');
+        if (actionAnchor && actionAnchor.parentElement && !document.getElementById('dg-watchlist-action-btn')) {
+          var bar = actionAnchor.parentElement;
+
+          var watchBtn = document.createElement('button');
+          watchBtn.id = 'dg-watchlist-action-btn';
+          watchBtn.type = 'button';
+          watchBtn.className = 'dg-nav-pill px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer';
+          watchBtn.innerHTML = payload.watchlisted ? '&#9733; Saved in Watchlist' : '&#9734; Save to Watchlist';
+          watchBtn.onclick = function () { toggleChannelWatchlist(lastAuditData, watchBtn); };
+
+          var csvBtn = document.createElement('button');
+          csvBtn.id = 'dg-export-csv-btn';
+          csvBtn.type = 'button';
+          csvBtn.className = 'dg-nav-pill px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer';
+          csvBtn.innerHTML = '&#11015; Export CSV';
+          csvBtn.onclick = function () { exportChannelAuditCsv(lastAuditData); };
+
+          bar.insertBefore(csvBtn, bar.firstChild);
+          bar.insertBefore(watchBtn, bar.firstChild);
+        } else if (document.getElementById('dg-watchlist-action-btn')) {
+          document.getElementById('dg-watchlist-action-btn').innerHTML = payload.watchlisted
+            ? '&#9733; Saved in Watchlist'
+            : '&#9734; Save to Watchlist';
+        }
+
+        // 2. Render AI High-CTR Title & Tag Optimizer Card on Channel Audit Pages
+        if (!isChannelAuditPage()) return;
+        var optSec = document.getElementById('dg-title-optimizer-section');
+        if (!optSec) {
+          optSec = document.createElement('section');
+          optSec.id = 'dg-title-optimizer-section';
+          var fmtSec = document.getElementById('dg-format-videos-section');
+          if (fmtSec && fmtSec.parentElement === mainEl) {
+            mainEl.insertBefore(optSec, fmtSec);
+          } else {
+            mainEl.appendChild(optSec);
+          }
+        }
+
+        var defaultTopic = '';
+        if (Array.isArray(payload.videos) && payload.videos.length > 0) {
+          defaultTopic = String(payload.videos[0].title || '').split(/[|\-–:?]/)[0].trim();
+        }
+        var generated = generateHighCtrTitles(defaultTopic, payload);
+
+        var titlesListHtml = generated.titles.map(function (t, i) {
+          return (
+            '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800">' +
+              '<span class="text-xs sm:text-sm font-semibold text-white">' + (i + 1) + '. ' + escHtml(t) + '</span>' +
+              '<button type="button" data-copy-text="' + escHtml(t) + '" class="dg-nav-pill shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">' +
+                'Copy' +
+              '</button>' +
+            '</div>'
+          );
+        }).join('');
+
+        optSec.innerHTML =
+          '<div class="w-full rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-4">' +
+            '<div class="flex flex-wrap items-start justify-between gap-3">' +
+              '<div>' +
+                '<span class="inline-block px-2.5 py-0.5 rounded-full bg-purple-500/15 border border-purple-500/30 text-purple-300 text-[11px] font-bold uppercase tracking-wider mb-1.5">AI Content Optimizer</span>' +
+                '<h2 class="text-lg sm:text-xl font-extrabold text-white">High-CTR Title &amp; Tag Generator for ' + escHtml(payload.channel.title || '') + '</h2>' +
+                '<p class="text-xs text-slate-400 mt-0.5">' + escHtml(generated.benchmarkNote) + '</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex flex-col sm:flex-row gap-2.5">' +
+              '<input type="text" id="dg-title-opt-input" value="' + escHtml(defaultTopic) + '" placeholder="Enter next video topic or keyword..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-xs sm:text-sm text-white outline-none focus:border-indigo-500">' +
+              '<button type="button" id="dg-title-opt-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap">' +
+                'Generate High-CTR Titles' +
+              '</button>' +
+            '</div>' +
+            '<div id="dg-title-opt-results" class="space-y-2">' + titlesListHtml + '</div>' +
+            '<div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">' +
+              '<div class="min-w-0 flex-1">' +
+                '<span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400 block mb-1">Recommended SEO Tags</span>' +
+                '<p id="dg-title-opt-tags" class="text-xs text-slate-300 break-words">' + escHtml(generated.tagsCsv) + '</p>' +
+              '</div>' +
+              '<button type="button" id="dg-copy-tags-btn" data-copy-text="' + escHtml(generated.tagsCsv) + '" class="dg-nav-pill shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">' +
+                'Copy Tags' +
+              '</button>' +
+            '</div>' +
+          '</div>';
+
+        function wireCopyButtons(root) {
+          root.querySelectorAll('[data-copy-text]').forEach(function (btn) {
+            btn.onclick = function () {
+              var txt = btn.getAttribute('data-copy-text') || '';
+              if (navigator.clipboard) {
+                navigator.clipboard.writeText(txt).catch(function () {});
+              }
+              var orig = btn.textContent;
+              btn.textContent = 'Copied!';
+              setTimeout(function () { btn.textContent = orig; }, 1200);
+            };
+          });
+        }
+        wireCopyButtons(optSec);
+
+        var genBtn = document.getElementById('dg-title-opt-btn');
+        var topicInp = document.getElementById('dg-title-opt-input');
+        if (genBtn && topicInp) {
+          genBtn.onclick = function () {
+            var res = generateHighCtrTitles(topicInp.value, lastAuditData);
+            var listEl = document.getElementById('dg-title-opt-results');
+            var tagsEl = document.getElementById('dg-title-opt-tags');
+            var copyTagsBtn = document.getElementById('dg-copy-tags-btn');
+            if (listEl) {
+              listEl.innerHTML = res.titles.map(function (t, i) {
+                return (
+                  '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800">' +
+                    '<span class="text-xs sm:text-sm font-semibold text-white">' + (i + 1) + '. ' + escHtml(t) + '</span>' +
+                    '<button type="button" data-copy-text="' + escHtml(t) + '" class="dg-nav-pill shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">' +
+                      'Copy' +
+                    '</button>' +
+                  '</div>'
+                );
+              }).join('');
+            }
+            if (tagsEl) tagsEl.textContent = res.tagsCsv;
+            if (copyTagsBtn) copyTagsBtn.setAttribute('data-copy-text', res.tagsCsv);
+            wireCopyButtons(optSec);
+          };
+        }
+      }
+
       // Finds the exact block for a static heading (works whether or not it has an outer rounded border)
       function findStandaloneStaticCard(mainEl, regex) {
         var headings = mainEl.querySelectorAll('h2, h3');
@@ -1757,7 +2038,7 @@
             while (cur && cur !== mainEl) {
               if (
                 cur.querySelector('input[type="text"], input[type="search"]') ||
-                cur.querySelector('#dg-format-videos-section, #dg-daily-history-section, #dg-unified-faq-wrapper') ||
+                cur.querySelector('#dg-title-optimizer-section, #dg-format-videos-section, #dg-daily-history-section, #dg-unified-faq-wrapper') ||
                 cur.id === 'results' ||
                 cur.id === 'audit-results'
               ) {
@@ -1784,19 +2065,21 @@
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
+        var optEl     = document.getElementById('dg-title-optimizer-section');
         var fmtEl     = document.getElementById('dg-format-videos-section');
         var chartEl   = document.getElementById('dg-growth-chart-section');
         var historyEl = document.getElementById('dg-daily-history-section');
         var faqEl     = document.getElementById('dg-unified-faq-wrapper');
 
-        [fmtEl, chartEl, historyEl, faqEl].forEach(function (sec) {
+        [optEl, fmtEl, chartEl, historyEl, faqEl].forEach(function (sec) {
           if (sec) {
             mainEl.appendChild(sec);
           }
         });
 
-        if (fmtEl && fmtEl.previousElementSibling) {
-          var prevWrapper = fmtEl.previousElementSibling;
+        var firstInjected = optEl || fmtEl;
+        if (firstInjected && firstInjected.previousElementSibling) {
+          var prevWrapper = firstInjected.previousElementSibling;
           prevWrapper.style.setProperty('padding-bottom', '0px', 'important');
           prevWrapper.style.setProperty('margin-bottom', '0px', 'important');
           if (prevWrapper.lastElementChild && (!prevWrapper.lastElementChild.className || prevWrapper.lastElementChild.className.indexOf('rounded-') === -1)) {
@@ -1906,6 +2189,7 @@
             }
           });
 
+          renderRetentionTools(payload);
           renderFormatAndTopVideosSection(payload);
           renderGrowthChartSection(payload);
           renderDailyHistoryLedger(payload);
@@ -1917,13 +2201,13 @@
         }
       }
 
-if (window.fetch) {
+      if (window.fetch) {
         var origFetch = window.fetch;
         window.fetch = function () {
           var reqUrl = (typeof arguments[0] === 'string') ? arguments[0] : (arguments[0] && arguments[0].url) || '';
           return origFetch.apply(this, arguments).then(function (response) {
             try {
-              if (reqUrl.indexOf('api.php') !== -1 && reqUrl.indexOf('action=track_query') === -1) {
+              if (reqUrl.indexOf('api.php') !== -1 && reqUrl.indexOf('action=track_query') === -1 && reqUrl.indexOf('action=watchlist_') === -1) {
                 var parsedUrl = new URL(reqUrl, window.location.origin);
                 var q1 = parsedUrl.searchParams.get('q') || parsedUrl.searchParams.get('a') || parsedUrl.searchParams.get('domain') || '';
                 var q2 = parsedUrl.searchParams.get('b') || '';
