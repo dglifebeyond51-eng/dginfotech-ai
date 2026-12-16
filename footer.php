@@ -1,16 +1,16 @@
 <?php
-// footer.php — Global Footer (Matching Header Logo Lockup + /methodology Link), Fixed Rounded FAQ Card Box, Compact Centered Channel Header Buttons, CLS-Safe Ad Slot Containers, Phase 3 Retention Suite, Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Grids, Dual-Theme Engine & Unified FAQ System
+// footer.php — Elevated Dual-Theme Global Footer (Dark & Light), CLS-Safe Ad Slot Containers, Fixed Rounded FAQ Card Box, Compact Centered Channel Header Buttons, Phase 3 Retention Suite, Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Grids & Unified FAQ System
 ?>
   </main>
 
-  <footer class="mt-5 border-t border-slate-800/80 bg-slate-950/90 text-slate-400">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/80">
-        <div class="space-y-3">
-          <!-- Identical Brand Logo Lockup to Header -->
+  <footer id="dg-global-footer" class="dg-footer mt-5 border-t border-slate-800/90 bg-gradient-to-b from-slate-950 via-[#0b1020] to-[#070a14] text-slate-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-slate-800/80">
+        <!-- Brand & Value Column -->
+        <div class="lg:col-span-4 space-y-4">
           <a href="/" class="notranslate inline-flex items-center gap-2.5 sm:gap-3 group" aria-label="dginfotech.ai Home">
-            <span class="dg-brand-badge relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 group-hover:scale-105 transition-all duration-200">
-              <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <span class="dg-brand-badge relative w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 group-hover:scale-105 transition-all duration-200">
+              <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
                 <path d="M12 46 L22 37 L30 42 L48 25" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
                 <text x="31" y="40" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-weight="900" font-size="25" letter-spacing="-1" fill="#ffffff">DG</text>
                 <circle cx="51" cy="15" r="4.2" fill="#34d399"/>
@@ -18,7 +18,7 @@
             </span>
 
             <span class="flex flex-col leading-none whitespace-nowrap">
-              <span class="dg-brand-name text-[15px] sm:text-xl font-extrabold tracking-tight text-white flex items-center">
+              <span class="dg-brand-name text-lg sm:text-xl font-extrabold tracking-tight text-white flex items-center">
                 <span>dginfotech</span><span class="dg-brand-ai bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">.ai</span>
               </span>
               <span class="dg-brand-sub text-[10px] font-semibold tracking-widest uppercase text-slate-400 mt-0.5 group-hover:text-indigo-300 transition">
@@ -27,48 +27,57 @@
             </span>
           </a>
 
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-            Real-time YouTube channel intelligence, viral outlier detection, RPM monetization modeling, and multi-year milestone forecasting.
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
+            Real-time YouTube channel intelligence, viral outlier detection, blended Long-Form &amp; Shorts RPM modeling, and multi-year growth forecasting.
           </p>
+
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-[11px] font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>YouTube Data API v3 &bull; Live Telemetry</span>
+          </div>
         </div>
 
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">Creator Tools</h3>
-          <ul class="space-y-2 text-xs sm:text-sm">
-            <li><a href="/" class="hover:text-indigo-400 transition">Channel Audit &amp; Analyzer</a></li>
-            <li><a href="/compare" class="hover:text-indigo-400 transition">Compare Channels Side-by-Side</a></li>
-            <li><a href="/revenue-estimator" class="hover:text-indigo-400 transition">YouTube Revenue &amp; RPM Estimator</a></li>
-            <li><a href="/outliers-seo" class="hover:text-indigo-400 transition">Viral Outliers &amp; SEO Scanner</a></li>
-            <li><a href="/growth-forecaster" class="hover:text-indigo-400 transition">1/3/5-Year Growth Forecaster</a></li>
+        <!-- Creator Tools Column -->
+        <div class="lg:col-span-3 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Creator Tools</h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm">
+            <li><a href="/" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Channel Audit &amp; Analyzer</a></li>
+            <li><a href="/compare" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Compare Channels Side-by-Side</a></li>
+            <li><a href="/revenue-estimator" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">YouTube Revenue &amp; RPM Estimator</a></li>
+            <li><a href="/outliers-seo" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Viral Outliers &amp; SEO Scanner</a></li>
+            <li><a href="/growth-forecaster" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">1/3/5-Year Growth Forecaster</a></li>
           </ul>
         </div>
 
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">Rankings &amp; Intelligence</h3>
-          <ul class="space-y-2 text-xs sm:text-sm">
-            <li><a href="/directory" class="hover:text-indigo-400 transition">Audited Channels Directory</a></li>
-            <li><a href="/top-channels" class="hover:text-indigo-400 transition">Top YouTube Channels</a></li>
-            <li><a href="/niche-benchmarks" class="hover:text-indigo-400 transition">Niche &amp; Country RPM Benchmarks</a></li>
-            <li><a href="/top-websites" class="hover:text-indigo-400 transition">Live Domain &amp; Website Checker</a></li>
+        <!-- Rankings & Intelligence Column -->
+        <div class="lg:col-span-3 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Rankings &amp; Intelligence</h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm">
+            <li><a href="/directory" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Audited Channels Directory</a></li>
+            <li><a href="/top-channels" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Top YouTube Channels</a></li>
+            <li><a href="/niche-benchmarks" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Niche &amp; Country RPM Benchmarks</a></li>
+            <li><a href="/top-websites" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Live Domain &amp; Website Checker</a></li>
+            <li><a href="/sitemap.xml" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">XML Sitemap</a></li>
           </ul>
         </div>
 
-        <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-200 mb-3">Account &amp; Legal</h3>
-          <ul class="space-y-2 text-xs sm:text-sm">
-            <li><a href="/login" class="hover:text-indigo-400 transition">Sign In / Create Free Account</a></li>
-            <li><a href="/dashboard" class="hover:text-indigo-400 transition">Creator Dashboard &amp; Watchlist</a></li>
-            <li><a href="/methodology" class="hover:text-indigo-400 transition">Analytics Methodology</a></li>
-            <li><a href="/pricing" class="hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
-            <li><a href="/privacy-policy" class="hover:text-indigo-400 transition">Privacy Policy</a></li>
-            <li><a href="/terms" class="hover:text-indigo-400 transition">Terms of Service</a></li>
+        <!-- Account & Legal Column -->
+        <div class="lg:col-span-2 space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Account &amp; Legal</h3>
+          <ul class="space-y-2.5 text-xs sm:text-sm">
+            <li><a href="/login" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Sign In / Sign Up</a></li>
+            <li><a href="/dashboard" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Dashboard &amp; Watchlist</a></li>
+            <li><a href="/methodology" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Analytics Methodology</a></li>
+            <li><a href="/pricing" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
+            <li><a href="/privacy-policy" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Privacy Policy</a></li>
+            <li><a href="/terms" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Terms of Service</a></li>
           </ul>
         </div>
       </div>
 
       <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
         <p>&copy; <?= date('Y') ?> dginfotech.ai — Creator &amp; Web Intelligence Platform. All rights reserved.</p>
-        <p>Powered by live YouTube Data API v3 analytics.</p>
+        <p>Built for creators, analysts &amp; digital publishers.</p>
       </div>
     </div>
   </footer>
@@ -380,6 +389,14 @@
       line-height: 1 !important;
       white-space: nowrap !important;
       vertical-align: middle !important;
+    }
+
+    /* 10. Polished Footer Link Hover & Dual-Theme Contrast */
+    footer .dg-footer-link {
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+    footer .dg-footer-link:hover {
+      transform: translateX(3px);
     }
   </style>
 
@@ -695,24 +712,31 @@
       border-color: #e2e8f0 !important;
     }
 
-    html.light footer,
-    html.light-theme footer,
-    html[data-theme="light"] footer {
-      background-color: #f1f5f9 !important;
-      border-color: #cbd5e1 !important;
+    html.light footer.dg-footer,
+    html.light-theme footer.dg-footer,
+    html[data-theme="light"] footer.dg-footer {
+      background-image: linear-gradient(180deg, #ffffff 0%, #f1f5ff 100%) !important;
+      background-color: #ffffff !important;
+      border-top: 1px solid #cbd5e1 !important;
       color: #334155 !important;
+      box-shadow: 0 -8px 24px -12px rgba(15, 23, 42, 0.08) !important;
     }
 
-    html.light footer h3,
-    html.light footer a:not([class*="bg-indigo-"]),
-    html.light-theme footer h3,
-    html.light-theme footer a:not([class*="bg-indigo-"]) {
+    html.light footer.dg-footer h3,
+    html.light footer.dg-footer a:not([class*="bg-indigo-"]),
+    html.light-theme footer.dg-footer h3,
+    html.light-theme footer.dg-footer a:not([class*="bg-indigo-"]) {
       color: #0f172a !important;
     }
 
-    html.light footer a:hover,
-    html.light-theme footer a:hover {
+    html.light footer.dg-footer a.dg-footer-link:hover,
+    html.light-theme footer.dg-footer a.dg-footer-link:hover {
       color: #4f46e5 !important;
+    }
+
+    html.light footer.dg-footer .border-slate-800\/80,
+    html.light-theme footer.dg-footer .border-slate-800\/80 {
+      border-color: #e2e8f0 !important;
     }
   </style>
 
@@ -1103,10 +1127,8 @@
           if (/Frequently\s+asked\s+questions/i.test((h.textContent || '').trim())) {
             h.classList.add('dg-static-faq-heading');
 
-            // Target the immediate container holding the heading + <details> list
             var card = h.parentElement;
             if (card && card !== mainEl && !card.querySelector('input')) {
-              // If the immediate parent is just a header wrapper and <details> live in the grandparent, promote to grandparent
               if (!card.querySelector('details') && card.parentElement && card.parentElement !== mainEl && card.parentElement.querySelector('details')) {
                 card = card.parentElement;
               }
@@ -1979,6 +2001,7 @@
           el.style.setProperty('padding', '0 1rem', 'important');
           el.style.setProperty('line-height', '1', 'important');
           el.style.setProperty('white-space', 'nowrap', 'important');
+          el.style.setProperty('vertical-align', 'middle', 'important');
         });
       }
 
@@ -1987,7 +2010,6 @@
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
-        // 1. Inject Watchlist + Export CSV buttons into the channel header action bar with uniform 40px centered pill height
         var actionAnchor = mainEl.querySelector('a[href*="outliers-seo"], a[href*="revenue-estimator"]');
         if (actionAnchor && actionAnchor.parentElement) {
           var bar = actionAnchor.parentElement;
@@ -2018,7 +2040,6 @@
           styleActionBarButtons(bar);
         }
 
-        // 2. Render AI High-CTR Title & Tag Optimizer Card on Channel Audit Pages
         if (!isChannelAuditPage()) return;
         var optSec = document.getElementById('dg-title-optimizer-section');
         if (!optSec) {
