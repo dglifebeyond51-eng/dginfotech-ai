@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, Pixel-Exact Card Alignment, Uniform 20px Vertical Rhythm (including Footer), /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger & Unified FAQ
+// footer.php — Global Footer, Pure-CSS Pixel-Exact Card Width & Alignment Across All Pages, Uniform 20px Vertical Rhythm (including Footer), /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger & Unified FAQ
 ?>
   </main>
 
@@ -56,7 +56,7 @@
     </div>
   </footer>
 
-  <!-- Site-Wide Uniform Layout, Card Geometry, 2x2 Trajectory Grid & Accordion Styles -->
+  <!-- Pure-CSS Site-Wide Uniform Width, Alignment, 20px Vertical Rhythm & 2x2 Trajectory Grid -->
   <style id="dg-unified-faq-styles">
     .dg-faq-item summary::-webkit-details-marker {
       display: none;
@@ -82,22 +82,62 @@
       }
     }
 
-    /* Eliminate excess bottom padding on <main> so footer sits at a uniform 20px gap below the last section */
+    /* 1. Eliminate excess bottom padding on <main> so footer sits at a uniform 20px gap */
     main {
       padding-bottom: 0 !important;
       margin-bottom: 0 !important;
     }
 
-    /* Uniform max-w-7xl alignment across all pages inside <main> */
-    main > section,
-    main > div[class*="max-w-"] {
-      max-width: 80rem !important;
-      width: 100% !important;
+    /* 2. Exact card width matching `max-w-7xl (80rem) minus px-4 / sm:px-6 / lg:px-8` across EVERY page & section */
+    main > section:not(:has(input[type="password"])),
+    main > div[class*="max-w-"]:not(:has(input[type="password"])),
+    #dg-format-videos-section,
+    #dg-growth-chart-section,
+    #dg-daily-history-section,
+    #dg-unified-faq-wrapper,
+    .dg-bottom-static-section {
+      box-sizing: border-box !important;
+      width: calc(100% - 2rem) !important;
+      max-width: 76rem !important;
       margin-left: auto !important;
       margin-right: auto !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+    @media (min-width: 640px) {
+      main > section:not(:has(input[type="password"])),
+      main > div[class*="max-w-"]:not(:has(input[type="password"])),
+      #dg-format-videos-section,
+      #dg-growth-chart-section,
+      #dg-daily-history-section,
+      #dg-unified-faq-wrapper,
+      .dg-bottom-static-section {
+        width: calc(100% - 3rem) !important;
+      }
+    }
+    @media (min-width: 1024px) {
+      main > section:not(:has(input[type="password"])),
+      main > div[class*="max-w-"]:not(:has(input[type="password"])),
+      #dg-format-videos-section,
+      #dg-growth-chart-section,
+      #dg-daily-history-section,
+      #dg-unified-faq-wrapper,
+      .dg-bottom-static-section {
+        width: calc(100% - 4rem) !important;
+      }
     }
 
-    /* Uniform 20px (1.25rem) vertical gap between all stacked sections and footer */
+    /* Ensure inner direct card inside any section fills 100% of that exact 76rem width */
+    main > section > div[class*="rounded-"],
+    main > div[class*="max-w-"] > div[class*="rounded-"],
+    .dg-bottom-static-section > div[class*="rounded-"] {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+    }
+
+    /* 3. Uniform 20px (1.25rem) vertical gap between all stacked sections & footer */
     main > section + section,
     main > div[class*="max-w-"] + section,
     main > section + div[class*="max-w-"],
@@ -113,7 +153,7 @@
       margin-bottom: 0 !important;
     }
 
-    /* Consistent 24px (1.5rem) rounded corners on major outer cards across all pages */
+    /* 4. Consistent 24px (1.5rem) rounded corners on major outer cards across all pages */
     main section > div.rounded-2xl,
     main > div[class*="max-w-"] > div.rounded-2xl,
     main > div.rounded-2xl {
@@ -470,7 +510,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Master Theme Toggle Engine + Pixel-Exact Card Width Alignment + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ -->
+  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -682,91 +722,6 @@
         }
       }
 
-      // Measures the exact rendered pixel width of the primary hero card inside <main> so every injected & relocated card aligns flush on both edges
-      function getExactHeroCardWidthPx() {
-        var mainEl = document.querySelector('main');
-        if (!mainEl) return null;
-
-        var heroInput = mainEl.querySelector('input[type="text"], input[type="search"]');
-        if (heroInput) {
-          var heroCard = heroInput.closest('div[class*="rounded-3xl"], div[class*="rounded-2xl"]') || heroInput.closest('section');
-          if (heroCard) {
-            var hw = Math.round(heroCard.getBoundingClientRect().width);
-            if (hw >= 300) return hw;
-          }
-        }
-
-        var firstCard = mainEl.querySelector('div[class*="rounded-3xl"], div[class*="rounded-2xl"]');
-        if (firstCard) {
-          var fw = Math.round(firstCard.getBoundingClientRect().width);
-          if (fw >= 300) return fw;
-        }
-
-        return null;
-      }
-
-      // Applies pixel-exact width & centered margin to any card/section so left and right edges match the hero card identically
-      function applyStandardContainerGeometry(el) {
-        if (!el) return;
-        var exactW = getExactHeroCardWidthPx();
-        el.classList.remove('max-w-2xl', 'max-w-3xl', 'max-w-4xl', 'max-w-5xl', 'max-w-6xl', 'max-w-7xl', 'px-4', 'sm:px-6', 'lg:px-8');
-        el.style.setProperty('width', '100%', 'important');
-        el.style.setProperty('margin-left', 'auto', 'important');
-        el.style.setProperty('margin-right', 'auto', 'important');
-        el.style.setProperty('padding-left', '0px', 'important');
-        el.style.setProperty('padding-right', '0px', 'important');
-        if (exactW) {
-          el.style.setProperty('max-width', exactW + 'px', 'important');
-        } else {
-          el.style.setProperty('max-width', '76rem', 'important');
-        }
-      }
-
-      // Normalizes all pages inside <main> to a uniform container width & consistent card geometry
-      function normalizeAllPagesUniformLook() {
-        var mainEl = document.querySelector('main');
-        if (!mainEl) return;
-
-        mainEl.querySelectorAll('.max-w-4xl, .max-w-5xl, .max-w-6xl').forEach(function (el) {
-          if (el.querySelector('input[type="password"]')) return;
-          el.classList.remove('max-w-4xl', 'max-w-5xl', 'max-w-6xl');
-          el.classList.add('max-w-7xl');
-        });
-
-        Array.prototype.forEach.call(mainEl.children, function (child) {
-          if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE') return;
-          if (child.querySelector('input[type="password"]')) return;
-          var cls = child.className || '';
-          if (cls.indexOf('max-w-7xl') !== -1 && cls.indexOf('px-') === -1 && !child.id.startsWith('dg-')) {
-            child.classList.add('px-4', 'sm:px-6', 'lg:px-8');
-          }
-        });
-
-        // Align static homepage "Frequently asked questions" card when no channel audit is active
-        if (!lastAuditData) {
-          var headings = mainEl.querySelectorAll('h2, h3');
-          for (var i = 0; i < headings.length; i++) {
-            var h = headings[i];
-            if (h.closest('#dg-unified-faq-wrapper')) continue;
-            if (/Frequently\s+asked\s+questions/i.test((h.textContent || '').trim())) {
-              var card = h.closest('section') || h.closest('div[class*="rounded-"]') || h.parentElement;
-              if (card && card !== mainEl) {
-                var outer = (card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1 && !card.parentElement.querySelector('input'))
-                  ? card.parentElement
-                  : card;
-                applyStandardContainerGeometry(outer);
-                outer.style.setProperty('margin-top', '1.25rem', 'important');
-                if (card !== outer) {
-                  card.style.removeProperty('max-width');
-                  card.style.setProperty('width', '100%', 'important');
-                }
-              }
-              break;
-            }
-          }
-        }
-      }
-
       function buildChannelFaqItems(payload) {
         var ch = payload.channel || {};
         var m  = payload.metrics || ch;
@@ -924,7 +879,6 @@
           container.id = 'dg-format-videos-section';
           mainEl.appendChild(container);
         }
-        applyStandardContainerGeometry(container);
 
         var ch = payload.channel;
         var chName = escHtml(ch.title || 'Channel');
@@ -1161,7 +1115,6 @@
           container.id = 'dg-growth-chart-section';
           mainEl.appendChild(container);
         }
-        applyStandardContainerGeometry(container);
 
         var ordered = dailyRows.slice(0, 30).reverse();
         var labels = ordered.map(function (r) { return r.date; });
@@ -1300,7 +1253,6 @@
           container.id = 'dg-daily-history-section';
           mainEl.appendChild(container);
         }
-        applyStandardContainerGeometry(container);
 
         var chName = escHtml(payload.channel.title || 'Channel');
         var rows = (ledgerMode === 'monthly')
@@ -1433,7 +1385,6 @@
           targetSection.id = 'dg-unified-faq-wrapper';
           mainEl.appendChild(targetSection);
         }
-        applyStandardContainerGeometry(targetSection);
 
         var headingTitle = escHtml(payload.channel.title || 'Channel') + ' Frequently Asked Questions';
         var rowsHtml = items.map(function (item, idx) {
@@ -1494,7 +1445,7 @@
         return null;
       }
 
-      // Enforces exact vertical order at the bottom of <main> with uniform 20px gaps & pixel-identical left/right card alignment
+      // Enforces exact vertical order at the bottom of <main> with uniform 20px gaps
       function enforceSectionOrderAndBottomCards() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1506,7 +1457,6 @@
 
         [fmtEl, chartEl, historyEl, faqEl].forEach(function (sec) {
           if (sec) {
-            applyStandardContainerGeometry(sec);
             mainEl.appendChild(sec);
           }
         });
@@ -1551,17 +1501,9 @@
           }
 
           wrapper.classList.add('dg-bottom-static-section');
-          applyStandardContainerGeometry(wrapper);
-
-          if (card !== wrapper) {
-            card.style.removeProperty('max-width');
-            card.style.removeProperty('margin-left');
-            card.style.removeProperty('margin-right');
-            card.style.setProperty('width', '100%', 'important');
-            if (card.className && card.className.indexOf('rounded-') !== -1) {
-              card.style.setProperty('padding-top', '1.75rem', 'important');
-              card.style.setProperty('padding-bottom', '1.75rem', 'important');
-            }
+          if (card !== wrapper && card.className && card.className.indexOf('rounded-') !== -1) {
+            card.style.setProperty('padding-top', '1.75rem', 'important');
+            card.style.setProperty('padding-bottom', '1.75rem', 'important');
           }
 
           mainEl.appendChild(wrapper);
@@ -1573,7 +1515,6 @@
         isSyncingDom = true;
         try {
           enforceTwoByTwoTrajectoryGrid();
-          normalizeAllPagesUniformLook();
 
           var gradeMap = {
             'A+': 'Elite Momentum',
@@ -1663,16 +1604,8 @@
 
       applyDgTheme(getSavedTheme());
       enforceTwoByTwoTrajectoryGrid();
-      normalizeAllPagesUniformLook();
 
-      window.addEventListener('resize', function () {
-        enforceTwoByTwoTrajectoryGrid();
-        normalizeAllPagesUniformLook();
-        ['dg-format-videos-section', 'dg-growth-chart-section', 'dg-daily-history-section', 'dg-unified-faq-wrapper', 'dg-bottom-static-popular', 'dg-bottom-static-how'].forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) applyStandardContainerGeometry(el);
-        });
-      });
+      window.addEventListener('resize', enforceTwoByTwoTrajectoryGrid);
 
       document.addEventListener('click', function (e) {
         var target = e.target && e.target.closest ? e.target.closest('#theme-toggle, #theme-btn, [data-theme-toggle], header button') : null;
@@ -1693,7 +1626,6 @@
       document.addEventListener('DOMContentLoaded', function () {
         applyDgTheme(getSavedTheme());
         enforceTwoByTwoTrajectoryGrid();
-        normalizeAllPagesUniformLook();
         syncAuditUiSafely(lastAuditData);
         setTimeout(autoTriggerChannelFromPath, 120);
       });
