@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, Exact Static & Dynamic FAQ Card Padding, Page-Scoped Audit Sections, Pure-CSS Site-Wide Card Alignment, Uniform 20px Vertical Rhythm, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization & Daily/Monthly Ledger
+// footer.php — Global Footer, High-Contrast Dual-Theme Buttons & Badges, Zero-Flash Theme Sync, Exact Static & Dynamic FAQ Card Padding, Page-Scoped Audit Sections, Pure-CSS Site-Wide Card Alignment, Uniform 20px Vertical Rhythm, /channel/@handle URL Sync & Auto-Audit, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization & Daily/Monthly Ledger
 ?>
   </main>
 
@@ -8,7 +8,7 @@
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/80">
         <div class="space-y-3">
           <a href="/" class="inline-flex items-center gap-2.5 text-white font-extrabold text-lg">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white text-xs font-black shadow">DG</span>
+            <span class="dg-brand-badge w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white text-xs font-black shadow">DG</span>
             <span>dginfotech.ai</span>
           </a>
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
@@ -56,7 +56,7 @@
     </div>
   </footer>
 
-  <!-- Pure-CSS Site-Wide Uniform Width, Unified FAQ Styling, Balanced Card Padding & 20px Vertical Rhythm -->
+  <!-- Pure-CSS Site-Wide Uniform Width, Unified FAQ Styling, Dual-Theme Button System & 20px Vertical Rhythm -->
   <style id="dg-unified-faq-styles">
     .dg-faq-item summary::-webkit-details-marker {
       display: none;
@@ -152,7 +152,7 @@
       margin-right: 0 !important;
     }
 
-    /* 4. Uniform 20px (1.25rem) vertical gap between all stacked sections & footer (never zeroes out card padding) */
+    /* 4. Uniform 20px (1.25rem) vertical gap between all stacked sections & footer */
     main > section + section:not(.dg-static-faq-card),
     main > div[class*="max-w-"] + section:not(.dg-static-faq-card),
     main > section + div[class*="max-w-"]:not(.dg-static-faq-card),
@@ -170,7 +170,8 @@
     }
 
     /* 5. Unified Card Padding & Typography for Static "Frequently asked questions" Cards across ALL pages */
-    .dg-static-faq-card {
+    .dg-static-faq-card,
+    main .dg-static-faq-card {
       box-sizing: border-box !important;
       padding: 2rem !important;
       margin-top: 1.25rem !important;
@@ -178,7 +179,8 @@
       border-radius: 1.5rem !important;
     }
     @media (max-width: 639px) {
-      .dg-static-faq-card {
+      .dg-static-faq-card,
+      main .dg-static-faq-card {
         padding: 1.5rem !important;
       }
     }
@@ -228,7 +230,7 @@
       padding: 0 !important;
     }
 
-    /* 6. Guarantee balanced inner padding on feature/step cards (Outlier Multiplier Detection, Metadata & Tag SEO Grading, Multi-Year Growth) */
+    /* 6. Guarantee balanced inner padding on feature/step cards */
     #dg-bottom-static-how .grid > div[class*="rounded-"],
     main div[class*="rounded-2xl"][class*="border"] {
       padding: 1.5rem !important;
@@ -239,6 +241,43 @@
     main > div[class*="max-w-"] > div.rounded-2xl,
     main > div.rounded-2xl {
       border-radius: 1.5rem !important;
+    }
+
+    /* 8. Refined Dual-Theme Button Polish (Primary Gradient Buttons, DG Brand Badge & Secondary Pills) */
+    .dg-brand-badge,
+    header a[href="/"] > span:first-child,
+    footer a[href="/"] > span:first-child {
+      background-image: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%) !important;
+      color: #ffffff !important;
+      box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.4) !important;
+    }
+
+    a[class*="bg-indigo-600"],
+    button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]),
+    a[class*="from-indigo-600"],
+    button[class*="from-indigo-600"],
+    a[class*="bg-violet-600"],
+    button[class*="bg-violet-600"] {
+      background-image: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%) !important;
+      color: #ffffff !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.42) !important;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
+    }
+    a[class*="bg-indigo-600"]:hover,
+    button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]):hover,
+    a[class*="from-indigo-600"]:hover,
+    button[class*="from-indigo-600"]:hover {
+      filter: brightness(1.07) !important;
+      transform: translateY(-1px) !important;
+      box-shadow: 0 10px 20px -4px rgba(79, 70, 229, 0.52) !important;
+      color: #ffffff !important;
+    }
+    a[class*="bg-indigo-600"] *,
+    button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]) *,
+    a[class*="from-indigo-600"] *,
+    button[class*="from-indigo-600"] * {
+      color: #ffffff !important;
     }
   </style>
 
@@ -264,18 +303,39 @@
       color: #0f172a !important;
     }
 
-    html.light header a:not(.bg-indigo-600),
-    html.light nav a:not(.bg-indigo-600),
-    body.light header a:not(.bg-indigo-600),
-    body.light nav a:not(.bg-indigo-600) {
+    html.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
+    html.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
+    body.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
+    body.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]) {
       color: #1e293b !important;
     }
 
-    html.light header a:not(.bg-indigo-600):hover,
-    html.light nav a:not(.bg-indigo-600):hover,
-    body.light header a:not(.bg-indigo-600):hover,
-    body.light nav a:not(.bg-indigo-600):hover {
+    html.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover,
+    html.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover,
+    body.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover,
+    body.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover {
       color: #4f46e5 !important;
+    }
+
+    /* Secondary navigation & preset pills in Light Mode */
+    html.light header a[class*="bg-slate-"],
+    html.light nav a[class*="bg-slate-"],
+    html.light main button[class*="bg-slate-800"],
+    html.light main a[class*="bg-slate-800"],
+    body.light header a[class*="bg-slate-"],
+    body.light main button[class*="bg-slate-800"] {
+      background-color: #f1f5f9 !important;
+      border: 1px solid #cbd5e1 !important;
+      color: #1e293b !important;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    }
+    html.light header a[class*="bg-slate-"]:hover,
+    html.light nav a[class*="bg-slate-"]:hover,
+    html.light main button[class*="bg-slate-800"]:hover,
+    html.light main a[class*="bg-slate-800"]:hover {
+      background-color: #eef2ff !important;
+      border-color: #a5b4fc !important;
+      color: #4338ca !important;
     }
 
     html.light [class*="bg-slate-950"],
@@ -290,9 +350,9 @@
       box-shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.08) !important;
     }
 
-    html.light [class*="bg-slate-800"],
-    body.light [class*="bg-slate-800"],
-    html[data-theme="light"] [class*="bg-slate-800"] {
+    html.light [class*="bg-slate-800"]:not(button):not(a),
+    body.light [class*="bg-slate-800"]:not(button):not(a),
+    html[data-theme="light"] [class*="bg-slate-800"]:not(button):not(a) {
       background-color: #f1f5f9 !important;
       border-color: #cbd5e1 !important;
       color: #0f172a !important;
@@ -313,18 +373,6 @@
       border-color: #cbd5e1 !important;
       color: #0f172a !important;
       box-shadow: 0 12px 30px -10px rgba(15, 23, 42, 0.08) !important;
-    }
-
-    html.light a.bg-indigo-600,
-    html.light button.bg-indigo-600:not([data-lang]):not([data-locale]),
-    html.light a.from-indigo-600,
-    html.light button.from-indigo-600,
-    body.light a.bg-indigo-600,
-    body.light button.bg-indigo-600:not([data-lang]):not([data-locale]),
-    html[data-theme="light"] a.bg-indigo-600,
-    html[data-theme="light"] button.bg-indigo-600:not([data-lang]):not([data-locale]) {
-      background-image: linear-gradient(to right, #4f46e5, #7c3aed) !important;
-      color: #ffffff !important;
     }
 
     html.light a.bg-amber-500,
@@ -351,7 +399,7 @@
     html[data-theme="light"] #theme-btn {
       background-color: #f1f5f9 !important;
       color: #0f172a !important;
-      border-color: #cbd5e1 !important;
+      border: 1px solid #cbd5e1 !important;
     }
 
     html.light #lang-menu,
@@ -478,20 +526,36 @@
       font-weight: 700 !important;
     }
 
+    /* Headings & light text — never override white text inside indigo/purple buttons or DG brand badge */
     html.light h1,
     html.light h2,
     html.light h3,
     html.light h4,
-    html.light .text-white:not(.bg-indigo-600),
     html.light .text-slate-100,
     html.light .text-slate-200,
     body.light h1,
     body.light h2,
     body.light h3,
-    body.light .text-white:not(.bg-indigo-600),
     body.light .text-slate-100,
     body.light .text-slate-200 {
       color: #0f172a !important;
+    }
+
+    html.light .text-white:not(.dg-brand-badge):not([class*="bg-indigo-"]):not([class*="from-indigo-"]):not([class*="bg-violet-"]),
+    body.light .text-white:not(.dg-brand-badge):not([class*="bg-indigo-"]):not([class*="from-indigo-"]):not([class*="bg-violet-"]) {
+      color: #0f172a !important;
+    }
+
+    /* Crisp amber/yellow score contrast (e.g. 84/100) in Light Mode */
+    html.light .text-amber-300,
+    html.light .text-amber-400,
+    html.light .text-yellow-300,
+    html.light .text-yellow-400,
+    body.light .text-amber-300,
+    body.light .text-amber-400,
+    body.light .text-yellow-300,
+    body.light .text-yellow-400 {
+      color: #b45309 !important;
     }
 
     html.light .text-indigo-300,
@@ -693,17 +757,23 @@
           html.classList.add('light');
           html.classList.remove('dark');
           html.setAttribute('data-theme', 'light');
+          html.style.backgroundColor = '#f8fafc';
+          html.style.colorScheme = 'light';
           if (body) {
             body.classList.add('light');
             body.classList.remove('dark');
+            body.style.backgroundColor = '#f8fafc';
           }
         } else {
           html.classList.remove('light');
           html.classList.add('dark');
           html.setAttribute('data-theme', 'dark');
+          html.style.backgroundColor = '#020617';
+          html.style.colorScheme = 'dark';
           if (body) {
             body.classList.remove('light');
             body.classList.add('dark');
+            body.style.backgroundColor = '#020617';
           }
         }
 
@@ -806,7 +876,7 @@
         }
       }
 
-      // Normalizes static "Frequently asked questions" cards across all pages so padding, heading size, and question/answer typography match the unified card system
+      // Normalizes static "Frequently asked questions" cards across all pages with full inner padding and unified typography
       function normalizeStaticFaqCards() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -820,6 +890,7 @@
             var card = h.closest('div[class*="rounded-"]') || h.closest('section') || h.parentElement;
             if (card && card !== mainEl && !card.querySelector('input')) {
               card.classList.add('dg-static-faq-card');
+              card.style.setProperty('padding', '2rem', 'important');
               if (!/rounded-/.test(card.className || '')) {
                 card.classList.add('rounded-3xl', 'bg-slate-900/70', 'border', 'border-slate-800', 'shadow-xl');
               }
