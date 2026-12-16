@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, Pure-CSS Pixel-Exact Card Width & Alignment Across All Pages, Uniform 20px Vertical Rhythm (including Footer), /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger & Unified FAQ
+// footer.php — Global Footer, Pure-CSS Site-Wide Card Alignment (including Nested FAQ Sections), Balanced Card Inner Padding, Uniform 20px Vertical Rhythm, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger & Unified FAQ
 ?>
   </main>
 
@@ -56,7 +56,7 @@
     </div>
   </footer>
 
-  <!-- Pure-CSS Site-Wide Uniform Width, Alignment, 20px Vertical Rhythm & 2x2 Trajectory Grid -->
+  <!-- Pure-CSS Site-Wide Uniform Width, Nested FAQ Alignment, Balanced Card Padding & 20px Vertical Rhythm -->
   <style id="dg-unified-faq-styles">
     .dg-faq-item summary::-webkit-details-marker {
       display: none;
@@ -88,7 +88,7 @@
       margin-bottom: 0 !important;
     }
 
-    /* 2. Exact card width matching `max-w-7xl (80rem) minus px-4 / sm:px-6 / lg:px-8` across EVERY page & section */
+    /* 2. Exact card width matching `max-w-7xl (80rem) minus px-4 / sm:px-6 / lg:px-8` across EVERY top-level page container */
     main > section:not(:has(input[type="password"])),
     main > div[class*="max-w-"]:not(:has(input[type="password"])),
     #dg-format-videos-section,
@@ -127,9 +127,24 @@
       }
     }
 
+    /* 3. Widen nested max-w-3xl / max-w-4xl / max-w-5xl / max-w-6xl sections (such as default Frequently asked questions on subpages) to 100% of the 76rem container */
+    main section section[class*="max-w-"]:not(:has(input[type="password"])),
+    main section div[class*="max-w-"]:not(:has(input[type="password"])),
+    main div[class*="max-w-"] section[class*="max-w-"]:not(:has(input[type="password"])),
+    main div[class*="max-w-"] div[class*="max-w-"]:not(:has(input[type="password"])) {
+      width: 100% !important;
+      max-width: 100% !important;
+      margin-left: 0 !important;
+      margin-right: 0 !important;
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+    }
+
     /* Ensure inner direct card inside any section fills 100% of that exact 76rem width */
     main > section > div[class*="rounded-"],
     main > div[class*="max-w-"] > div[class*="rounded-"],
+    main section section > div[class*="rounded-"],
+    main div[class*="max-w-"] section > div[class*="rounded-"],
     .dg-bottom-static-section > div[class*="rounded-"] {
       width: 100% !important;
       max-width: 100% !important;
@@ -137,11 +152,18 @@
       margin-right: 0 !important;
     }
 
-    /* 3. Uniform 20px (1.25rem) vertical gap between all stacked sections & footer */
+    /* 4. Guarantee balanced inner padding on feature/step cards (e.g. Outlier Multiplier Detection, Metadata & Tag SEO Grading, Multi-Year Growth) */
+    #dg-bottom-static-how .grid > div[class*="rounded-"],
+    main div[class*="rounded-2xl"][class*="border"] {
+      padding: 1.5rem !important;
+    }
+
+    /* 5. Uniform 20px (1.25rem) vertical gap between all stacked sections & footer */
     main > section + section,
     main > div[class*="max-w-"] + section,
     main > section + div[class*="max-w-"],
     main > div[class*="max-w-"] + div[class*="max-w-"],
+    main section + section,
     #dg-format-videos-section,
     #dg-growth-chart-section,
     #dg-daily-history-section,
@@ -153,7 +175,7 @@
       margin-bottom: 0 !important;
     }
 
-    /* 4. Consistent 24px (1.5rem) rounded corners on major outer cards across all pages */
+    /* 6. Consistent 24px (1.5rem) rounded corners on major outer cards across all pages */
     main section > div.rounded-2xl,
     main > div[class*="max-w-"] > div.rounded-2xl,
     main > div.rounded-2xl {
@@ -1445,7 +1467,7 @@
         return null;
       }
 
-      // Enforces exact vertical order at the bottom of <main> with uniform 20px gaps
+      // Enforces exact vertical order at the bottom of <main> with uniform 20px gaps and balanced card inner padding
       function enforceSectionOrderAndBottomCards() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1461,12 +1483,12 @@
           }
         });
 
-        // Strip excess bottom padding/margin from the preceding audit wrapper so the gap above Top Videos is uniformly 20px
+        // Strip excess bottom padding/margin only from the outer audit wrapper (never inner rounded cards)
         if (fmtEl && fmtEl.previousElementSibling) {
           var prevWrapper = fmtEl.previousElementSibling;
           prevWrapper.style.setProperty('padding-bottom', '0px', 'important');
           prevWrapper.style.setProperty('margin-bottom', '0px', 'important');
-          if (prevWrapper.lastElementChild) {
+          if (prevWrapper.lastElementChild && (!prevWrapper.lastElementChild.className || prevWrapper.lastElementChild.className.indexOf('rounded-') === -1)) {
             prevWrapper.lastElementChild.style.setProperty('padding-bottom', '0px', 'important');
             prevWrapper.lastElementChild.style.setProperty('margin-bottom', '0px', 'important');
           }
