@@ -135,6 +135,10 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="<?= htmlspecialchars($meta['robots'], ENT_QUOTES, 'UTF-8') ?>">
 
+<!-- Google AdSense Verification & Auto Ads Script -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6513564655456426"
+       crossorigin="anonymous"></script>
+
   <!-- Instant Zero-Flash Theme Hydrator (Runs synchronously before Tailwind or body paint) -->
   <script>
     (function () {
