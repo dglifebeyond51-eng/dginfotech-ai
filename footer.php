@@ -328,6 +328,27 @@
       font-weight: 700 !important;
       transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
     }
+/* 9. Compact Uniform Height & Vertical Centering for Channel Header Action Buttons */
+    main div:has(> #dg-watchlist-action-btn) {
+      display: flex !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 0.625rem !important;
+    }
+    main div:has(> #dg-watchlist-action-btn) > a,
+    main div:has(> #dg-watchlist-action-btn) > button {
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 0.375rem !important;
+      height: 2.5rem !important;
+      min-height: 2.5rem !important;
+      max-height: 2.5rem !important;
+      padding: 0 1rem !important;
+      border-radius: 0.75rem !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
+    }
 
     a[class*="bg-indigo-"]:hover,
     button[class*="bg-indigo-"]:not([data-lang]):not([data-locale]):hover,
@@ -955,6 +976,23 @@
 
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
+
+var actionAnchor = mainEl.querySelector('a[href*="outliers-seo"], a[href*="revenue-estimator"]');
+        if (actionAnchor && actionAnchor.parentElement && !document.getElementById('dg-watchlist-action-btn')) {
+          var bar = actionAnchor.parentElement;
+          bar.style.setProperty('display', 'flex', 'important');
+          bar.style.setProperty('flex-wrap', 'wrap', 'important');
+          bar.style.setProperty('align-items', 'center', 'important');
+          bar.style.setProperty('gap', '0.625rem', 'important');
+
+          Array.prototype.slice.call(bar.children).forEach(function (el) {
+            el.style.setProperty('display', 'inline-flex', 'important');
+            el.style.setProperty('align-items', 'center', 'important');
+            el.style.setProperty('justify-content', 'center', 'important');
+            el.style.setProperty('height', '2.5rem', 'important');
+            el.style.setProperty('padding', '0 1rem', 'important');
+            el.style.setProperty('line-height', '1', 'important');
+          });
 
         var spans = mainEl.querySelectorAll('span, div, p');
         for (var i = 0; i < spans.length; i++) {
