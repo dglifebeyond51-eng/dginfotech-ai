@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, High-Contrast Dual-Theme Buttons & Badges, Zero-Flash Theme Sync, Exact Static & Dynamic FAQ Card Padding, Page-Scoped Audit Sections, Pure-CSS Site-Wide Card Alignment, Uniform 20px Vertical Rhythm, /channel/@handle URL Sync & Auto-Audit, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization & Daily/Monthly Ledger
+// footer.php — Global Footer (Matching Header Logo Lockup), Single-Source Theme Engine (Zero Double-Toggle Bug), High-Contrast Table/Card Buttons, Compare Page Quick Matchup Injection (@lifebeyond51 vs @dgbhaktideep), Unified FAQ & Layout System
 ?>
   </main>
 
@@ -7,10 +7,26 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div class="grid grid-cols-1 md:grid-cols-4 gap-8 pb-8 border-b border-slate-800/80">
         <div class="space-y-3">
-          <a href="/" class="inline-flex items-center gap-2.5 text-white font-extrabold text-lg">
-            <span class="dg-brand-badge w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white text-xs font-black shadow">DG</span>
-            <span>dginfotech.ai</span>
+          <!-- Identical Brand Logo Lockup to Header -->
+          <a href="/" class="notranslate inline-flex items-center gap-2.5 sm:gap-3 group" aria-label="dginfotech.ai Home">
+            <span class="dg-brand-badge relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 group-hover:scale-105 transition-all duration-200">
+              <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 46 L22 37 L30 42 L48 25" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="31" y="40" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-weight="900" font-size="25" letter-spacing="-1" fill="#ffffff">DG</text>
+                <circle cx="51" cy="15" r="4.2" fill="#34d399"/>
+              </svg>
+            </span>
+
+            <span class="flex flex-col leading-none whitespace-nowrap">
+              <span class="dg-brand-name text-[15px] sm:text-xl font-extrabold tracking-tight text-white flex items-center">
+                <span>dginfotech</span><span class="dg-brand-ai bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">.ai</span>
+              </span>
+              <span class="dg-brand-sub text-[10px] font-semibold tracking-widest uppercase text-slate-400 mt-0.5 group-hover:text-indigo-300 transition">
+                Creator &amp; Web Intelligence
+              </span>
+            </span>
           </a>
+
           <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             Real-time YouTube channel intelligence, viral outlier detection, RPM monetization modeling, and multi-year milestone forecasting.
           </p>
@@ -127,7 +143,7 @@
       }
     }
 
-    /* 3. Widen nested max-w-3xl / max-w-4xl / max-w-5xl / max-w-6xl sections (such as default Frequently asked questions on subpages) to 100% of the 76rem container */
+    /* 3. Widen nested max-w-3xl / max-w-4xl / max-w-5xl / max-w-6xl sections to 100% of the 76rem container */
     main section section[class*="max-w-"]:not(:has(input[type="password"])),
     main section div[class*="max-w-"]:not(:has(input[type="password"])),
     main div[class*="max-w-"] section[class*="max-w-"]:not(:has(input[type="password"])),
@@ -243,7 +259,7 @@
       border-radius: 1.5rem !important;
     }
 
-    /* 8. Refined Dual-Theme Button Polish (Primary Gradient Buttons, DG Brand Badge & Secondary Pills) */
+    /* 8. High-Contrast Dual-Theme Button System (Works inside cards, headers & tables in BOTH Dark and Light modes) */
     .dg-brand-badge,
     header a[href="/"] > span:first-child,
     footer a[href="/"] > span:first-child {
@@ -257,26 +273,46 @@
     a[class*="from-indigo-600"],
     button[class*="from-indigo-600"],
     a[class*="bg-violet-600"],
-    button[class*="bg-violet-600"] {
+    button[class*="bg-violet-600"],
+    table a[class*="bg-indigo-"],
+    table button[class*="bg-indigo-"],
+    html.light a[class*="bg-indigo-600"],
+    html.light button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]),
+    html.light a[class*="from-indigo-600"],
+    html.light button[class*="from-indigo-600"],
+    html.light table a[class*="bg-indigo-"],
+    html.light table button[class*="bg-indigo-"],
+    html.light-theme a[class*="bg-indigo-600"],
+    html.light-theme button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]),
+    html.light-theme table a[class*="bg-indigo-"],
+    html.light-theme table button[class*="bg-indigo-"] {
       background-image: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%) !important;
+      background-color: #4f46e5 !important;
       color: #ffffff !important;
-      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      border: 1px solid rgba(255, 255, 255, 0.16) !important;
       box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.42) !important;
+      font-weight: 700 !important;
       transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
     }
+
     a[class*="bg-indigo-600"]:hover,
     button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]):hover,
     a[class*="from-indigo-600"]:hover,
-    button[class*="from-indigo-600"]:hover {
-      filter: brightness(1.07) !important;
+    button[class*="from-indigo-600"]:hover,
+    table a[class*="bg-indigo-"]:hover,
+    table button[class*="bg-indigo-"]:hover {
+      filter: brightness(1.08) !important;
       transform: translateY(-1px) !important;
       box-shadow: 0 10px 20px -4px rgba(79, 70, 229, 0.52) !important;
       color: #ffffff !important;
     }
+
     a[class*="bg-indigo-600"] *,
     button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]) *,
     a[class*="from-indigo-600"] *,
-    button[class*="from-indigo-600"] * {
+    button[class*="from-indigo-600"] *,
+    table a[class*="bg-indigo-"] *,
+    table button[class*="bg-indigo-"] * {
       color: #ffffff !important;
     }
   </style>
@@ -285,6 +321,8 @@
   <style id="dg-light-theme-overrides">
     html.light,
     html.light body,
+    html.light-theme,
+    html.light-theme body,
     body.light,
     html[data-theme="light"],
     html[data-theme="light"] body {
@@ -294,6 +332,8 @@
 
     html.light header,
     html.light nav,
+    html.light-theme header,
+    html.light-theme nav,
     body.light header,
     body.light nav,
     html[data-theme="light"] header,
@@ -305,34 +345,40 @@
 
     html.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
     html.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
-    body.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
-    body.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]) {
+    html.light-theme header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
+    html.light-theme nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]) {
       color: #1e293b !important;
     }
 
     html.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover,
-    html.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover,
-    body.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover,
-    body.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover {
+    html.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover {
       color: #4f46e5 !important;
     }
 
-    /* Secondary navigation & preset pills in Light Mode */
-    html.light header a[class*="bg-slate-"],
-    html.light nav a[class*="bg-slate-"],
+    /* Secondary navigation, theme button & preset chips in Light Mode */
+    html.light .dg-nav-pill,
+    html.light .dg-signin-link,
+    html.light [data-theme-toggle],
     html.light main button[class*="bg-slate-800"],
     html.light main a[class*="bg-slate-800"],
-    body.light header a[class*="bg-slate-"],
-    body.light main button[class*="bg-slate-800"] {
+    html.light-theme .dg-nav-pill,
+    html.light-theme .dg-signin-link,
+    html.light-theme [data-theme-toggle],
+    html.light-theme main button[class*="bg-slate-800"],
+    html.light-theme main a[class*="bg-slate-800"] {
       background-color: #f1f5f9 !important;
       border: 1px solid #cbd5e1 !important;
       color: #1e293b !important;
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
     }
-    html.light header a[class*="bg-slate-"]:hover,
-    html.light nav a[class*="bg-slate-"]:hover,
+    html.light .dg-nav-pill:hover,
+    html.light .dg-signin-link:hover,
+    html.light [data-theme-toggle]:hover,
     html.light main button[class*="bg-slate-800"]:hover,
-    html.light main a[class*="bg-slate-800"]:hover {
+    html.light main a[class*="bg-slate-800"]:hover,
+    html.light-theme .dg-nav-pill:hover,
+    html.light-theme [data-theme-toggle]:hover,
+    html.light-theme main button[class*="bg-slate-800"]:hover {
       background-color: #eef2ff !important;
       border-color: #a5b4fc !important;
       color: #4338ca !important;
@@ -340,8 +386,8 @@
 
     html.light [class*="bg-slate-950"],
     html.light [class*="bg-slate-900"],
-    body.light [class*="bg-slate-950"],
-    body.light [class*="bg-slate-900"],
+    html.light-theme [class*="bg-slate-950"],
+    html.light-theme [class*="bg-slate-900"],
     html[data-theme="light"] [class*="bg-slate-950"],
     html[data-theme="light"] [class*="bg-slate-900"] {
       background-color: #ffffff !important;
@@ -351,7 +397,7 @@
     }
 
     html.light [class*="bg-slate-800"]:not(button):not(a),
-    body.light [class*="bg-slate-800"]:not(button):not(a),
+    html.light-theme [class*="bg-slate-800"]:not(button):not(a),
     html[data-theme="light"] [class*="bg-slate-800"]:not(button):not(a) {
       background-color: #f1f5f9 !important;
       border-color: #cbd5e1 !important;
@@ -362,12 +408,9 @@
     html.light [class*="via-indigo-950"],
     html.light [class*="via-slate-9"],
     html.light [class*="to-slate-9"],
-    body.light [class*="from-slate-9"],
-    body.light [class*="via-indigo-950"],
-    body.light [class*="to-slate-9"],
-    html[data-theme="light"] [class*="from-slate-9"],
-    html[data-theme="light"] [class*="via-indigo-950"],
-    html[data-theme="light"] [class*="to-slate-9"] {
+    html.light-theme [class*="from-slate-9"],
+    html.light-theme [class*="via-indigo-950"],
+    html.light-theme [class*="to-slate-9"] {
       background-image: linear-gradient(135deg, #ffffff 0%, #f1f5ff 55%, #f8fafc 100%) !important;
       background-color: #ffffff !important;
       border-color: #cbd5e1 !important;
@@ -377,55 +420,19 @@
 
     html.light a.bg-amber-500,
     html.light button.bg-amber-500,
-    body.light a.bg-amber-500,
-    body.light button.bg-amber-500 {
+    html.light-theme a.bg-amber-500,
+    html.light-theme button.bg-amber-500 {
       color: #0f172a !important;
     }
 
-    html.light #lang-btn,
-    html.light #language-btn,
-    html.light [id*="lang-btn"],
-    html.light [id*="lang-toggle"],
-    html.light [id*="theme-toggle"],
-    html.light #theme-btn,
-    body.light #lang-btn,
-    body.light #language-btn,
-    body.light [id*="lang-btn"],
-    body.light [id*="lang-toggle"],
-    body.light [id*="theme-toggle"],
-    body.light #theme-btn,
-    html[data-theme="light"] [id*="lang-btn"],
-    html[data-theme="light"] [id*="theme-toggle"],
-    html[data-theme="light"] #theme-btn {
-      background-color: #f1f5f9 !important;
-      color: #0f172a !important;
-      border: 1px solid #cbd5e1 !important;
-    }
-
+    html.light [data-lang-menu],
+    html.light-theme [data-lang-menu],
     html.light #lang-menu,
     html.light #language-menu,
-    html.light #lang-dropdown,
-    html.light #language-dropdown,
     html.light [id*="lang-menu"],
     html.light [id*="lang-dropdown"],
-    html.light [id*="language-menu"],
-    html.light [id*="language-dropdown"],
-    html.light [class*="lang-menu"],
-    html.light [class*="lang-dropdown"],
     html.light header [role="menu"],
-    html.light header .dropdown-menu,
-    html.light nav [role="menu"],
-    body.light #lang-menu,
-    body.light #language-menu,
-    body.light #lang-dropdown,
-    body.light [id*="lang-menu"],
-    body.light [id*="lang-dropdown"],
-    body.light header [role="menu"],
-    html[data-theme="light"] #lang-menu,
-    html[data-theme="light"] #lang-dropdown,
-    html[data-theme="light"] [id*="lang-menu"],
-    html[data-theme="light"] [id*="lang-dropdown"],
-    html[data-theme="light"] header [role="menu"] {
+    html[data-theme="light"] [data-lang-menu] {
       background: #ffffff !important;
       background-color: #ffffff !important;
       background-image: none !important;
@@ -434,96 +441,33 @@
       box-shadow: 0 16px 32px -8px rgba(15, 23, 42, 0.16) !important;
     }
 
-    html.light #lang-menu a,
-    html.light #lang-menu button,
-    html.light #language-menu a,
-    html.light #language-menu button,
-    html.light #lang-dropdown a,
-    html.light #lang-dropdown button,
-    html.light [id*="lang-menu"] a,
+    html.light [data-lang-menu] button,
+    html.light-theme [data-lang-menu] button,
     html.light [id*="lang-menu"] button,
-    html.light [id*="lang-dropdown"] a,
-    html.light [id*="lang-dropdown"] button,
-    html.light [id*="language-menu"] button,
-    html.light [id*="language-dropdown"] button,
-    html.light header [role="menu"] a,
-    html.light header [role="menu"] button,
-    body.light [id*="lang-menu"] button,
-    body.light [id*="lang-dropdown"] button,
-    html[data-theme="light"] [id*="lang-menu"] button,
-    html[data-theme="light"] [id*="lang-dropdown"] button {
+    html.light header [role="menu"] button {
       background: transparent !important;
       background-color: transparent !important;
       background-image: none !important;
       color: #0f172a !important;
     }
 
-    html.light #lang-menu *,
-    html.light #language-menu *,
-    html.light #lang-dropdown *,
-    html.light #language-dropdown *,
+    html.light [data-lang-menu] *,
+    html.light-theme [data-lang-menu] *,
     html.light [id*="lang-menu"] *,
-    html.light [id*="lang-dropdown"] *,
-    html.light [id*="language-menu"] *,
-    html.light [id*="language-dropdown"] *,
-    html.light [class*="lang-menu"] *,
-    html.light [class*="lang-dropdown"] *,
-    html.light header [role="menu"] *,
-    html.light nav [role="menu"] *,
-    body.light #lang-menu *,
-    body.light #lang-dropdown *,
-    body.light [id*="lang-menu"] *,
-    body.light [id*="lang-dropdown"] *,
-    body.light header [role="menu"] *,
-    html[data-theme="light"] #lang-menu *,
-    html[data-theme="light"] #lang-dropdown *,
-    html[data-theme="light"] [id*="lang-menu"] *,
-    html[data-theme="light"] [id*="lang-dropdown"] *,
-    html[data-theme="light"] header [role="menu"] * {
+    html.light header [role="menu"] * {
       color: #0f172a !important;
     }
 
-    html.light #lang-menu a:hover,
-    html.light #lang-menu button:hover,
-    html.light #language-menu a:hover,
-    html.light #language-menu button:hover,
-    html.light #lang-dropdown a:hover,
-    html.light #lang-dropdown button:hover,
-    html.light [id*="lang-menu"] a:hover,
-    html.light [id*="lang-menu"] button:hover,
-    html.light [id*="lang-dropdown"] a:hover,
-    html.light [id*="lang-dropdown"] button:hover,
-    html.light header [role="menu"] a:hover,
-    html.light header [role="menu"] button:hover,
-    body.light [id*="lang-menu"] button:hover,
-    body.light [id*="lang-dropdown"] button:hover,
-    html[data-theme="light"] [id*="lang-menu"] button:hover,
-    html[data-theme="light"] [id*="lang-dropdown"] button:hover {
+    html.light [data-lang-menu] button:hover,
+    html.light-theme [data-lang-menu] button:hover,
+    html.light [id*="lang-menu"] button:hover {
       background-color: #eef2ff !important;
       color: #4338ca !important;
     }
 
-    html.light #lang-menu a:hover *,
-    html.light #lang-menu button:hover *,
-    html.light [id*="lang-menu"] button:hover *,
-    html.light [id*="lang-dropdown"] button:hover *,
-    html.light header [role="menu"] button:hover *,
-    body.light [id*="lang-menu"] button:hover *,
-    html[data-theme="light"] [id*="lang-menu"] button:hover * {
+    html.light [data-lang-menu] button:hover *,
+    html.light-theme [data-lang-menu] button:hover * {
       color: #4338ca !important;
-    }
-
-    html.light [id*="lang-menu"] [aria-selected="true"],
-    html.light [id*="lang-menu"] .active,
-    html.light [id*="lang-menu"] [class*="bg-indigo"],
-    html.light [id*="lang-dropdown"] [aria-selected="true"],
-    html.light [id*="lang-dropdown"] .active,
-    html.light [id*="lang-dropdown"] [class*="bg-indigo"],
-    body.light [id*="lang-menu"] .active,
-    html[data-theme="light"] [id*="lang-menu"] .active {
-      background-color: #eef2ff !important;
-      color: #3730a3 !important;
-      font-weight: 700 !important;
     }
 
     /* Headings & light text — never override white text inside indigo/purple buttons or DG brand badge */
@@ -533,16 +477,17 @@
     html.light h4,
     html.light .text-slate-100,
     html.light .text-slate-200,
-    body.light h1,
-    body.light h2,
-    body.light h3,
-    body.light .text-slate-100,
-    body.light .text-slate-200 {
+    html.light-theme h1,
+    html.light-theme h2,
+    html.light-theme h3,
+    html.light-theme h4,
+    html.light-theme .text-slate-100,
+    html.light-theme .text-slate-200 {
       color: #0f172a !important;
     }
 
     html.light .text-white:not(.dg-brand-badge):not([class*="bg-indigo-"]):not([class*="from-indigo-"]):not([class*="bg-violet-"]),
-    body.light .text-white:not(.dg-brand-badge):not([class*="bg-indigo-"]):not([class*="from-indigo-"]):not([class*="bg-violet-"]) {
+    html.light-theme .text-white:not(.dg-brand-badge):not([class*="bg-indigo-"]):not([class*="from-indigo-"]):not([class*="bg-violet-"]) {
       color: #0f172a !important;
     }
 
@@ -551,10 +496,10 @@
     html.light .text-amber-400,
     html.light .text-yellow-300,
     html.light .text-yellow-400,
-    body.light .text-amber-300,
-    body.light .text-amber-400,
-    body.light .text-yellow-300,
-    body.light .text-yellow-400 {
+    html.light-theme .text-amber-300,
+    html.light-theme .text-amber-400,
+    html.light-theme .text-yellow-300,
+    html.light-theme .text-yellow-400 {
       color: #b45309 !important;
     }
 
@@ -562,76 +507,76 @@
     html.light .text-indigo-400,
     html.light .text-cyan-300,
     html.light .text-cyan-400,
-    body.light .text-indigo-300,
-    body.light .text-indigo-400,
-    body.light .text-cyan-300,
-    body.light .text-cyan-400 {
+    html.light-theme .text-indigo-300,
+    html.light-theme .text-indigo-400,
+    html.light-theme .text-cyan-300,
+    html.light-theme .text-cyan-400 {
       color: #4338ca !important;
     }
 
     html.light .text-emerald-300,
     html.light .text-emerald-400,
-    body.light .text-emerald-300,
-    body.light .text-emerald-400 {
+    html.light-theme .text-emerald-300,
+    html.light-theme .text-emerald-400 {
       color: #047857 !important;
     }
 
     html.light .text-slate-300,
     html.light .text-slate-400,
-    body.light .text-slate-300,
-    body.light .text-slate-400 {
+    html.light-theme .text-slate-300,
+    html.light-theme .text-slate-400 {
       color: #475569 !important;
     }
 
     html.light .text-slate-500,
-    body.light .text-slate-500 {
+    html.light-theme .text-slate-500 {
       color: #64748b !important;
     }
 
     html.light input,
     html.light select,
     html.light textarea,
-    body.light input,
-    body.light select,
-    body.light textarea {
+    html.light-theme input,
+    html.light-theme select,
+    html.light-theme textarea {
       background-color: #ffffff !important;
       border-color: #cbd5e1 !important;
       color: #0f172a !important;
     }
 
     html.light input::placeholder,
-    body.light input::placeholder {
+    html.light-theme input::placeholder {
       color: #64748b !important;
     }
 
     html.light table thead tr,
     html.light table th,
-    body.light table thead tr,
-    body.light table th {
+    html.light-theme table thead tr,
+    html.light-theme table th {
       background-color: #f1f5f9 !important;
       color: #0f172a !important;
       border-color: #cbd5e1 !important;
     }
 
-    html.light table td,
+    html.light table td:not(:has(a[class*="bg-indigo-"])):not(:has(button[class*="bg-indigo-"])),
     html.light table tbody tr,
-    body.light table td,
-    body.light table tbody tr {
+    html.light-theme table td:not(:has(a[class*="bg-indigo-"])):not(:has(button[class*="bg-indigo-"])),
+    html.light-theme table tbody tr {
       color: #0f172a !important;
       border-color: #e2e8f0 !important;
     }
 
     html.light details.dg-faq-item,
     html.light summary,
-    body.light details.dg-faq-item,
-    body.light summary {
+    html.light-theme details.dg-faq-item,
+    html.light-theme summary {
       background-color: transparent !important;
       color: #0f172a !important;
       border-color: #e2e8f0 !important;
     }
 
     html.light footer,
-    body.light footer,
+    html.light-theme footer,
     html[data-theme="light"] footer {
       background-color: #f1f5f9 !important;
       border-color: #cbd5e1 !important;
@@ -639,14 +584,14 @@
     }
 
     html.light footer h3,
-    html.light footer a,
-    body.light footer h3,
-    body.light footer a {
+    html.light footer a:not([class*="bg-indigo-"]),
+    html.light-theme footer h3,
+    html.light-theme footer a:not([class*="bg-indigo-"]) {
       color: #0f172a !important;
     }
 
     html.light footer a:hover,
-    body.light footer a:hover {
+    html.light-theme footer a:hover {
       color: #4f46e5 !important;
     }
   </style>
@@ -655,7 +600,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Master Theme Toggle Engine + Unified Static FAQ Normalizer + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
+  <!-- Theme Sync Listener (No Duplicate Click Toggle) + Compare Quick Matchup Injector + Unified Static FAQ Normalizer + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -709,12 +654,12 @@
             if (val === 'light' || val === 'dark') return val;
           } catch (e) {}
         }
-        return document.documentElement.classList.contains('light') ? 'light' : 'dark';
+        return (document.documentElement.classList.contains('light') || document.documentElement.classList.contains('light-theme')) ? 'light' : 'dark';
       }
 
       function syncLanguageMenuTheme(isLight) {
         var candidates = document.querySelectorAll(
-          '#lang-menu, #language-menu, #lang-dropdown, #language-dropdown, [id*="lang-menu"], [id*="lang-dropdown"], [class*="lang-menu"], [class*="lang-dropdown"], header [role="menu"]'
+          '[data-lang-menu], #lang-menu, #language-menu, #lang-dropdown, #language-dropdown, [id*="lang-menu"], [id*="lang-dropdown"], header [role="menu"]'
         );
         candidates.forEach(function (menu) {
           if (isLight) {
@@ -726,12 +671,6 @@
             menu.querySelectorAll('a, button, li, span, div').forEach(function (el) {
               el.style.setProperty('background-image', 'none', 'important');
               el.style.setProperty('color', '#0f172a', 'important');
-              if (el.tagName === 'BUTTON' || el.tagName === 'A') {
-                var isSelected = el.getAttribute('aria-selected') === 'true' ||
-                                 el.classList.contains('active') ||
-                                 (el.className && el.className.indexOf('bg-indigo') !== -1);
-                el.style.setProperty('background-color', isSelected ? '#eef2ff' : 'transparent', 'important');
-              }
             });
           } else {
             menu.style.removeProperty('background');
@@ -753,47 +692,26 @@
         var html = document.documentElement;
         var body = document.body;
 
-        if (isLight) {
-          html.classList.add('light');
-          html.classList.remove('dark');
-          html.setAttribute('data-theme', 'light');
-          html.style.backgroundColor = '#f8fafc';
-          html.style.colorScheme = 'light';
-          if (body) {
-            body.classList.add('light');
-            body.classList.remove('dark');
-            body.style.backgroundColor = '#f8fafc';
-          }
-        } else {
-          html.classList.remove('light');
-          html.classList.add('dark');
-          html.setAttribute('data-theme', 'dark');
-          html.style.backgroundColor = '#020617';
-          html.style.colorScheme = 'dark';
-          if (body) {
-            body.classList.remove('light');
-            body.classList.add('dark');
-            body.style.backgroundColor = '#020617';
-          }
+        html.classList.toggle('light', isLight);
+        html.classList.toggle('light-theme', isLight);
+        html.classList.toggle('dark', !isLight);
+        html.setAttribute('data-theme', isLight ? 'light' : 'dark');
+        html.style.backgroundColor = isLight ? '#f8fafc' : '#090d16';
+        html.style.colorScheme = isLight ? 'light' : 'dark';
+
+        if (body) {
+          body.classList.toggle('light', isLight);
+          body.classList.toggle('dark', !isLight);
+          body.style.backgroundColor = isLight ? '#f8fafc' : '#090d16';
         }
 
         for (var i = 0; i < STORAGE_KEYS.length; i++) {
           try { localStorage.setItem(STORAGE_KEYS[i], mode); } catch (e) {}
         }
 
-        var labelEl = document.getElementById('theme-label') || document.getElementById('theme-text');
-        var iconEl = document.getElementById('theme-icon');
-        var btnEl = document.getElementById('theme-toggle') || document.getElementById('theme-btn');
-
-        if (labelEl) {
-          labelEl.textContent = isLight ? 'Dark' : 'Light';
-        }
-        if (iconEl) {
-          iconEl.textContent = isLight ? '🌙' : '☀️';
-        }
-        if (btnEl && !labelEl) {
-          btnEl.innerHTML = isLight ? '<span>🌙</span> <span>Dark</span>' : '<span>☀️</span> <span>Light</span>';
-        }
+        document.querySelectorAll('[data-theme-sun]').forEach(function (el) { el.classList.toggle('hidden', isLight); });
+        document.querySelectorAll('[data-theme-moon]').forEach(function (el) { el.classList.toggle('hidden', !isLight); });
+        document.querySelectorAll('[data-theme-label]').forEach(function (el) { el.textContent = isLight ? 'Dark' : 'Light'; });
 
         syncLanguageMenuTheme(isLight);
         if (lastAuditData && isChannelAuditPage()) {
@@ -804,9 +722,57 @@
       window.applyDgTheme = applyDgTheme;
       window.toggleTheme = function () {
         var currentlyLight = document.documentElement.classList.contains('light') ||
+                             document.documentElement.classList.contains('light-theme') ||
                              document.documentElement.getAttribute('data-theme') === 'light';
         applyDgTheme(currentlyLight ? 'dark' : 'light');
       };
+
+      // Adds "@lifebeyond51 vs @dgbhaktideep" to Quick matchups on /compare
+      function injectCompareQuickMatchup() {
+        var path = (window.location.pathname || '').replace(/\/+$/, '');
+        if (path !== '/compare') return;
+        if (document.getElementById('dg-compare-matchup-lifebeyond51')) return;
+
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var spans = mainEl.querySelectorAll('span, div, p');
+        for (var i = 0; i < spans.length; i++) {
+          if (/Quick\s+matchups:/i.test((spans[i].textContent || '').trim()) && spans[i].children.length === 0) {
+            var row = spans[i].parentElement;
+            if (!row) break;
+            var existingChip = row.querySelector('button, a');
+            var newChip = document.createElement(existingChip ? existingChip.tagName : 'button');
+            newChip.id = 'dg-compare-matchup-lifebeyond51';
+            if (newChip.tagName === 'BUTTON') newChip.type = 'button';
+            if (newChip.tagName === 'A') newChip.href = '/compare?a=@lifebeyond51&b=@dgbhaktideep';
+            newChip.className = existingChip
+              ? existingChip.className
+              : 'px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-300 transition cursor-pointer';
+            newChip.setAttribute('data-a', '@lifebeyond51');
+            newChip.setAttribute('data-b', '@dgbhaktideep');
+            newChip.setAttribute('data-channel-a', '@lifebeyond51');
+            newChip.setAttribute('data-channel-b', '@dgbhaktideep');
+            newChip.textContent = '@lifebeyond51 vs @dgbhaktideep';
+
+            newChip.addEventListener('click', function (ev) {
+              var inputs = mainEl.querySelectorAll('input[type="text"], input[type="search"]');
+              if (inputs.length >= 2) {
+                ev.preventDefault();
+                inputs[0].value = '@lifebeyond51';
+                inputs[1].value = '@dgbhaktideep';
+                inputs[0].dispatchEvent(new Event('input', { bubbles: true }));
+                inputs[1].dispatchEvent(new Event('input', { bubbles: true }));
+                var submitBtn = mainEl.querySelector('button[type="submit"], button[class*="bg-indigo-"], button[class*="from-indigo-"]');
+                if (submitBtn) submitBtn.click();
+              }
+            });
+
+            row.appendChild(newChip);
+            break;
+          }
+        }
+      }
 
       // Sync browser address bar to /channel/@handle after an audit and update canonical/title tags
       function syncChannelCleanUrl(payload) {
@@ -1111,7 +1077,7 @@
               '<td class="py-3 px-3 font-mono text-slate-300 whitespace-nowrap">' + vphLabel + '</td>' +
               '<td class="py-3 px-3 whitespace-nowrap">' + outBadge + '</td>' +
               '<td class="py-3 pl-3 text-right whitespace-nowrap">' +
-                '<a href="' + escHtml(v.url || '#') + '" target="_blank" rel="noopener" class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-600/90 hover:bg-indigo-500 text-white text-[11px] font-bold transition">' +
+                '<a href="' + escHtml(v.url || '#') + '" target="_blank" rel="noopener" class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition">' +
                   'Watch &rarr;' +
                 '</a>' +
               '</td>' +
@@ -1639,7 +1605,6 @@
           }
         });
 
-        // Strip excess bottom padding/margin only from the outer audit wrapper (never inner rounded cards)
         if (fmtEl && fmtEl.previousElementSibling) {
           var prevWrapper = fmtEl.previousElementSibling;
           prevWrapper.style.setProperty('padding-bottom', '0px', 'important');
@@ -1694,6 +1659,7 @@
         try {
           enforceTwoByTwoTrajectoryGrid();
           normalizeStaticFaqCards();
+          injectCompareQuickMatchup();
 
           var gradeMap = {
             'A+': 'Elite Momentum',
@@ -1784,21 +1750,14 @@
       applyDgTheme(getSavedTheme());
       enforceTwoByTwoTrajectoryGrid();
       normalizeStaticFaqCards();
+      injectCompareQuickMatchup();
 
       window.addEventListener('resize', enforceTwoByTwoTrajectoryGrid);
 
-      document.addEventListener('click', function (e) {
-        var target = e.target && e.target.closest ? e.target.closest('#theme-toggle, #theme-btn, [data-theme-toggle], header button') : null;
-        if (target) {
-          var idMatch = (target.id === 'theme-toggle' || target.id === 'theme-btn' || target.hasAttribute('data-theme-toggle'));
-          var textMatch = !target.hasAttribute('onclick') && /^(light|dark)$/i.test((target.textContent || '').replace(/[^a-z]/gi, ''));
-          if (idMatch || textMatch) {
-            e.preventDefault();
-            window.toggleTheme();
-            return;
-          }
-        }
+      // Sync language dropdown colors whenever any click occurs (theme toggle is handled once in header.php)
+      document.addEventListener('click', function () {
         var isLightNow = document.documentElement.classList.contains('light') ||
+                         document.documentElement.classList.contains('light-theme') ||
                          document.documentElement.getAttribute('data-theme') === 'light';
         setTimeout(function () { syncLanguageMenuTheme(isLightNow); }, 0);
       });
@@ -1807,6 +1766,7 @@
         applyDgTheme(getSavedTheme());
         enforceTwoByTwoTrajectoryGrid();
         normalizeStaticFaqCards();
+        injectCompareQuickMatchup();
         syncAuditUiSafely(lastAuditData);
         setTimeout(autoTriggerChannelFromPath, 120);
       });
