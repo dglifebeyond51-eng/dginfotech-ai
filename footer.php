@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, Pure-CSS Site-Wide Card Alignment (including Nested FAQ Sections), Balanced Card Inner Padding, Uniform 20px Vertical Rhythm, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger & Unified FAQ
+// footer.php — Global Footer, Unified Static & Dynamic FAQ Typography/Padding, Pure-CSS Site-Wide Card Alignment, Balanced Card Inner Padding, Uniform 20px Vertical Rhythm, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization & Daily/Monthly Ledger
 ?>
   </main>
 
@@ -56,7 +56,7 @@
     </div>
   </footer>
 
-  <!-- Pure-CSS Site-Wide Uniform Width, Nested FAQ Alignment, Balanced Card Padding & 20px Vertical Rhythm -->
+  <!-- Pure-CSS Site-Wide Uniform Width, Unified FAQ Styling, Balanced Card Padding & 20px Vertical Rhythm -->
   <style id="dg-unified-faq-styles">
     .dg-faq-item summary::-webkit-details-marker {
       display: none;
@@ -152,13 +152,63 @@
       margin-right: 0 !important;
     }
 
-    /* 4. Guarantee balanced inner padding on feature/step cards (e.g. Outlier Multiplier Detection, Metadata & Tag SEO Grading, Multi-Year Growth) */
+    /* 4. Unified Card Padding & Typography for Static "Frequently asked questions" Cards across all pages */
+    .dg-static-faq-card {
+      padding: 1.5rem 2rem !important;
+      border-radius: 1.5rem !important;
+    }
+    @media (max-width: 639px) {
+      .dg-static-faq-card {
+        padding: 1.5rem !important;
+      }
+    }
+    .dg-static-faq-card > h2,
+    .dg-static-faq-card > h3,
+    .dg-static-faq-heading {
+      font-size: 1.25rem !important;
+      line-height: 1.75rem !important;
+      font-weight: 800 !important;
+      letter-spacing: -0.015em !important;
+      margin-top: 0 !important;
+      margin-bottom: 1rem !important;
+    }
+    .dg-static-faq-card details {
+      padding-top: 1rem !important;
+      padding-bottom: 1rem !important;
+      margin: 0 !important;
+    }
+    .dg-static-faq-card details > summary {
+      font-size: 0.9375rem !important;
+      line-height: 1.45rem !important;
+      font-weight: 600 !important;
+      padding: 0 !important;
+    }
+    .dg-static-faq-card details > p,
+    .dg-static-faq-card details > div {
+      font-size: 0.875rem !important;
+      line-height: 1.5rem !important;
+      margin-top: 0.625rem !important;
+      margin-bottom: 0 !important;
+      padding-right: 1.5rem !important;
+    }
+    /* Match clean inline chevron style (remove bulky circle ring on static FAQ icons) */
+    .dg-static-faq-card details > summary > span:last-child,
+    .dg-static-faq-card details > summary > svg:last-child {
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      width: 1rem !important;
+      height: 1rem !important;
+      padding: 0 !important;
+    }
+
+    /* 5. Guarantee balanced inner padding on feature/step cards (e.g. Outlier Multiplier Detection, Metadata & Tag SEO Grading, Multi-Year Growth) */
     #dg-bottom-static-how .grid > div[class*="rounded-"],
     main div[class*="rounded-2xl"][class*="border"] {
       padding: 1.5rem !important;
     }
 
-    /* 5. Uniform 20px (1.25rem) vertical gap between all stacked sections & footer */
+    /* 6. Uniform 20px (1.25rem) vertical gap between all stacked sections & footer */
     main > section + section,
     main > div[class*="max-w-"] + section,
     main > section + div[class*="max-w-"],
@@ -175,7 +225,7 @@
       margin-bottom: 0 !important;
     }
 
-    /* 6. Consistent 24px (1.5rem) rounded corners on major outer cards across all pages */
+    /* 7. Consistent 24px (1.5rem) rounded corners on major outer cards across all pages */
     main section > div.rounded-2xl,
     main > div[class*="max-w-"] > div.rounded-2xl,
     main > div.rounded-2xl {
@@ -532,7 +582,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ -->
+  <!-- Master Theme Toggle Engine + Unified Static FAQ Normalizer + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified Channel FAQ -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -739,6 +789,28 @@
                 }
               }
               parent = parent.parentElement;
+            }
+          }
+        }
+      }
+
+      // Normalizes static "Frequently asked questions" cards across all pages so padding, heading size, and question/answer typography match the unified card system
+      function normalizeStaticFaqCards() {
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var headings = mainEl.querySelectorAll('h2, h3');
+        for (var i = 0; i < headings.length; i++) {
+          var h = headings[i];
+          if (h.closest('#dg-unified-faq-wrapper')) continue;
+          if (/Frequently\s+asked\s+questions/i.test((h.textContent || '').trim())) {
+            h.classList.add('dg-static-faq-heading');
+            var card = h.closest('div[class*="rounded-"]') || h.closest('section') || h.parentElement;
+            if (card && card !== mainEl && !card.querySelector('input')) {
+              card.classList.add('dg-static-faq-card');
+              if (!/rounded-/.test(card.className || '')) {
+                card.classList.add('rounded-3xl', 'bg-slate-900/70', 'border', 'border-slate-800', 'shadow-xl');
+              }
             }
           }
         }
@@ -1537,6 +1609,7 @@
         isSyncingDom = true;
         try {
           enforceTwoByTwoTrajectoryGrid();
+          normalizeStaticFaqCards();
 
           var gradeMap = {
             'A+': 'Elite Momentum',
@@ -1626,6 +1699,7 @@
 
       applyDgTheme(getSavedTheme());
       enforceTwoByTwoTrajectoryGrid();
+      normalizeStaticFaqCards();
 
       window.addEventListener('resize', enforceTwoByTwoTrajectoryGrid);
 
@@ -1648,6 +1722,7 @@
       document.addEventListener('DOMContentLoaded', function () {
         applyDgTheme(getSavedTheme());
         enforceTwoByTwoTrajectoryGrid();
+        normalizeStaticFaqCards();
         syncAuditUiSafely(lastAuditData);
         setTimeout(autoTriggerChannelFromPath, 120);
       });
