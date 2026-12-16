@@ -1,5 +1,5 @@
 <?php
-// footer.php — Balanced 4-Column Dual-Theme Global Footer (Single-Line Links, Crisp Light/Dark Borders), CLS-Safe Ad Slot Containers, Fixed Rounded FAQ Card Box, Compact Centered Channel Header Buttons, Phase 3 Retention Suite, Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Grids & Unified FAQ System
+// footer.php — Balanced 4-Column Dual-Theme Global Footer (Single-Line Links, Crisp Light/Dark Borders), CLS-Safe Ad Slot Containers, Fixed Rounded FAQ Card Box, Compact Centered Channel Header Buttons, Phase 3 Retention Suite (<=100 Char Titles & <=500 Char Tags), Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Grids & Unified FAQ System
 ?>
   </main>
 
@@ -744,7 +744,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Phase 3 Retention Suite + Compact Centered Channel Action Buttons + Restored Rounded FAQ Cards + Per-Page Query Tracking + Outlier Format Filter + Compare Quick Matchup + 2x2 Grids + /channel/@handle URL Sync + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
+  <!-- Phase 3 Retention Suite (<=100 Char Titles & <=500 Char Tags) + Compact Centered Channel Action Buttons + Restored Rounded FAQ Cards + Per-Page Query Tracking + Outlier Format Filter + Compare Quick Matchup + 2x2 Grids + /channel/@handle URL Sync + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -1933,44 +1933,110 @@
         });
       }
 
+      function truncateAtWord(str, maxLen) {
+        var clean = String(str || '').replace(/\s+/g, ' ').trim();
+        if (clean.length <= maxLen) return clean;
+        var sliced = clean.slice(0, maxLen);
+        var lastSpace = sliced.lastIndexOf(' ');
+        if (lastSpace > Math.floor(maxLen * 0.55)) {
+          sliced = sliced.slice(0, lastSpace);
+        }
+        return sliced.replace(/[\s\-–:|,(]+$/, '').trim();
+      }
+
+      function buildCappedTitle(prefix, topic, suffix, maxTotal) {
+        var limit = maxTotal || 100;
+        var overhead = prefix.length + suffix.length;
+        var availableForTopic = Math.max(16, limit - overhead);
+        var fittedTopic = truncateAtWord(topic, availableForTopic);
+        var full = (prefix + fittedTopic + suffix).replace(/\s+/g, ' ').trim();
+        if (full.length > limit) {
+          full = truncateAtWord(full, limit);
+        }
+        return full;
+      }
+
       function generateHighCtrTitles(topic, payload) {
         var ch = (payload && payload.channel) || {};
         var videos = (payload && Array.isArray(payload.videos)) ? payload.videos : [];
-        var cleanTopic = (topic || '').trim();
-        if (!cleanTopic && videos.length > 0) {
-          cleanTopic = String(videos[0].title || '').split(/[|\-–:?]/)[0].trim();
+        var rawTopic = (topic || '').trim();
+        if (!rawTopic && videos.length > 0) {
+          rawTopic = String(videos[0].title || '').split(/[|\-–:?]/)[0].trim();
         }
-        if (!cleanTopic) cleanTopic = ch.niche || 'YouTube Growth';
+        if (!rawTopic) rawTopic = ch.niche || 'YouTube Growth';
 
+        var baseTopic = truncateAtWord(rawTopic, 65);
         var topOutlier = videos[0] || {};
         var topRatio = Number(topOutlier.outlierRatio || 2.5).toFixed(1);
         var year = new Date().getFullYear();
 
-        var tagFreq = {};
-        videos.slice(0, 10).forEach(function (v) {
-          (v.tags || []).forEach(function (t) {
-            var k = String(t || '').trim();
-            if (k.length >= 2) tagFreq[k] = (tagFreq[k] || 0) + 1;
-          });
-        });
-        var topTags = Object.keys(tagFreq).sort(function (a, b) { return tagFreq[b] - tagFreq[a]; }).slice(0, 10);
-        if (topTags.indexOf(cleanTopic) === -1) topTags.unshift(cleanTopic);
-        if (ch.title && topTags.indexOf(ch.title) === -1) topTags.push(ch.title);
-
-        var titles = [
-          cleanTopic + ' — The Complete Truth Nobody Tells You (' + year + ')',
-          'Why ' + cleanTopic + ' Is Exploding Right Now | Full Breakdown',
-          cleanTopic + ': 7 Mistakes You Must Avoid Before It’s Too Late',
-          'How ' + cleanTopic + ' Actually Works (Step-by-Step Guide)',
-          cleanTopic + ' vs Everything Else — What Really Matters in ' + year
+        var rawTitles = [
+          buildCappedTitle('', baseTopic, ' — What Nobody Tells You (' + year + ')', 100),
+          buildCappedTitle('Why ', baseTopic, ' Is Exploding Right Now | Breakdown', 100),
+          buildCappedTitle('', baseTopic, ': 7 Mistakes to Avoid Before It’s Too Late', 100),
+          buildCappedTitle('How ', baseTopic, ' Actually Works (Step-by-Step Guide)', 100),
+          buildCappedTitle('', baseTopic, ' vs Everything Else — What Matters in ' + year, 100)
         ];
 
+        var seenTitles = {};
+        var titles = [];
+        rawTitles.forEach(function (t) {
+          var safe = t.length > 100 ? truncateAtWord(t, 100) : t;
+          var key = safe.toLowerCase();
+          if (safe && !seenTitles[key]) {
+            seenTitles[key] = true;
+            titles.push(safe);
+          }
+        });
+
+        var tagFreq = {};
+        videos.slice(0, 12).forEach(function (v) {
+          (v.tags || []).forEach(function (t) {
+            var k = String(t || '').replace(/\s+/g, ' ').trim();
+            if (k.length >= 2 && k.length <= 60) {
+              tagFreq[k] = (tagFreq[k] || 0) + 1;
+            }
+          });
+        });
+
+        var candidateTags = [];
+        var shortSeedTag = truncateAtWord(rawTopic, 45);
+        if (shortSeedTag) candidateTags.push(shortSeedTag);
+        Object.keys(tagFreq)
+          .sort(function (a, b) { return tagFreq[b] - tagFreq[a]; })
+          .forEach(function (t) { candidateTags.push(t); });
+        if (ch.title) candidateTags.push(String(ch.title).trim());
+        if (ch.niche) candidateTags.push(String(ch.niche).trim());
+
+        var seenTags = {};
+        var finalTags = [];
+        var currentTagsLen = 0;
+
+        for (var i = 0; i < candidateTags.length; i++) {
+          var tag = String(candidateTags[i] || '').replace(/,/g, '').replace(/\s+/g, ' ').trim();
+          if (!tag || tag.length < 2) continue;
+          var lowerTag = tag.toLowerCase();
+          if (seenTags[lowerTag]) continue;
+
+          var addedLen = (finalTags.length === 0) ? tag.length : (2 + tag.length);
+          if (currentTagsLen + addedLen > 500) {
+            continue;
+          }
+          seenTags[lowerTag] = true;
+          finalTags.push(tag);
+          currentTagsLen += addedLen;
+        }
+
+        var tagsCsv = finalTags.join(', ');
+
         return {
+          defaultInputTopic: baseTopic,
           titles: titles,
-          tagsCsv: topTags.slice(0, 12).join(', '),
+          tagsCsv: tagsCsv,
+          tagsCharCount: tagsCsv.length,
           benchmarkNote: topOutlier.title
-            ? ('Modeled on your #1 breakout video (' + topRatio + 'x median views): "' + String(topOutlier.title).slice(0, 68) + '"')
-            : 'Modeled on high-CTR curiosity + bracket structure'
+            ? ('Modeled on your #1 breakout video (' + topRatio + 'x median views): "' + truncateAtWord(topOutlier.title, 68) + '"')
+            : 'Modeled on high-CTR curiosity + bracket structure (YouTube 100-char title & 500-char tag limits)'
         };
       }
 
@@ -2050,16 +2116,23 @@
         }
         var generated = generateHighCtrTitles(defaultTopic, payload);
 
-        var titlesListHtml = generated.titles.map(function (t, i) {
-          return (
-            '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800">' +
-              '<span class="text-xs sm:text-sm font-semibold text-white">' + (i + 1) + '. ' + escHtml(t) + '</span>' +
-              '<button type="button" data-copy-text="' + escHtml(t) + '" class="dg-nav-pill shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">' +
-                'Copy' +
-              '</button>' +
-            '</div>'
-          );
-        }).join('');
+        function renderTitleRowsHtml(titlesArr) {
+          return titlesArr.map(function (t, i) {
+            return (
+              '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800">' +
+                '<div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">' +
+                  '<span class="text-xs sm:text-sm font-semibold text-white">' + (i + 1) + '. ' + escHtml(t) + '</span>' +
+                  '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono font-bold whitespace-nowrap">' +
+                    t.length + '/100 chars' +
+                  '</span>' +
+                '</div>' +
+                '<button type="button" data-copy-text="' + escHtml(t) + '" class="dg-nav-pill shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">' +
+                  'Copy' +
+                '</button>' +
+              '</div>'
+            );
+          }).join('');
+        }
 
         optSec.innerHTML =
           '<div class="w-full rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-4">' +
@@ -2069,17 +2142,23 @@
                 '<h2 class="text-lg sm:text-xl font-extrabold text-white">High-CTR Title &amp; Tag Generator for ' + escHtml(payload.channel.title || '') + '</h2>' +
                 '<p class="text-xs text-slate-400 mt-0.5">' + escHtml(generated.benchmarkNote) + '</p>' +
               '</div>' +
+              '<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300">YouTube Limits: &le;100 Title &bull; &le;500 Tags</span>' +
             '</div>' +
             '<div class="flex flex-col sm:flex-row gap-2.5">' +
-              '<input type="text" id="dg-title-opt-input" value="' + escHtml(defaultTopic) + '" placeholder="Enter next video topic or keyword..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-xs sm:text-sm text-white outline-none focus:border-indigo-500">' +
+              '<input type="text" id="dg-title-opt-input" maxlength="80" value="' + escHtml(generated.defaultInputTopic) + '" placeholder="Enter next video topic or keyword..." class="flex-1 rounded-xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-xs sm:text-sm text-white outline-none focus:border-indigo-500">' +
               '<button type="button" id="dg-title-opt-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold cursor-pointer whitespace-nowrap">' +
                 'Generate High-CTR Titles' +
               '</button>' +
             '</div>' +
-            '<div id="dg-title-opt-results" class="space-y-2">' + titlesListHtml + '</div>' +
+            '<div id="dg-title-opt-results" class="space-y-2">' + renderTitleRowsHtml(generated.titles) + '</div>' +
             '<div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">' +
               '<div class="min-w-0 flex-1">' +
-                '<span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400 block mb-1">Recommended SEO Tags</span>' +
+                '<div class="flex items-center gap-2 mb-1">' +
+                  '<span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400">Recommended SEO Tags</span>' +
+                  '<span id="dg-tags-char-badge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono font-bold">' +
+                    generated.tagsCharCount + '/500 chars' +
+                  '</span>' +
+                '</div>' +
                 '<p id="dg-title-opt-tags" class="text-xs text-slate-300 break-words">' + escHtml(generated.tagsCsv) + '</p>' +
               '</div>' +
               '<button type="button" id="dg-copy-tags-btn" data-copy-text="' + escHtml(generated.tagsCsv) + '" class="dg-nav-pill shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">' +
@@ -2110,20 +2189,11 @@
             var res = generateHighCtrTitles(topicInp.value, lastAuditData);
             var listEl = document.getElementById('dg-title-opt-results');
             var tagsEl = document.getElementById('dg-title-opt-tags');
+            var tagsBadge = document.getElementById('dg-tags-char-badge');
             var copyTagsBtn = document.getElementById('dg-copy-tags-btn');
-            if (listEl) {
-              listEl.innerHTML = res.titles.map(function (t, i) {
-                return (
-                  '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800">' +
-                    '<span class="text-xs sm:text-sm font-semibold text-white">' + (i + 1) + '. ' + escHtml(t) + '</span>' +
-                    '<button type="button" data-copy-text="' + escHtml(t) + '" class="dg-nav-pill shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">' +
-                      'Copy' +
-                    '</button>' +
-                  '</div>'
-                );
-              }).join('');
-            }
+            if (listEl) listEl.innerHTML = renderTitleRowsHtml(res.titles);
             if (tagsEl) tagsEl.textContent = res.tagsCsv;
+            if (tagsBadge) tagsBadge.textContent = res.tagsCharCount + '/500 chars';
             if (copyTagsBtn) copyTagsBtn.setAttribute('data-copy-text', res.tagsCsv);
             wireCopyButtons(optSec);
           };
