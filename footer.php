@@ -1,13 +1,13 @@
 <?php
-// footer.php — Elevated Dual-Theme Global Footer (Dark & Light), CLS-Safe Ad Slot Containers, Fixed Rounded FAQ Card Box, Compact Centered Channel Header Buttons, Phase 3 Retention Suite, Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Grids & Unified FAQ System
+// footer.php — Balanced 4-Column Dual-Theme Global Footer (Single-Line Links, Crisp Light/Dark Borders), CLS-Safe Ad Slot Containers, Fixed Rounded FAQ Card Box, Compact Centered Channel Header Buttons, Phase 3 Retention Suite, Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Grids & Unified FAQ System
 ?>
   </main>
 
   <footer id="dg-global-footer" class="dg-footer mt-5 border-t border-slate-800/90 bg-gradient-to-b from-slate-950 via-[#0b1020] to-[#070a14] text-slate-400">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-8">
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 pb-10 border-b border-slate-800/80">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-slate-800/80">
         <!-- Brand & Value Column -->
-        <div class="lg:col-span-4 space-y-4">
+        <div class="space-y-4">
           <a href="/" class="notranslate inline-flex items-center gap-2.5 sm:gap-3 group" aria-label="dginfotech.ai Home">
             <span class="dg-brand-badge relative w-9 h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 group-hover:scale-105 transition-all duration-200">
               <svg class="w-9 h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -27,7 +27,7 @@
             </span>
           </a>
 
-          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed max-w-sm">
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed">
             Real-time YouTube channel intelligence, viral outlier detection, blended Long-Form &amp; Shorts RPM modeling, and multi-year growth forecasting.
           </p>
 
@@ -38,39 +38,39 @@
         </div>
 
         <!-- Creator Tools Column -->
-        <div class="lg:col-span-3 space-y-3">
+        <div class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Creator Tools</h3>
           <ul class="space-y-2.5 text-xs sm:text-sm">
-            <li><a href="/" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Channel Audit &amp; Analyzer</a></li>
-            <li><a href="/compare" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Compare Channels Side-by-Side</a></li>
-            <li><a href="/revenue-estimator" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">YouTube Revenue &amp; RPM Estimator</a></li>
-            <li><a href="/outliers-seo" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Viral Outliers &amp; SEO Scanner</a></li>
-            <li><a href="/growth-forecaster" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">1/3/5-Year Growth Forecaster</a></li>
+            <li><a href="/" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Channel Audit &amp; Analyzer</a></li>
+            <li><a href="/compare" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Compare Channels Side-by-Side</a></li>
+            <li><a href="/revenue-estimator" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">YouTube Revenue &amp; RPM Estimator</a></li>
+            <li><a href="/outliers-seo" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Viral Outliers &amp; SEO Scanner</a></li>
+            <li><a href="/growth-forecaster" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">1/3/5-Year Growth Forecaster</a></li>
           </ul>
         </div>
 
         <!-- Rankings & Intelligence Column -->
-        <div class="lg:col-span-3 space-y-3">
+        <div class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Rankings &amp; Intelligence</h3>
           <ul class="space-y-2.5 text-xs sm:text-sm">
-            <li><a href="/directory" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Audited Channels Directory</a></li>
-            <li><a href="/top-channels" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Top YouTube Channels</a></li>
-            <li><a href="/niche-benchmarks" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Niche &amp; Country RPM Benchmarks</a></li>
-            <li><a href="/top-websites" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Live Domain &amp; Website Checker</a></li>
-            <li><a href="/sitemap.xml" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">XML Sitemap</a></li>
+            <li><a href="/directory" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Audited Channels Directory</a></li>
+            <li><a href="/top-channels" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Top YouTube Channels</a></li>
+            <li><a href="/niche-benchmarks" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Niche &amp; Country RPM Benchmarks</a></li>
+            <li><a href="/top-websites" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Live Domain &amp; Website Checker</a></li>
+            <li><a href="/sitemap.xml" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">XML Sitemap</a></li>
           </ul>
         </div>
 
         <!-- Account & Legal Column -->
-        <div class="lg:col-span-2 space-y-3">
+        <div class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Account &amp; Legal</h3>
           <ul class="space-y-2.5 text-xs sm:text-sm">
-            <li><a href="/login" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Sign In / Sign Up</a></li>
-            <li><a href="/dashboard" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Dashboard &amp; Watchlist</a></li>
-            <li><a href="/methodology" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Analytics Methodology</a></li>
-            <li><a href="/pricing" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
-            <li><a href="/privacy-policy" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Privacy Policy</a></li>
-            <li><a href="/terms" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Terms of Service</a></li>
+            <li><a href="/login" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Sign In / Sign Up</a></li>
+            <li><a href="/dashboard" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Dashboard &amp; Watchlist</a></li>
+            <li><a href="/methodology" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Analytics Methodology</a></li>
+            <li><a href="/pricing" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
+            <li><a href="/privacy-policy" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Privacy Policy</a></li>
+            <li><a href="/terms" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Terms of Service</a></li>
           </ul>
         </div>
       </div>
@@ -736,7 +736,7 @@
 
     html.light footer.dg-footer .border-slate-800\/80,
     html.light-theme footer.dg-footer .border-slate-800\/80 {
-      border-color: #e2e8f0 !important;
+      border-color: #cbd5e1 !important;
     }
   </style>
 
@@ -873,14 +873,12 @@
         applyDgTheme(currentlyLight ? 'dark' : 'light');
       };
 
-      // Extracts YouTube 11-char video ID from watch?v=, /shorts/, or youtu.be/ URLs
       function extractYouTubeId(url) {
         if (!url) return '';
         var m = String(url).match(/(?:[?&]v=|\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
         return m ? m[1] : '';
       }
 
-      // Adds All / Long-form / Shorts filter buttons to "Top Performing & Outlier Videos (Last 30 Uploads)"
       function enhanceOutlierCardsWithFormatFilter(payload) {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1002,7 +1000,6 @@
         });
       }
 
-      // Adds "@lifebeyond51 vs @dgbhaktideep" to Quick matchups on /compare
       function injectCompareQuickMatchup() {
         var path = (window.location.pathname || '').replace(/\/+$/, '');
         if (path !== '/compare') return;
@@ -1049,7 +1046,6 @@
         }
       }
 
-      // Sync browser address bar to /channel/@handle after an audit and update canonical/title tags
       function syncChannelCleanUrl(payload) {
         if (!payload || !payload.ok || !payload.channel || !isChannelAuditPage()) return;
         var handle = (payload.channel.handle || '').trim();
@@ -1068,7 +1064,6 @@
         }
       }
 
-      // Automatically trigger the channel audit when opened directly via /channel/@handle or ?q=@handle
       function autoTriggerChannelFromPath() {
         if (!isChannelAuditPage()) return;
         var path = window.location.pathname || '';
@@ -1091,7 +1086,6 @@
         }
       }
 
-      // Enforces 2 blocks per row x 2 rows (4 cards total) on both "1–5 YEAR SUBSCRIBER & VIEW TRAJECTORY" and /growth-forecaster "0/1/3/5-YEAR MILESTONE" grids
       function enforceTwoByTwoTrajectoryGrid() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1111,7 +1105,6 @@
         }
       }
 
-      // Restores & normalizes static "Frequently asked questions" cards across ALL pages with rounded borders, card background, and 32px inner padding
       function normalizeStaticFaqCards() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1519,7 +1512,6 @@
         });
       }
 
-      // Interactive 30-Day Growth Trend Chart (Chart.js) using payload.history.daily
       function renderGrowthChartSection(payload) {
         if (!payload || !payload.ok || !payload.channel || !payload.history || !isChannelAuditPage()) return;
         if (typeof window.Chart === 'undefined') return;
@@ -1833,7 +1825,6 @@
           '</div>';
       }
 
-      // Phase 3 Retention Suite: 1) Watchlist Bookmark Button, 2) One-Click CSV Audit Export, 3) AI High-CTR Title & Tag Optimizer
       function exportChannelAuditCsv(payload) {
         if (!payload || !payload.ok || !payload.channel) return;
         var ch = payload.channel;
@@ -2139,7 +2130,6 @@
         }
       }
 
-      // Finds the exact block for a static heading (works whether or not it has an outer rounded border)
       function findStandaloneStaticCard(mainEl, regex) {
         var headings = mainEl.querySelectorAll('h2, h3');
         for (var i = 0; i < headings.length; i++) {
@@ -2171,7 +2161,6 @@
         return null;
       }
 
-      // Enforces exact vertical order at the bottom of <main> with uniform 20px gaps and balanced card inner padding
       function enforceSectionOrderAndBottomCards() {
         if (!isChannelAuditPage()) return;
         var mainEl = document.querySelector('main');
