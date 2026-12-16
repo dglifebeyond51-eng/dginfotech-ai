@@ -1,5 +1,5 @@
 <?php
-// api.php — Hardened YouTube Data API v3 Intelligence Engine + Saved Channel Watchlist API + Open Access Exploration Mode + Active-Date Clamped Ledger + channel_handle Sitemap Persistence + Live Domain Probe
+// api.php — Hardened YouTube Data API v3 Intelligence Engine + Dynamic Top 10 AI Channels + Saved Channel Watchlist API + Open Access Exploration Mode + Active-Date Clamped Ledger + channel_handle Sitemap Persistence + Live Domain Probe
 ob_start();
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -409,7 +409,7 @@ if ($rawDomainParam !== '' or $requestedAction === 'domain' or $requestedAction 
 }
 
 /**
- * Mode B: YouTube Channel Intelligence, Open Access Mode, Active-Date Clamped Ledger & SEO Engine
+ * Mode B: YouTube Channel Intelligence, Dynamic Top 10 AI Channels, Open Access Mode & SEO Engine
  */
 function ytHttpGet(string $url): array
 {
@@ -436,6 +436,139 @@ function ytHttpGet(string $url): array
     $ctx = stream_context_create(['http' => ['timeout' => 12, 'ignore_errors' => true]]);
     $body = @file_get_contents($url, false, $ctx);
     return ['code' => is_string($body) ? 200 : 500, 'data' => is_string($body) ? json_decode($body, true) : null, 'raw' => (string)$body];
+}
+
+function fmtCompactYtStat(int $num): string
+{
+    if ($num >= 1000000000) {
+        return rtrim(rtrim(number_format($num / 1000000000, 1, '.', ''), '0'), '.') . 'B';
+    }
+    if ($num >= 1000000) {
+        return rtrim(rtrim(number_format($num / 1000000, 1, '.', ''), '0'), '.') . 'M';
+    }
+    if ($num >= 1000) {
+        return rtrim(rtrim(number_format($num / 1000, 1, '.', ''), '0'), '.') . 'K';
+    }
+    return number_format($num);
+}
+
+/**
+ * Dynamically discovers and ranks the Top 10 AI YouTube Channels via YouTube Data API v3 (24-Hour Cached)
+ */
+function fetchDynamicTopAiChannels(string $apiKey, string $cacheDir, bool $forceRefresh = false): array
+{
+    if (!is_dir($cacheDir)) {
+        @mkdir($cacheDir, 0755, true);
+    }
+    $cacheFile = rtrim($cacheDir, '/') . '/top_10_ai_channels_v1.json';
+    if (!$forceRefresh and file_exists($cacheFile) and (time() - filemtime($cacheFile)) < 86400) {
+        $raw = @file_get_contents($cacheFile);
+        $decoded = is_string($raw) ? json_decode($raw, true) : null;
+        if (is_array($decoded) and !empty($decoded['channels'])) {
+            return $decoded;
+        }
+    }
+
+    $queries = ['artificial intelligence', 'AI tools agents'];
+    $channelIds = [];
+
+    foreach ($queries as $q) {
+        $searchUrl = 'https://www.googleapis.com/youtube/v3/search?part=snippet&type=channel&order=relevance&maxResults=15&q='
+            . urlencode($q) . '&key=' . urlencode($apiKey);
+        $res = ytHttpGet($searchUrl);
+        foreach (($res['data']['items'] ?? []) as $item) {
+            $cid = (string)($item['snippet']['channelId'] ?? '');
+            if ($cid !== '') {
+                $channelIds[$cid] = true;
+            }
+        }
+    }
+
+    $channels = [];
+    if (!empty($channelIds)) {
+        $idList = implode(',', array_slice(array_keys($channelIds), 0, 25));
+        $detailsUrl = 'https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&maxResults=25&id='
+            . urlencode($idList) . '&key=' . urlencode($apiKey);
+        $detailsRes = ytHttpGet($detailsUrl);
+
+        foreach (($detailsRes['data']['items'] ?? []) as $cItem) {
+            $sn = $cItem['snippet'] ?? [];
+            $st = $cItem['statistics'] ?? [];
+            if (!empty($st['hiddenSubscriberCount'])) {
+                continue;
+            }
+            $subs = (int)($st['subscriberCount'] ?? 0);
+            if ($subs < 10000) {
+                continue;
+            }
+            $totalViews = (int)($st['viewCount'] ?? 0);
+            $videoCount = (int)($st['videoCount'] ?? 0);
+            $title = (string)($sn['title'] ?? 'AI Channel');
+            $customUrl = trim((string)($sn['customUrl'] ?? ''));
+            $handle = $customUrl !== ''
+                ? (str_starts_with($customUrl, '@') ? $customUrl : '@' . $customUrl)
+                : ('@' . preg_replace('/\s+/', '', strtolower($title)));
+
+            $cleanAlpha = preg_replace('/[^A-Za-z0-9]/', '', $title);
+            $badge = strtoupper(substr($cleanAlpha !== '' ? $cleanAlpha : 'AI', 0, 2));
+
+            $channels[] = [
+                'id'          => (string)($cItem['id'] ?? ''),
+                'name'        => $title,
+                'title'       => $title,
+                'handle'      => $handle,
+                'avatar'      => (string)($sn['thumbnails']['medium']['url'] ?? $sn['thumbnails']['default']['url'] ?? ''),
+                'country'     => strtoupper(trim((string)($sn['country'] ?? 'GLOBAL'))),
+                'subscribers' => $subs,
+                'subs'        => fmtCompactYtStat($subs),
+                'totalViews'  => $totalViews,
+                'views'       => fmtCompactYtStat($totalViews),
+                'videoCount'  => $videoCount,
+                'videos'      => number_format($videoCount) . ' videos',
+                'badge'       => $badge,
+            ];
+        }
+
+        usort($channels, static function (array $a, array $b): int {
+            return $b['subscribers'] <=> $a['subscribers'];
+        });
+        $channels = array_slice($channels, 0, 10);
+    }
+
+    $payload = [
+        'ok'        => true,
+        'category'  => 'AI & Machine Learning',
+        'updatedAt' => gmdate('c'),
+        'channels'  => $channels,
+    ];
+
+    if (!empty($channels)) {
+        @file_put_contents($cacheFile, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    }
+
+    return $payload;
+}
+
+$apiKey = '';
+if (defined('YOUTUBE_API_KEY')) {
+    $apiKey = trim((string)YOUTUBE_API_KEY);
+} elseif (isset($youtubeApiKey) and is_string($youtubeApiKey)) {
+    $apiKey = trim($youtubeApiKey);
+} elseif (isset($apiKey) and is_string($apiKey)) {
+    $apiKey = trim($apiKey);
+}
+
+$cacheDir = __DIR__ . '/cache';
+if (!is_dir($cacheDir)) {
+    @mkdir($cacheDir, 0755, true);
+}
+
+if ($requestedAction === 'top_ai_channels') {
+    if ($apiKey === '' or strpos($apiKey, 'REPLACE_WITH') !== false or strpos($apiKey, 'PASTE_YOUR') !== false) {
+        jsonOut(['ok' => false, 'error' => 'YouTube API key is not configured in config.php.'], 500);
+    }
+    $forceAi = (isset($_GET['refresh']) and $_GET['refresh'] === '1');
+    jsonOut(fetchDynamicTopAiChannels($apiKey, $cacheDir, $forceAi), 200);
 }
 
 function utf8Len(string $text): int
@@ -810,7 +943,6 @@ function attachWatchlistStatus(?PDO $pdo, ?int $userId, array &$payload): void
         $stmt->execute([$userId, $cid]);
         $payload['watchlisted'] = (bool)$stmt->fetchColumn();
 
-        // Keep saved watchlist metrics fresh whenever the member audits the channel
         if ($payload['watchlisted']) {
             $ch = $payload['channel'];
             $m  = $payload['metrics'] ?? $ch;
@@ -842,15 +974,6 @@ function attachWatchlistStatus(?PDO $pdo, ?int $userId, array &$payload): void
     } catch (Throwable $e) {}
 }
 
-$apiKey = '';
-if (defined('YOUTUBE_API_KEY')) {
-    $apiKey = trim((string)YOUTUBE_API_KEY);
-} elseif (isset($youtubeApiKey) and is_string($youtubeApiKey)) {
-    $apiKey = trim($youtubeApiKey);
-} elseif (isset($apiKey) and is_string($apiKey)) {
-    $apiKey = trim($apiKey);
-}
-
 if ($apiKey === '' or strpos($apiKey, 'REPLACE_WITH') !== false or strpos($apiKey, 'PASTE_YOUR') !== false) {
     jsonOut(['ok' => false, 'error' => 'YouTube API key is not configured in config.php.', 'entitlements' => $entitlements], 500);
 }
@@ -876,11 +999,6 @@ if (preg_match('~youtube\.com/channel/(UC[a-zA-Z0-9_-]{20,})~i', $rawQuery, $m))
     $handle = preg_replace('/[^a-zA-Z0-9@._-]/', '', $rawQuery);
 }
 
-// Serve 24h cached audit first so repeat lookups never burn quota or user limits
-$cacheDir = __DIR__ . '/cache';
-if (!is_dir($cacheDir)) {
-    @mkdir($cacheDir, 0755, true);
-}
 $cacheKey = 'yt_audit_v17_' . md5(strtolower($channelId ?: ($handle ?: $cleanQuery)));
 $cacheFile = $cacheDir . '/' . $cacheKey . '.json';
 $forceRefresh = (isset($_GET['refresh']) and $_GET['refresh'] === '1');
@@ -897,7 +1015,6 @@ if (!$forceRefresh and file_exists($cacheFile) and (time() - filemtime($cacheFil
     }
 }
 
-// Enforce plan caps & credits only when $enforcePlanLimits is turned on
 if ($enforcePlanLimits) {
     $capBlock = enforceDailyAuditCap($pdo, $currentUserId, $entitlements);
     if ($capBlock !== null) {

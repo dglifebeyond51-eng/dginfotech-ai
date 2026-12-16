@@ -10,6 +10,8 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Dynamic XML Sitemap for Google Search Console
 RewriteRule ^sitemap\.xml$ /sitemap.php [L]
 
+RewriteRule ^top-channels/ai/?$ top-channels.php?category=ai [L,QSA]
+
 RewriteRule ^directory/?$ directory.php [L,QSA]
 RewriteRule ^directory/page/([0-9]+)/?$ directory.php?page=$1 [L,QSA]
 

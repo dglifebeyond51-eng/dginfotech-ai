@@ -1,12 +1,19 @@
 <?php
-// top-channels.php — Country-Specific Top Most Subscribed YouTube Channels Directory
+// top-channels.php — Dynamic Top 10 AI Channels + Country-Specific Top Most Subscribed YouTube Channels Directory
 if (file_exists(__DIR__ . '/activity-logger.php')) {
     require_once __DIR__ . '/activity-logger.php';
 } elseif (file_exists(__DIR__ . '/db.php')) {
     require_once __DIR__ . '/db.php';
 }
+if (file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
+if (file_exists(__DIR__ . '/api.php')) {
+    require_once __DIR__ . '/api.php';
+}
 
 $countries = [
+    'AI'     => ['name' => 'Top 10 AI Channels', 'flag' => '🤖', 'is_ai' => true],
     'GLOBAL' => ['name' => 'Global (Worldwide)', 'flag' => '🌍'],
     'IN'     => ['name' => 'India',              'flag' => '🇮🇳'],
     'US'     => ['name' => 'United States',      'flag' => '🇺🇸'],
@@ -168,15 +175,39 @@ $rankingsByCountry = [
     ],
 ];
 
-$selectedCode = strtoupper(trim((string)($_GET['country'] ?? 'IN')));
-if (!isset($rankingsByCountry[$selectedCode])) {
-    $selectedCode = 'IN';
+$reqPath = parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH) ?: '';
+$rawSel = strtoupper(trim((string)($_GET['country'] ?? $_GET['category'] ?? '')));
+if ($rawSel === '' && preg_match('~^/top-channels/ai/?$~i', $reqPath)) {
+    $rawSel = 'AI';
 }
-$activeCountry = $countries[$selectedCode];
-$activeList = $rankingsByCountry[$selectedCode];
+$selectedCode = ($rawSel !== '' && isset($countries[$rawSel])) ? $rawSel : 'IN';
 
-$pageTitle = 'Top Most Subscribed YouTubers in ' . $activeCountry['name'] . ' | dginfotech.ai';
-$pageDescription = 'Live ranking of leading YouTube creators in ' . $activeCountry['name'] . ' sorted by subscribers and total channel views.';
+$ytKey = '';
+if (defined('YOUTUBE_API_KEY')) {
+    $ytKey = trim((string)YOUTUBE_API_KEY);
+} elseif (isset($youtubeApiKey) && is_string($youtubeApiKey)) {
+    $ytKey = trim($youtubeApiKey);
+} elseif (isset($apiKey) && is_string($apiKey)) {
+    $ytKey = trim($apiKey);
+}
+
+$aiChannelsList = [];
+if ($ytKey !== '' && function_exists('fetchDynamicTopAiChannels')) {
+    $aiPayload = fetchDynamicTopAiChannels($ytKey, __DIR__ . '/cache', false);
+    $aiChannelsList = $aiPayload['channels'] ?? [];
+}
+$rankingsByCountry['AI'] = $aiChannelsList;
+
+$activeCountry = $countries[$selectedCode];
+$activeList = $rankingsByCountry[$selectedCode] ?? [];
+
+if ($selectedCode === 'AI') {
+    $pageTitle = 'Top 10 AI & Machine Learning YouTube Channels (Live Ranking) | dginfotech.ai';
+    $pageDescription = 'Live dynamic ranking of the top 10 Artificial Intelligence, AI tools, and machine learning YouTube channels sorted by subscribers and total views.';
+} else {
+    $pageTitle = 'Top Most Subscribed YouTubers in ' . $activeCountry['name'] . ' | dginfotech.ai';
+    $pageDescription = 'Live ranking of leading YouTube creators in ' . $activeCountry['name'] . ' sorted by subscribers and total channel views.';
+}
 require_once __DIR__ . '/header.php';
 ?>
 
@@ -184,22 +215,48 @@ require_once __DIR__ . '/header.php';
   <!-- Hero Header -->
   <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 border border-slate-800 p-6 sm:p-10 shadow-2xl">
     <h1 id="top-channels-heading" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
-      Top Most Subscribed YouTubers in <span id="top-country-title"><?= htmlspecialchars($activeCountry['name'], ENT_QUOTES, 'UTF-8') ?></span> <span id="top-country-flag"><?= $activeCountry['flag'] ?></span>
+      <?php if ($selectedCode === 'AI'): ?>
+        <span id="top-country-heading-prefix">Live Top 10 AI &amp; Machine Learning YouTubers</span> <span id="top-country-title" class="hidden">Top 10 AI Channels</span> <span id="top-country-flag">🤖</span>
+      <?php else: ?>
+        <span id="top-country-heading-prefix">Top Most Subscribed YouTubers in</span> <span id="top-country-title"><?= htmlspecialchars($activeCountry['name'], ENT_QUOTES, 'UTF-8') ?></span> <span id="top-country-flag"><?= $activeCountry['flag'] ?></span>
+      <?php endif; ?>
     </h1>
     <p id="top-channels-subtitle" class="text-sm sm:text-base text-slate-300 mt-3">
-      Live ranking of leading YouTube creators in <span id="top-country-subname"><?= htmlspecialchars($activeCountry['name'], ENT_QUOTES, 'UTF-8') ?></span> sorted by subscribers and total channel views.
+      <?php if ($selectedCode === 'AI'): ?>
+        Dynamically ranked via YouTube Data API v3 across AI research, tools, coding &amp; agent workflows — <span id="top-country-subname">sorted by live subscribers</span>.
+      <?php else: ?>
+        Live ranking of leading YouTube creators in <span id="top-country-subname"><?= htmlspecialchars($activeCountry['name'], ENT_QUOTES, 'UTF-8') ?></span> sorted by subscribers and total channel views.
+      <?php endif; ?>
     </p>
   </div>
 
-  <!-- Sidebar Country Selector + Rankings Table -->
+  <!-- Sidebar Category & Country Selector + Rankings Table -->
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-    <!-- Country Selector Sidebar -->
+    <!-- Category & Country Selector Sidebar -->
     <aside class="lg:col-span-3 rounded-3xl bg-slate-900/80 border border-slate-800 p-4 sm:p-5 shadow-xl space-y-2">
+      <p class="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-indigo-400">
+        Trending Niche Leaderboards
+      </p>
+      <div class="pb-2 mb-2 border-b border-slate-800/80">
+        <a
+          href="/top-channels?country=AI"
+          data-country-code="AI"
+          class="country-nav-item flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition <?= $selectedCode === 'AI' ? 'bg-indigo-600/20 border border-indigo-500/40 text-white active' : 'text-slate-200 hover:bg-slate-800/70 border border-transparent' ?>"
+        >
+          <span class="flex items-center gap-3">
+            <span class="text-base leading-none">🤖</span>
+            <span>Top 10 AI Channels</span>
+          </span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-bold uppercase">Live</span>
+        </a>
+      </div>
+
       <p class="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-slate-400">
         Top Channels by Country
       </p>
       <div id="country-selector-list" class="space-y-1">
         <?php foreach ($countries as $code => $meta):
+          if ($code === 'AI') continue;
           $isSelected = ($code === $selectedCode);
         ?>
           <a
@@ -214,11 +271,11 @@ require_once __DIR__ . '/header.php';
       </div>
     </aside>
 
-    <!-- Main Country Leaderboard Table -->
+    <!-- Main Leaderboard Table -->
     <div class="lg:col-span-9 rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-lg sm:text-xl font-extrabold text-white">
-          Channel Rankings (Click Any Channel for Full Audit)
+        <h2 id="leaderboard-table-title" class="text-lg sm:text-xl font-extrabold text-white">
+          <?= $selectedCode === 'AI' ? 'Top 10 AI YouTube Channels (Live API Ranking)' : 'Channel Rankings (Click Any Channel for Full Audit)' ?>
         </h2>
         <a href="/?q=%40dgbhaktideep" class="text-xs sm:text-sm font-semibold text-indigo-400 hover:underline">
           Audit @dgbhaktideep &rarr;
@@ -237,40 +294,52 @@ require_once __DIR__ . '/header.php';
             </tr>
           </thead>
           <tbody id="top-channels-tbody" class="divide-y divide-slate-800/70">
-            <?php foreach ($activeList as $idx => $ch): ?>
-              <tr class="hover:bg-slate-800/35 transition">
-                <td class="py-3.5 pr-3 font-mono font-bold text-slate-400">#<?= $idx + 1 ?></td>
-                <td class="py-3.5 px-3">
-                  <div class="flex items-center gap-3">
-                    <span class="w-9 h-9 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-xs font-extrabold shrink-0">
-                      <?= htmlspecialchars($ch['badge'], ENT_QUOTES, 'UTF-8') ?>
-                    </span>
-                    <div>
-                      <a href="/?q=<?= urlencode($ch['handle']) ?>" class="font-bold text-white hover:text-indigo-400 transition block">
-                        <?= htmlspecialchars($ch['name'], ENT_QUOTES, 'UTF-8') ?>
-                      </a>
-                      <span class="text-xs text-slate-400">
-                        <?= htmlspecialchars($ch['handle'], ENT_QUOTES, 'UTF-8') ?> &bull; <?= htmlspecialchars($ch['videos'], ENT_QUOTES, 'UTF-8') ?>
-                      </span>
-                    </div>
-                  </div>
-                </td>
-                <td class="py-3.5 px-3 font-extrabold text-white whitespace-nowrap">
-                  <?= htmlspecialchars($ch['subs'], ENT_QUOTES, 'UTF-8') ?>
-                </td>
-                <td class="py-3.5 px-3 font-mono text-slate-300 whitespace-nowrap">
-                  <?= htmlspecialchars($ch['views'], ENT_QUOTES, 'UTF-8') ?>
-                </td>
-                <td class="py-3.5 pl-3 text-right whitespace-nowrap">
-                  <a
-                    href="/?q=<?= urlencode($ch['handle']) ?>"
-                    class="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-500 text-slate-200 hover:text-white text-xs font-semibold transition"
-                  >
-                    Audit &amp; RPM
-                  </a>
+            <?php if (empty($activeList)): ?>
+              <tr>
+                <td colspan="5" class="py-8 text-center text-slate-400">
+                  Loading live YouTube Data API v3 channels...
                 </td>
               </tr>
-            <?php endforeach; ?>
+            <?php else: ?>
+              <?php foreach ($activeList as $idx => $ch): ?>
+                <tr class="hover:bg-slate-800/35 transition">
+                  <td class="py-3.5 pr-3 font-mono font-bold text-slate-400">#<?= $idx + 1 ?></td>
+                  <td class="py-3.5 px-3">
+                    <div class="flex items-center gap-3">
+                      <?php if (!empty($ch['avatar'])): ?>
+                        <img src="<?= htmlspecialchars($ch['avatar'], ENT_QUOTES, 'UTF-8') ?>" alt="" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" loading="lazy">
+                      <?php else: ?>
+                        <span class="w-9 h-9 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-xs font-extrabold shrink-0">
+                          <?= htmlspecialchars($ch['badge'] ?? 'YT', ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                      <?php endif; ?>
+                      <div>
+                        <a href="/?q=<?= urlencode($ch['handle']) ?>" class="font-bold text-white hover:text-indigo-400 transition block">
+                          <?= htmlspecialchars($ch['name'], ENT_QUOTES, 'UTF-8') ?>
+                        </a>
+                        <span class="text-xs text-slate-400">
+                          <?= htmlspecialchars($ch['handle'], ENT_QUOTES, 'UTF-8') ?> &bull; <?= htmlspecialchars($ch['videos'], ENT_QUOTES, 'UTF-8') ?>
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td class="py-3.5 px-3 font-extrabold text-white whitespace-nowrap">
+                    <?= htmlspecialchars($ch['subs'], ENT_QUOTES, 'UTF-8') ?>
+                  </td>
+                  <td class="py-3.5 px-3 font-mono text-slate-300 whitespace-nowrap">
+                    <?= htmlspecialchars($ch['views'], ENT_QUOTES, 'UTF-8') ?>
+                  </td>
+                  <td class="py-3.5 pl-3 text-right whitespace-nowrap">
+                    <a
+                      href="/?q=<?= urlencode($ch['handle']) ?>"
+                      class="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-indigo-600 border border-slate-700 hover:border-indigo-500 text-slate-200 hover:text-white text-xs font-semibold transition"
+                    >
+                      Audit &amp; RPM
+                    </a>
+                  </td>
+                </tr>
+              <?php endforeach; ?>
+            <?php endif; ?>
           </tbody>
         </table>
       </div>
@@ -291,27 +360,21 @@ require_once __DIR__ . '/header.php';
       .replace(/"/g, '&quot;');
   }
 
-  function renderCountryTable(code) {
-    var upper = String(code || 'IN').toUpperCase();
-    var meta = COUNTRIES[upper];
-    var list = RANKINGS[upper];
-    if (!meta || !list) return false;
-
-    document.getElementById('top-country-title').textContent = meta.name;
-    document.getElementById('top-country-flag').textContent = meta.flag;
-    document.getElementById('top-country-subname').textContent = meta.name;
-
+  function paintTableRows(list) {
     var tbody = document.getElementById('top-channels-tbody');
+    if (!tbody) return;
     tbody.innerHTML = list.map(function (ch, idx) {
       var qUrl = '/?q=' + encodeURIComponent(ch.handle);
+      var avatarHtml = ch.avatar
+        ? '<img src="' + escHtml(ch.avatar) + '" alt="" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" loading="lazy">'
+        : '<span class="w-9 h-9 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-xs font-extrabold shrink-0">' + escHtml(ch.badge || 'YT') + '</span>';
+
       return (
         '<tr class="hover:bg-slate-800/35 transition">' +
           '<td class="py-3.5 pr-3 font-mono font-bold text-slate-400">#' + (idx + 1) + '</td>' +
           '<td class="py-3.5 px-3">' +
             '<div class="flex items-center gap-3">' +
-              '<span class="w-9 h-9 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 flex items-center justify-center text-xs font-extrabold shrink-0">' +
-                escHtml(ch.badge) +
-              '</span>' +
+              avatarHtml +
               '<div>' +
                 '<a href="' + qUrl + '" class="font-bold text-white hover:text-indigo-400 transition block">' + escHtml(ch.name) + '</a>' +
                 '<span class="text-xs text-slate-400">' + escHtml(ch.handle) + ' &bull; ' + escHtml(ch.videos) + '</span>' +
@@ -326,18 +389,71 @@ require_once __DIR__ . '/header.php';
         '</tr>'
       );
     }).join('');
+  }
+
+  function renderCountryTable(code) {
+    var upper = String(code || 'IN').toUpperCase();
+    var meta = COUNTRIES[upper];
+    if (!meta) return false;
+
+    var prefixEl = document.getElementById('top-country-heading-prefix');
+    var titleEl = document.getElementById('top-country-title');
+    var flagEl = document.getElementById('top-country-flag');
+    var subEl = document.getElementById('top-channels-subtitle');
+    var tblTitleEl = document.getElementById('leaderboard-table-title');
+
+    if (upper === 'AI') {
+      if (prefixEl) prefixEl.textContent = 'Live Top 10 AI & Machine Learning YouTubers';
+      if (titleEl) { titleEl.textContent = meta.name; titleEl.classList.add('hidden'); }
+      if (flagEl) flagEl.textContent = meta.flag;
+      if (subEl) subEl.textContent = 'Dynamically ranked via YouTube Data API v3 across AI research, tools, coding & agent workflows — sorted by live subscribers.';
+      if (tblTitleEl) tblTitleEl.textContent = 'Top 10 AI YouTube Channels (Live API Ranking)';
+    } else {
+      if (prefixEl) prefixEl.textContent = 'Top Most Subscribed YouTubers in';
+      if (titleEl) { titleEl.textContent = meta.name; titleEl.classList.remove('hidden'); }
+      if (flagEl) flagEl.textContent = meta.flag;
+      if (subEl) subEl.innerHTML = 'Live ranking of leading YouTube creators in <span id="top-country-subname">' + escHtml(meta.name) + '</span> sorted by subscribers and total channel views.';
+      if (tblTitleEl) tblTitleEl.textContent = 'Channel Rankings (Click Any Channel for Full Audit)';
+    }
 
     document.querySelectorAll('.country-nav-item').forEach(function (link) {
       var active = (link.getAttribute('data-country-code') === upper);
-      link.className = 'country-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ' +
-        (active
-          ? 'bg-indigo-600/20 border border-indigo-500/40 text-white active'
-          : 'text-slate-300 hover:bg-slate-800/70 border border-transparent');
+      if (link.getAttribute('data-country-code') === 'AI') {
+        link.className = 'country-nav-item flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ' +
+          (active
+            ? 'bg-indigo-600/20 border border-indigo-500/40 text-white active'
+            : 'text-slate-200 hover:bg-slate-800/70 border border-transparent');
+      } else {
+        link.className = 'country-nav-item flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ' +
+          (active
+            ? 'bg-indigo-600/20 border border-indigo-500/40 text-white active'
+            : 'text-slate-300 hover:bg-slate-800/70 border border-transparent');
+      }
     });
 
     if (window.history && window.history.replaceState) {
       window.history.replaceState({}, '', '/top-channels?country=' + encodeURIComponent(upper));
     }
+
+    var list = RANKINGS[upper] || [];
+    if (upper === 'AI' && list.length === 0) {
+      var tbody = document.getElementById('top-channels-tbody');
+      if (tbody) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-8 text-center text-slate-400">Fetching live Top 10 AI YouTube channels from YouTube Data API v3...</td></tr>';
+      }
+      fetch('/api.php?action=top_ai_channels')
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res && res.ok && Array.isArray(res.channels) && res.channels.length > 0) {
+            RANKINGS['AI'] = res.channels;
+            paintTableRows(res.channels);
+          }
+        })
+        .catch(function () {});
+      return true;
+    }
+
+    paintTableRows(list);
     return true;
   }
 
@@ -349,6 +465,10 @@ require_once __DIR__ . '/header.php';
       }
     });
   });
+
+  if (<?= json_encode($selectedCode === 'AI' && empty($aiChannelsList)) ?>) {
+    renderCountryTable('AI');
+  }
 })();
 </script>
 
