@@ -1,159 +1,137 @@
 <?php
-// sitemap.php — Dynamic XML Sitemap Generator for dginfotech.ai (Static Pages, Directory, Comparisons & All Audited /channel/@handle URLs)
-ob_start();
-ini_set('display_errors', '0');
-error_reporting(E_ALL);
+// sitemap.php — Dynamic XML Sitemap Generator for Google Search Console (/sitemap.xml)
+require_once __DIR__ . '/db.php';
 
 header('Content-Type: application/xml; charset=UTF-8');
-header('X-Content-Type-Options: nosniff');
-header('Cache-Control: public, max-age=3600');
+header('X-Robots-Tag: noindex'); // Prevent sitemap.xml itself from appearing as a search snippet while allowing full URL discovery
 
 $baseUrl = 'https://dginfotech.ai';
-$todayIso = date('Y-m-d');
+$today   = gmdate('Y-m-d');
 
-// 1. Core static, directory, comparison & tool routes
-$staticRoutes = [
-    ['loc' => $baseUrl . '/',                                  'lastmod' => $todayIso, 'changefreq' => 'daily',  'priority' => '1.0'],
-    ['loc' => $baseUrl . '/directory',                         'lastmod' => $todayIso, 'changefreq' => 'daily',  'priority' => '0.9'],
-    ['loc' => $baseUrl . '/compare',                           'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
-    ['loc' => $baseUrl . '/revenue-estimator',                 'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
-    ['loc' => $baseUrl . '/outliers-seo',                      'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
-    ['loc' => $baseUrl . '/growth-forecaster',                 'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.9'],
-    ['loc' => $baseUrl . '/top-channels',                      'lastmod' => $todayIso, 'changefreq' => 'daily',  'priority' => '0.8'],
-    ['loc' => $baseUrl . '/niche-benchmarks',                  'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.8'],
-    ['loc' => $baseUrl . '/top-websites',                      'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.8'],
-    ['loc' => $baseUrl . '/pricing',                           'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.7'],
-    ['loc' => $baseUrl . '/compare/@MrBeast-vs-@TSeries',      'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.7'],
-    ['loc' => $baseUrl . '/compare/@mkbhd-vs-@LinusTechTips',  'lastmod' => $todayIso, 'changefreq' => 'weekly', 'priority' => '0.7'],
+// 1. Core public pages with priority & changefreq
+$staticPages = [
+    ['loc' => '/',                  'lastmod' => $today, 'changefreq' => 'daily',   'priority' => '1.0'],
+    ['loc' => '/revenue-estimator', 'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.9'],
+    ['loc' => '/outliers-seo',      'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.9'],
+    ['loc' => '/growth-forecaster', 'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.9'],
+    ['loc' => '/top-channels',      'lastmod' => $today, 'changefreq' => 'daily',   'priority' => '0.9'],
+    ['loc' => '/compare',           'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.8'],
+    ['loc' => '/directory',         'lastmod' => $today, 'changefreq' => 'daily',   'priority' => '0.9'],
+    ['loc' => '/niche-benchmarks',  'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.8'],
+    ['loc' => '/top-websites',      'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.8'],
+    ['loc' => '/pricing',           'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.6'],
+    ['loc' => '/privacy-policy',    'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.3'],
+    ['loc' => '/terms',             'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.3'],
 ];
 
-// 2. Build a channel_id => @handle lookup map from local audit cache files (zero API quota used)
-$cachedHandlesById = [];
+// 2. Collect unique audited channel handles from cache/yt_audit_v17_*.json + DB logs + flagship seeds
+$channels = []; // normalized_key => ['slug' => '@handle', 'lastmod' => 'YYYY-MM-DD']
+
+$registerChannel = static function (string $rawHandle, string $lastmod) use (&$channels): void {
+    $clean = preg_replace('/[^a-zA-Z0-9@._-]/', '', trim($rawHandle));
+    if ($clean === '' || strlen($clean) < 2) {
+        return;
+    }
+    if (strpos($clean, 'UC') !== 0 && $clean[0] !== '@') {
+        $clean = '@' . ltrim($clean, '@');
+    }
+    $key = strtolower(ltrim($clean, '@'));
+    if (!isset($channels[$key]) || $lastmod > $channels[$key]['lastmod']) {
+        $channels[$key] = [
+            'slug'    => $clean,
+            'lastmod' => $lastmod,
+        ];
+    }
+};
+
+// Flagship seed channels
+foreach (['@dgbhaktideep', '@LifeBeyond51', '@TSeries', '@dhruvrathee', '@MrBeast', '@OshoOriginalSpeech', '@Fireship'] as $seed) {
+    $registerChannel($seed, $today);
+}
+
+// Scan cached audit JSON files (matches seo-channel-meta.php cache format)
 $cacheDir = __DIR__ . '/cache';
 if (is_dir($cacheDir)) {
-    $files = @glob($cacheDir . '/*.json') ?: [];
+    $files = @glob($cacheDir . '/yt_audit_v17_*.json') ?: [];
     foreach ($files as $file) {
-        $raw = @file_get_contents($file);
-        if (!is_string($raw) || $raw === '') continue;
-        $data = json_decode($raw, true);
-        if (!is_array($data) || empty($data['channel'])) continue;
-
-        $cid = trim((string)($data['channel']['id'] ?? ''));
-        $handle = trim((string)($data['channel']['handle'] ?? $data['channel']['customUrl'] ?? ''));
-        if ($cid !== '' && $handle !== '') {
-            if ($handle[0] !== '@' && strpos($handle, 'UC') !== 0) {
-                $handle = '@' . ltrim($handle, '@');
-            }
-            $cachedHandlesById[$cid] = $handle;
+        $decoded = json_decode((string)@file_get_contents($file), true);
+        if (!is_array($decoded) || empty($decoded['ok']) || empty($decoded['channel'])) {
+            continue;
+        }
+        $ch = $decoded['channel'];
+        $slug = trim((string)($ch['handle'] ?? ($ch['id'] ?? '')));
+        if ($slug !== '') {
+            $mtime = @filemtime($file) ?: time();
+            $registerChannel($slug, gmdate('Y-m-d', $mtime));
         }
     }
 }
 
-// 3. Query channel_daily_snapshots from MySQL for all audited channels
-$channelEntries = []; // slug => lastmod (YYYY-MM-DD)
+// Also pull any audited channel handles from user_activity_logs
+try {
+    $pdo = getDB();
+    $rows = $pdo->query("
+        SELECT page_path, action_detail, MAX(DATE(created_at)) AS last_seen
+        FROM user_activity_logs
+        WHERE page_path LIKE '/channel/%'
+           OR action_detail LIKE 'Queried: @%'
+        GROUP BY page_path, action_detail
+        ORDER BY last_seen DESC
+        LIMIT 500
+    ")->fetchAll(PDO::FETCH_ASSOC);
 
-if (file_exists(__DIR__ . '/db.php')) {
-    try {
-        require_once __DIR__ . '/db.php';
-        if (function_exists('getDB')) {
-            $pdo = getDB();
-
-            // Check whether channel_handle column exists yet
-            $hasHandleCol = false;
-            try {
-                $colCheck = $pdo->query("SHOW COLUMNS FROM channel_daily_snapshots LIKE 'channel_handle'");
-                $hasHandleCol = ($colCheck && $colCheck->fetch() !== false);
-            } catch (Throwable $e) {
-                $hasHandleCol = false;
-            }
-
-            if ($hasHandleCol) {
-                $sql = "
-                    SELECT
-                        channel_id,
-                        MAX(NULLIF(channel_handle, '')) AS channel_handle,
-                        MAX(snapshot_date) AS last_seen
-                    FROM channel_daily_snapshots
-                    GROUP BY channel_id
-                    ORDER BY last_seen DESC
-                    LIMIT 10000
-                ";
-            } else {
-                $sql = "
-                    SELECT
-                        channel_id,
-                        '' AS channel_handle,
-                        MAX(snapshot_date) AS last_seen
-                    FROM channel_daily_snapshots
-                    GROUP BY channel_id
-                    ORDER BY last_seen DESC
-                    LIMIT 10000
-                ";
-            }
-
-            $stmt = $pdo->query($sql);
-            if ($stmt) {
-                foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
-                    $cid     = trim((string)($row['channel_id'] ?? ''));
-                    $dbHdl   = trim((string)($row['channel_handle'] ?? ''));
-                    $lastMod = trim((string)($row['last_seen'] ?? $todayIso));
-
-                    if ($cid === '') continue;
-
-                    // Prefer DB handle, then local cache handle, then fallback to channel ID (UC...)
-                    $slug = $dbHdl !== '' ? $dbHdl : ($cachedHandlesById[$cid] ?? $cid);
-                    if ($slug !== $cid && $slug[0] !== '@') {
-                        $slug = '@' . ltrim($slug, '@');
-                    }
-
-                    // Sanitize slug for clean URL path
-                    $slug = preg_replace('/[^a-zA-Z0-9@._-]/', '', $slug);
-                    if ($slug === '') continue;
-
-                    if (!isset($channelEntries[$slug]) || $lastMod > $channelEntries[$slug]) {
-                        $channelEntries[$slug] = $lastMod;
-                    }
-                }
-            }
+    foreach ($rows as $r) {
+        $d = (string)($r['last_seen'] ?: $today);
+        if (preg_match('~^/channel/([^/?#]+)~i', (string)$r['page_path'], $m)) {
+            $registerChannel(rawurldecode($m[1]), $d);
+        } elseif (preg_match('/Queried:\s*(@[a-zA-Z0-9._-]+)/i', (string)$r['action_detail'], $m)) {
+            $registerChannel($m[1], $d);
         }
-    } catch (Throwable $e) {
-        // Keep static routes valid even if DB is temporarily unreachable
     }
+} catch (Throwable $e) {
+    // Continue gracefully with cache + seed channels if DB is temporarily unavailable
 }
 
-// 4. Also merge any cached channels not yet in channel_daily_snapshots
-foreach ($cachedHandlesById as $cid => $handle) {
-    $slug = preg_replace('/[^a-zA-Z0-9@._-]/', '', $handle);
-    if ($slug !== '' && !isset($channelEntries[$slug])) {
-        $channelEntries[$slug] = $todayIso;
-    }
-}
-
-if (ob_get_level() > 0) {
-    ob_clean();
-}
+// 3. Popular head-to-head comparison pages
+$comparePairs = [
+    '@MrBeast-vs-@TSeries',
+    '@lifebeyond51-vs-@dgbhaktideep',
+    '@mkbhd-vs-@LinusTechTips',
+];
 
 echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
 echo '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
-foreach ($staticRoutes as $item) {
+foreach ($staticPages as $p) {
+    $loc = htmlspecialchars($baseUrl . $p['loc'], ENT_QUOTES, 'UTF-8');
     echo "  <url>\n";
-    echo "    <loc>" . htmlspecialchars($item['loc'], ENT_XML1, 'UTF-8') . "</loc>\n";
-    echo "    <lastmod>" . htmlspecialchars($item['lastmod'], ENT_XML1, 'UTF-8') . "</lastmod>\n";
-    echo "    <changefreq>" . htmlspecialchars($item['changefreq'], ENT_XML1, 'UTF-8') . "</changefreq>\n";
-    echo "    <priority>" . htmlspecialchars($item['priority'], ENT_XML1, 'UTF-8') . "</priority>\n";
+    echo "    <loc>{$loc}</loc>\n";
+    echo "    <lastmod>{$p['lastmod']}</lastmod>\n";
+    echo "    <changefreq>{$p['changefreq']}</changefreq>\n";
+    echo "    <priority>{$p['priority']}</priority>\n";
     echo "  </url>\n";
 }
 
-foreach ($channelEntries as $slug => $lastMod) {
-    $encodedSlug = str_replace('%40', '@', rawurlencode($slug));
-    $loc = $baseUrl . '/channel/' . $encodedSlug;
+foreach ($comparePairs as $pair) {
+    $encodedPair = str_replace('%40', '@', rawurlencode($pair));
+    $loc = htmlspecialchars($baseUrl . '/compare/' . $encodedPair, ENT_QUOTES, 'UTF-8');
     echo "  <url>\n";
-    echo "    <loc>" . htmlspecialchars($loc, ENT_XML1, 'UTF-8') . "</loc>\n";
-    echo "    <lastmod>" . htmlspecialchars($lastMod, ENT_XML1, 'UTF-8') . "</lastmod>\n";
-    echo "    <changefreq>daily</changefreq>\n";
+    echo "    <loc>{$loc}</loc>\n";
+    echo "    <lastmod>{$today}</lastmod>\n";
+    echo "    <changefreq>weekly</changefreq>\n";
+    echo "    <priority>0.7</priority>\n";
+    echo "  </url>\n";
+}
+
+foreach ($channels as $item) {
+    $encodedSlug = str_replace('%40', '@', rawurlencode($item['slug']));
+    $loc = htmlspecialchars($baseUrl . '/channel/' . $encodedSlug, ENT_QUOTES, 'UTF-8');
+    echo "  <url>\n";
+    echo "    <loc>{$loc}</loc>\n";
+    echo "    <lastmod>{$item['lastmod']}</lastmod>\n";
+    echo "    <changefreq>weekly</changefreq>\n";
     echo "    <priority>0.8</priority>\n";
     echo "  </url>\n";
 }
 
-echo '</urlset>';
+echo "</urlset>\n";
