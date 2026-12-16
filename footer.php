@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer (Matching Header Logo Lockup), 2x2 Milestone & Trajectory Grids, High-Contrast Dual-Theme Buttons & Badges, Single-Source Theme Engine, Compare Quick Matchup (@lifebeyond51 vs @dgbhaktideep), Unified FAQ & Layout System
+// footer.php — Global Footer, Format Filter (All / Long-form / Shorts) on "Top Performing & Outlier Videos (Last 30 Uploads)", 2x2 Milestone & Trajectory Grids, High-Contrast Dual-Theme Buttons & Badges, Single-Source Theme Engine, Compare Quick Matchup, Unified FAQ & Layout System
 ?>
   </main>
 
@@ -259,7 +259,7 @@
       border-radius: 1.5rem !important;
     }
 
-    /* 8. High-Contrast Dual-Theme Primary Buttons (Covers bg-indigo-600, bg-indigo-500, from-indigo-*, bg-violet-*, and table action buttons like "Audit & RPM") */
+    /* 8. High-Contrast Dual-Theme Primary Buttons */
     .dg-brand-badge,
     header a[href="/"] > span:first-child,
     footer a[href="/"] > span:first-child {
@@ -362,7 +362,6 @@
       color: #4f46e5 !important;
     }
 
-    /* Secondary navigation, theme button & preset chips in Light Mode */
     html.light .dg-nav-pill,
     html.light .dg-signin-link,
     html.light [data-theme-toggle],
@@ -477,7 +476,6 @@
       color: #4338ca !important;
     }
 
-    /* Headings & light text — never override white text inside indigo/purple buttons or DG brand badge */
     html.light h1,
     html.light h2,
     html.light h3,
@@ -498,7 +496,6 @@
       color: #0f172a !important;
     }
 
-    /* High-Contrast Amber/Yellow Text & Badges in Light Mode (Fixes 84/100 and /outliers-seo yellow badges) */
     html.light .text-amber-200,
     html.light .text-amber-300,
     html.light .text-amber-400,
@@ -523,7 +520,6 @@
       color: #92400e !important;
     }
 
-    /* High-Contrast Purple, Pink & Rose Badges in Light Mode (Fixes /outliers-seo hero pill & Shorts badges) */
     html.light .text-purple-200,
     html.light .text-purple-300,
     html.light .text-purple-400,
@@ -665,7 +661,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Theme Sync Listener + Compare Quick Matchup Injector + Unified Static FAQ Normalizer + 2x2 Trajectory & Milestone Grids + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
+  <!-- Theme Sync Listener + Outlier Cards Format Filter (All / Long-form / Shorts) + Compare Quick Matchup Injector + Unified Static FAQ Normalizer + 2x2 Trajectory & Milestone Grids + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -677,6 +673,7 @@
       var growthChartInstance = null;
       var videoSortTab = 'top';
       var videoFormatTab = 'all';
+      var outlierFormatTab = 'all';
       var formatTimeframe = 'YTD';
 
       function isChannelAuditPage() {
@@ -791,6 +788,140 @@
                              document.documentElement.getAttribute('data-theme') === 'light';
         applyDgTheme(currentlyLight ? 'dark' : 'light');
       };
+
+      // Extracts YouTube 11-char video ID from watch?v=, /shorts/, or youtu.be/ URLs
+      function extractYouTubeId(url) {
+        if (!url) return '';
+        var m = String(url).match(/(?:[?&]v=|\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+        return m ? m[1] : '';
+      }
+
+      // Adds All / Long-form / Shorts filter buttons to "Top Performing & Outlier Videos (Last 30 Uploads)"
+      function enhanceOutlierCardsWithFormatFilter(payload) {
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var headings = mainEl.querySelectorAll('h2, h3');
+        var headingEl = null;
+        for (var i = 0; i < headings.length; i++) {
+          if (/Top\s+Performing\s*&\s*Outlier\s+Videos/i.test((headings[i].textContent || '').trim())) {
+            headingEl = headings[i];
+            break;
+          }
+        }
+        if (!headingEl) return;
+
+        var headerBar = headingEl.parentElement;
+        var cardWrapper = headerBar ? headerBar.parentElement : null;
+        if (!headerBar || !cardWrapper) return;
+
+        // Build lookup map of videoId -> isShort from API payload
+        var shortById = {};
+        if (payload && Array.isArray(payload.videos)) {
+          payload.videos.forEach(function (v) {
+            var vid = v.id || extractYouTubeId(v.url || '');
+            if (vid) shortById[vid] = Boolean(v.isShort);
+          });
+        }
+
+        // Locate the grid of video cards inside this section
+        var gridEl = null;
+        var divs = cardWrapper.querySelectorAll('div');
+        for (var g = 0; g < divs.length; g++) {
+          if (divs[g].querySelector('a[href*="youtube.com/watch"], a[href*="youtu.be/"], a[href*="/shorts/"]') && divs[g].children.length >= 1) {
+            // Pick the direct grid container whose children each hold a video link
+            var firstChild = divs[g].children[0];
+            if (firstChild && firstChild.querySelector('a[href*="youtube.com/watch"], a[href*="youtu.be/"], a[href*="/shorts/"]')) {
+              gridEl = divs[g];
+              break;
+            }
+          }
+        }
+        if (!gridEl) return;
+
+        var cards = Array.prototype.slice.call(gridEl.children);
+        var totalAll = 0, totalLong = 0, totalShorts = 0;
+
+        cards.forEach(function (card) {
+          var link = card.querySelector('a[href*="youtube.com/watch"], a[href*="youtu.be/"], a[href*="/shorts/"]');
+          var href = link ? (link.getAttribute('href') || '') : '';
+          var vid = extractYouTubeId(href);
+          var isShort = false;
+
+          if (vid && Object.prototype.hasOwnProperty.call(shortById, vid)) {
+            isShort = shortById[vid];
+          } else if (/\/shorts\//i.test(href) || /#shorts\b/i.test(card.textContent || '')) {
+            isShort = true;
+          }
+
+          card.setAttribute('data-dg-video-format', isShort ? 'shorts' : 'long');
+          totalAll++;
+          if (isShort) totalShorts++;
+          else totalLong++;
+        });
+
+        // Inject or update the All / Long-form / Shorts toggle bar in the section header
+        var filterBar = document.getElementById('dg-outlier-format-filter-bar');
+        if (!filterBar) {
+          filterBar = document.createElement('div');
+          filterBar.id = 'dg-outlier-format-filter-bar';
+          filterBar.className = 'inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800 gap-1';
+
+          var rightSide = headerBar.children.length > 1 ? headerBar.children[1] : null;
+          if (rightSide && rightSide !== headingEl) {
+            var rightWrap = document.createElement('div');
+            rightWrap.className = 'flex flex-wrap items-center gap-3';
+            headerBar.insertBefore(rightWrap, rightSide);
+            rightWrap.appendChild(filterBar);
+            rightWrap.appendChild(rightSide);
+          } else {
+            headerBar.appendChild(filterBar);
+          }
+        }
+
+        function pillCls(active) {
+          return active
+            ? 'px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow cursor-pointer transition'
+            : 'dg-nav-pill px-3 py-1 rounded-lg text-xs font-semibold text-slate-300 hover:text-white cursor-pointer transition';
+        }
+
+        filterBar.innerHTML =
+          '<button type="button" data-dg-outlier-fmt="all" class="' + pillCls(outlierFormatTab === 'all') + '">All (' + totalAll + ')</button>' +
+          '<button type="button" data-dg-outlier-fmt="long" class="' + pillCls(outlierFormatTab === 'long') + '">Long-form (' + totalLong + ')</button>' +
+          '<button type="button" data-dg-outlier-fmt="shorts" class="' + pillCls(outlierFormatTab === 'shorts') + '">Shorts (' + totalShorts + ')</button>';
+
+        // Apply active filter to video cards
+        var visibleCount = 0;
+        cards.forEach(function (card) {
+          var fmt = card.getAttribute('data-dg-video-format') || 'long';
+          var show = (outlierFormatTab === 'all') || (outlierFormatTab === fmt);
+          card.style.display = show ? '' : 'none';
+          if (show) visibleCount++;
+        });
+
+        var emptyNotice = document.getElementById('dg-outlier-empty-notice');
+        if (visibleCount === 0 && totalAll > 0) {
+          if (!emptyNotice) {
+            emptyNotice = document.createElement('div');
+            emptyNotice.id = 'dg-outlier-empty-notice';
+            emptyNotice.className = 'col-span-full py-8 text-center text-xs sm:text-sm text-slate-400';
+            gridEl.appendChild(emptyNotice);
+          }
+          emptyNotice.textContent = outlierFormatTab === 'shorts'
+            ? 'No Shorts found in the last 30 uploads.'
+            : 'No long-form videos found in the last 30 uploads.';
+          emptyNotice.style.display = '';
+        } else if (emptyNotice) {
+          emptyNotice.style.display = 'none';
+        }
+
+        filterBar.querySelectorAll('[data-dg-outlier-fmt]').forEach(function (btn) {
+          btn.onclick = function () {
+            outlierFormatTab = btn.getAttribute('data-dg-outlier-fmt') || 'all';
+            enhanceOutlierCardsWithFormatFilter(lastAuditData);
+          };
+        });
+      }
 
       // Adds "@lifebeyond51 vs @dgbhaktideep" to Quick matchups on /compare
       function injectCompareQuickMatchup() {
@@ -1719,6 +1850,7 @@
           enforceTwoByTwoTrajectoryGrid();
           normalizeStaticFaqCards();
           injectCompareQuickMatchup();
+          enhanceOutlierCardsWithFormatFilter(payload);
 
           var gradeMap = {
             'A+': 'Elite Momentum',
@@ -1796,6 +1928,7 @@
                   if (isChannelAuditPage()) {
                     lastAuditData = data;
                     ledgerExpanded = false;
+                    outlierFormatTab = 'all';
                     syncChannelCleanUrl(data);
                   }
                   setTimeout(function () { syncAuditUiSafely(data); }, 60);
@@ -1812,6 +1945,7 @@
       enforceTwoByTwoTrajectoryGrid();
       normalizeStaticFaqCards();
       injectCompareQuickMatchup();
+      enhanceOutlierCardsWithFormatFilter(lastAuditData);
 
       window.addEventListener('resize', enforceTwoByTwoTrajectoryGrid);
 
@@ -1827,6 +1961,7 @@
         enforceTwoByTwoTrajectoryGrid();
         normalizeStaticFaqCards();
         injectCompareQuickMatchup();
+        enhanceOutlierCardsWithFormatFilter(lastAuditData);
         syncAuditUiSafely(lastAuditData);
         setTimeout(autoTriggerChannelFromPath, 120);
       });
