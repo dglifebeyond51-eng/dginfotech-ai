@@ -81,13 +81,18 @@
         grid-template-columns: minmax(0, 1fr) !important;
       }
     }
-    #dg-format-videos-section,
     #dg-growth-chart-section,
     #dg-daily-history-section,
     #dg-unified-faq-wrapper {
       padding-top: 0 !important;
       padding-bottom: 0 !important;
       margin-top: 1.25rem !important;
+      margin-bottom: 0 !important;
+    }
+    #dg-format-videos-section {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin-top: -1.75rem !important;
       margin-bottom: 0 !important;
     }
   </style>
@@ -1435,6 +1440,17 @@
             mainEl.appendChild(sec);
           }
         });
+
+        if (fmtEl && fmtEl.previousElementSibling) {
+          var prevWrapper = fmtEl.previousElementSibling;
+          prevWrapper.style.paddingBottom = '0';
+          prevWrapper.style.marginBottom = '0';
+          prevWrapper.querySelectorAll('div, section').forEach(function (node) {
+            if (node.children.length === 0 && !(node.textContent || '').trim() && node.id !== 'google_translate_element' && !node.querySelector('canvas, img, svg, input')) {
+              node.style.display = 'none';
+            }
+          });
+        }
 
         var popularCard = findStandaloneStaticCard(mainEl, /Popular\s+YouTube\s+Channels\s+to\s+Inspect/i);
         var howCard     = findStandaloneStaticCard(mainEl, /How\s+dginfotech\.ai\s+Audits\s+YouTube\s+Channels/i);
