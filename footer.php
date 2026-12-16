@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, Unified Static & Dynamic FAQ Typography/Padding, Pure-CSS Site-Wide Card Alignment, Balanced Card Inner Padding, Uniform 20px Vertical Rhythm, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization & Daily/Monthly Ledger
+// footer.php — Global Footer, Exact Static & Dynamic FAQ Card Padding, Page-Scoped Audit Sections, Pure-CSS Site-Wide Card Alignment, Uniform 20px Vertical Rhythm, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization & Daily/Monthly Ledger
 ?>
   </main>
 
@@ -152,9 +152,29 @@
       margin-right: 0 !important;
     }
 
-    /* 4. Unified Card Padding & Typography for Static "Frequently asked questions" Cards across all pages */
+    /* 4. Uniform 20px (1.25rem) vertical gap between all stacked sections & footer (never zeroes out card padding) */
+    main > section + section:not(.dg-static-faq-card),
+    main > div[class*="max-w-"] + section:not(.dg-static-faq-card),
+    main > section + div[class*="max-w-"]:not(.dg-static-faq-card),
+    main > div[class*="max-w-"] + div[class*="max-w-"]:not(.dg-static-faq-card),
+    main section + section:not(.dg-static-faq-card),
+    #dg-format-videos-section,
+    #dg-growth-chart-section,
+    #dg-daily-history-section,
+    #dg-unified-faq-wrapper,
+    .dg-bottom-static-section {
+      padding-top: 0 !important;
+      padding-bottom: 0 !important;
+      margin-top: 1.25rem !important;
+      margin-bottom: 0 !important;
+    }
+
+    /* 5. Unified Card Padding & Typography for Static "Frequently asked questions" Cards across ALL pages */
     .dg-static-faq-card {
-      padding: 1.5rem 2rem !important;
+      box-sizing: border-box !important;
+      padding: 2rem !important;
+      margin-top: 1.25rem !important;
+      margin-bottom: 0 !important;
       border-radius: 1.5rem !important;
     }
     @media (max-width: 639px) {
@@ -172,10 +192,17 @@
       margin-top: 0 !important;
       margin-bottom: 1rem !important;
     }
+    .dg-static-faq-card > div {
+      border-top-width: 1px !important;
+    }
     .dg-static-faq-card details {
       padding-top: 1rem !important;
       padding-bottom: 1rem !important;
       margin: 0 !important;
+    }
+    .dg-static-faq-card details:last-child {
+      padding-bottom: 0.25rem !important;
+      border-bottom: none !important;
     }
     .dg-static-faq-card details > summary {
       font-size: 0.9375rem !important;
@@ -191,7 +218,6 @@
       margin-bottom: 0 !important;
       padding-right: 1.5rem !important;
     }
-    /* Match clean inline chevron style (remove bulky circle ring on static FAQ icons) */
     .dg-static-faq-card details > summary > span:last-child,
     .dg-static-faq-card details > summary > svg:last-child {
       border: none !important;
@@ -202,27 +228,10 @@
       padding: 0 !important;
     }
 
-    /* 5. Guarantee balanced inner padding on feature/step cards (e.g. Outlier Multiplier Detection, Metadata & Tag SEO Grading, Multi-Year Growth) */
+    /* 6. Guarantee balanced inner padding on feature/step cards (Outlier Multiplier Detection, Metadata & Tag SEO Grading, Multi-Year Growth) */
     #dg-bottom-static-how .grid > div[class*="rounded-"],
     main div[class*="rounded-2xl"][class*="border"] {
       padding: 1.5rem !important;
-    }
-
-    /* 6. Uniform 20px (1.25rem) vertical gap between all stacked sections & footer */
-    main > section + section,
-    main > div[class*="max-w-"] + section,
-    main > section + div[class*="max-w-"],
-    main > div[class*="max-w-"] + div[class*="max-w-"],
-    main section + section,
-    #dg-format-videos-section,
-    #dg-growth-chart-section,
-    #dg-daily-history-section,
-    #dg-unified-faq-wrapper,
-    .dg-bottom-static-section {
-      padding-top: 0 !important;
-      padding-bottom: 0 !important;
-      margin-top: 1.25rem !important;
-      margin-bottom: 0 !important;
     }
 
     /* 7. Consistent 24px (1.5rem) rounded corners on major outer cards across all pages */
@@ -582,7 +591,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Master Theme Toggle Engine + Unified Static FAQ Normalizer + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified Channel FAQ -->
+  <!-- Master Theme Toggle Engine + Unified Static FAQ Normalizer + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -595,6 +604,11 @@
       var videoSortTab = 'top';
       var videoFormatTab = 'all';
       var formatTimeframe = 'YTD';
+
+      function isChannelAuditPage() {
+        var path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+        return path === '/' || path === '/index.php' || path.indexOf('/channel/') === 0;
+      }
 
       function fmtNum(n) {
         var num = Number(n || 0);
@@ -712,7 +726,7 @@
         }
 
         syncLanguageMenuTheme(isLight);
-        if (lastAuditData) {
+        if (lastAuditData && isChannelAuditPage()) {
           renderGrowthChartSection(lastAuditData);
         }
       }
@@ -726,20 +740,17 @@
 
       // Sync browser address bar to /channel/@handle after an audit and update canonical/title tags
       function syncChannelCleanUrl(payload) {
-        if (!payload || !payload.ok || !payload.channel) return;
+        if (!payload || !payload.ok || !payload.channel || !isChannelAuditPage()) return;
         var handle = (payload.channel.handle || '').trim();
         var slug = handle !== '' ? handle : (payload.channel.id || '');
         if (!slug) return;
 
         var targetPath = '/channel/' + encodeURIComponent(slug).replace(/%40/g, '@');
-        var path = window.location.pathname || '/';
-        if (path === '/' || path === '/index.php' || path.indexOf('/channel/') === 0) {
-          try {
-            if (window.location.pathname !== targetPath) {
-              window.history.replaceState({ channel: slug }, '', targetPath);
-            }
-          } catch (e) {}
-        }
+        try {
+          if (window.location.pathname !== targetPath) {
+            window.history.replaceState({ channel: slug }, '', targetPath);
+          }
+        } catch (e) {}
 
         if (payload.channel.title) {
           document.title = payload.channel.title + ' (' + slug + ') YouTube Channel Stats, Revenue & SEO Audit — dginfotech.ai';
@@ -748,6 +759,7 @@
 
       // Automatically trigger the channel audit when opened directly via /channel/@handle or ?q=@handle
       function autoTriggerChannelFromPath() {
+        if (!isChannelAuditPage()) return;
         var path = window.location.pathname || '';
         var m = path.match(/^\/channel\/([^\/]+)\/?$/i);
         var queryParam = new URLSearchParams(window.location.search).get('q') || '';
@@ -963,7 +975,7 @@
       }
 
       function renderFormatAndTopVideosSection(payload) {
-        if (!payload || !payload.ok || !payload.channel) return;
+        if (!payload || !payload.ok || !payload.channel || !isChannelAuditPage()) return;
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
@@ -1195,7 +1207,7 @@
 
       // Interactive 30-Day Growth Trend Chart (Chart.js) using payload.history.daily
       function renderGrowthChartSection(payload) {
-        if (!payload || !payload.ok || !payload.channel || !payload.history) return;
+        if (!payload || !payload.ok || !payload.channel || !payload.history || !isChannelAuditPage()) return;
         if (typeof window.Chart === 'undefined') return;
         var dailyRows = Array.isArray(payload.history.daily) ? payload.history.daily : [];
         if (dailyRows.length < 2) return;
@@ -1337,7 +1349,7 @@
       }
 
       function renderDailyHistoryLedger(payload) {
-        if (!payload || !payload.ok || !payload.channel || !payload.history) return;
+        if (!payload || !payload.ok || !payload.channel || !payload.history || !isChannelAuditPage()) return;
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
@@ -1464,7 +1476,7 @@
       }
 
       function renderUnifiedChannelFaq(payload) {
-        if (!payload || !payload.ok || !payload.channel) return;
+        if (!payload || !payload.ok || !payload.channel || !isChannelAuditPage()) return;
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
@@ -1541,6 +1553,7 @@
 
       // Enforces exact vertical order at the bottom of <main> with uniform 20px gaps and balanced card inner padding
       function enforceSectionOrderAndBottomCards() {
+        if (!isChannelAuditPage()) return;
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
@@ -1634,7 +1647,7 @@
             }
           });
 
-          if (!payload || !payload.ok || !payload.channel) return;
+          if (!payload || !payload.ok || !payload.channel || !isChannelAuditPage()) return;
           var ch = payload.channel;
           var m  = payload.metrics || ch;
           var subs = Number(ch.subscribers || 0);
@@ -1682,7 +1695,7 @@
           var reqUrl = (typeof arguments[0] === 'string') ? arguments[0] : (arguments[0] && arguments[0].url) || '';
           return origFetch.apply(this, arguments).then(function (response) {
             try {
-              if (reqUrl.indexOf('api.php') !== -1 && reqUrl.indexOf('action=domain') === -1) {
+              if (reqUrl.indexOf('api.php') !== -1 && reqUrl.indexOf('action=domain') === -1 && isChannelAuditPage()) {
                 response.clone().json().then(function (data) {
                   lastAuditData = data;
                   ledgerExpanded = false;
