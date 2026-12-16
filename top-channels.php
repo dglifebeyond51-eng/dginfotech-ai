@@ -1,15 +1,11 @@
 <?php
 // top-channels.php — Dynamic Top 10 AI Channels + Country-Specific Top Most Subscribed YouTube Channels Directory
+header('Content-Type: text/html; charset=UTF-8');
+
 if (file_exists(__DIR__ . '/activity-logger.php')) {
     require_once __DIR__ . '/activity-logger.php';
 } elseif (file_exists(__DIR__ . '/db.php')) {
     require_once __DIR__ . '/db.php';
-}
-if (file_exists(__DIR__ . '/config.php')) {
-    require_once __DIR__ . '/config.php';
-}
-if (file_exists(__DIR__ . '/api.php')) {
-    require_once __DIR__ . '/api.php';
 }
 
 $countries = [
@@ -182,19 +178,14 @@ if ($rawSel === '' && preg_match('~^/top-channels/ai/?$~i', $reqPath)) {
 }
 $selectedCode = ($rawSel !== '' && isset($countries[$rawSel])) ? $rawSel : 'IN';
 
-$ytKey = '';
-if (defined('YOUTUBE_API_KEY')) {
-    $ytKey = trim((string)YOUTUBE_API_KEY);
-} elseif (isset($youtubeApiKey) && is_string($youtubeApiKey)) {
-    $ytKey = trim($youtubeApiKey);
-} elseif (isset($apiKey) && is_string($apiKey)) {
-    $ytKey = trim($apiKey);
-}
-
 $aiChannelsList = [];
-if ($ytKey !== '' && function_exists('fetchDynamicTopAiChannels')) {
-    $aiPayload = fetchDynamicTopAiChannels($ytKey, __DIR__ . '/cache', false);
-    $aiChannelsList = $aiPayload['channels'] ?? [];
+$aiCacheFile = __DIR__ . '/cache/top_10_ai_channels_v1.json';
+if (file_exists($aiCacheFile)) {
+    $rawAiCache = @file_get_contents($aiCacheFile);
+    $decodedAi = is_string($rawAiCache) ? json_decode($rawAiCache, true) : null;
+    if (is_array($decodedAi) && !empty($decodedAi['channels'])) {
+        $aiChannelsList = $decodedAi['channels'];
+    }
 }
 $rankingsByCountry['AI'] = $aiChannelsList;
 
