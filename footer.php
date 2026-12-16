@@ -1460,7 +1460,7 @@
         return null;
       }
 
-      // Enforces exact vertical order at the bottom of <main> with dedicated max-w-7xl padded section wrappers
+      // Enforces exact vertical order at the bottom of <main> with uniform 20px gaps & dedicated max-w-7xl padded wrappers
       function enforceSectionOrderAndBottomCards() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1477,6 +1477,22 @@
           }
         });
 
+        // Strip excess bottom padding/margin from the preceding audit wrapper so the gap above Top Videos is uniformly 20px
+        if (fmtEl && fmtEl.previousElementSibling) {
+          var prevWrapper = fmtEl.previousElementSibling;
+          prevWrapper.style.setProperty('padding-bottom', '0px', 'important');
+          prevWrapper.style.setProperty('margin-bottom', '0px', 'important');
+          if (prevWrapper.lastElementChild) {
+            prevWrapper.lastElementChild.style.setProperty('padding-bottom', '0px', 'important');
+            prevWrapper.lastElementChild.style.setProperty('margin-bottom', '0px', 'important');
+          }
+          prevWrapper.querySelectorAll('div, section').forEach(function (node) {
+            if (node.children.length === 0 && !(node.textContent || '').trim() && node.id !== 'google_translate_element' && !node.querySelector('canvas, img, svg, input')) {
+              node.style.display = 'none';
+            }
+          });
+        }
+
         var popularCard = findStandaloneStaticCard(mainEl, /Popular\s+YouTube\s+Channels\s+to\s+Inspect/i);
         var howCard     = findStandaloneStaticCard(mainEl, /How\s+dginfotech\.ai\s+Audits\s+YouTube\s+Channels/i);
 
@@ -1487,8 +1503,6 @@
           var card = item.card;
           if (!card) return;
 
-          // Ensure each relocated static block sits inside a dedicated outer <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
-          // so its horizontal margins & card width match every other section identically
           var wrapperId = 'dg-bottom-static-' + item.key;
           var wrapper = document.getElementById(wrapperId);
           if (!wrapper) {
