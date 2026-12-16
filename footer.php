@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer, /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger, Unified FAQ & Exact max-w-7xl Section Alignment
+// footer.php — Global Footer, Site-Wide Uniform Layout System (max-w-7xl, rounded-3xl, 20px vertical rhythm), /channel/@handle URL Sync & Auto-Audit, Master Light/Dark Theme Engine, 2x2 Trajectory Grid, Format Split, Chart.js Growth Visualization, Daily/Monthly Ledger & Unified FAQ
 ?>
   </main>
 
@@ -56,7 +56,7 @@
     </div>
   </footer>
 
-  <!-- Native Clean Accordion, 2x2 Trajectory Grid & Uniform Section Spacing Styles -->
+  <!-- Site-Wide Uniform Layout, Card Geometry, 2x2 Trajectory Grid & Accordion Styles -->
   <style id="dg-unified-faq-styles">
     .dg-faq-item summary::-webkit-details-marker {
       display: none;
@@ -81,6 +81,21 @@
         grid-template-columns: minmax(0, 1fr) !important;
       }
     }
+
+    /* Uniform max-w-7xl alignment across all pages inside <main> */
+    main > section,
+    main > div[class*="max-w-"] {
+      max-width: 80rem !important;
+      width: 100% !important;
+      margin-left: auto !important;
+      margin-right: auto !important;
+    }
+
+    /* Uniform 20px (1.25rem) vertical gap between stacked sections on all pages */
+    main > section + section,
+    main > div[class*="max-w-"] + section,
+    main > section + div[class*="max-w-"],
+    main > div[class*="max-w-"] + div[class*="max-w-"],
     #dg-format-videos-section,
     #dg-growth-chart-section,
     #dg-daily-history-section,
@@ -90,6 +105,13 @@
       padding-bottom: 0 !important;
       margin-top: 1.25rem !important;
       margin-bottom: 0 !important;
+    }
+
+    /* Consistent 24px (1.5rem) rounded corners on major outer cards across all pages */
+    main section > div.rounded-2xl,
+    main > div[class*="max-w-"] > div.rounded-2xl,
+    main > div.rounded-2xl {
+      border-radius: 1.5rem !important;
     }
   </style>
 
@@ -442,7 +464,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Master Theme Toggle Engine + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ + Exact max-w-7xl Section Alignment -->
+  <!-- Master Theme Toggle Engine + Site-Wide Uniform Layout Normalizer + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger + Unified FAQ -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -654,7 +676,7 @@
         }
       }
 
-      // Standardizes outer section wrapper geometry to exact `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` matching header, hero & footer
+      // Standardizes outer section wrapper geometry to exact `max-w-7xl mx-auto px-4 sm:px-6 lg:px-8` matching header & footer
       function applyStandardContainerGeometry(wrapperEl) {
         if (!wrapperEl) return;
         wrapperEl.style.removeProperty('max-width');
@@ -663,29 +685,50 @@
         wrapperEl.classList.add('max-w-7xl', 'w-full', 'mx-auto', 'px-4', 'sm:px-6', 'lg:px-8');
       }
 
-      // Ensures static homepage FAQ ("Frequently asked questions") aligns identically with the rest of the homepage cards
-      function alignStaticHomepageFaqSection() {
+      // Normalizes all pages inside <main> to a uniform max-w-7xl container width & consistent card geometry
+      function normalizeAllPagesUniformLook() {
         var mainEl = document.querySelector('main');
-        if (!mainEl || lastAuditData) return;
+        if (!mainEl) return;
 
-        var headings = mainEl.querySelectorAll('h2, h3');
-        for (var i = 0; i < headings.length; i++) {
-          var h = headings[i];
-          if (h.closest('#dg-unified-faq-wrapper')) continue;
-          if (/Frequently\s+asked\s+questions/i.test((h.textContent || '').trim())) {
-            var card = h.closest('section') || h.closest('div[class*="rounded-"]') || h.parentElement;
-            if (card && card !== mainEl) {
-              var outer = (card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1 && !card.parentElement.querySelector('input'))
-                ? card.parentElement
-                : card;
-              applyStandardContainerGeometry(outer);
-              outer.style.marginTop = '1.25rem';
-              if (card !== outer) {
-                card.style.removeProperty('max-width');
-                card.style.width = '100%';
+        // Standardize any narrow max-w-4xl / max-w-5xl / max-w-6xl top-level containers across all pages
+        mainEl.querySelectorAll('.max-w-4xl, .max-w-5xl, .max-w-6xl').forEach(function (el) {
+          // Do not widen compact login/signup auth cards
+          if (el.querySelector('input[type="password"]')) return;
+          el.classList.remove('max-w-4xl', 'max-w-5xl', 'max-w-6xl');
+          el.classList.add('max-w-7xl');
+        });
+
+        // Ensure direct children of <main> have matching horizontal container padding
+        Array.prototype.forEach.call(mainEl.children, function (child) {
+          if (child.tagName === 'SCRIPT' || child.tagName === 'STYLE') return;
+          if (child.querySelector('input[type="password"]')) return;
+          var cls = child.className || '';
+          if (cls.indexOf('max-w-7xl') !== -1 && cls.indexOf('px-') === -1) {
+            child.classList.add('px-4', 'sm:px-6', 'lg:px-8');
+          }
+        });
+
+        // Align static homepage "Frequently asked questions" card when no channel audit is active
+        if (!lastAuditData) {
+          var headings = mainEl.querySelectorAll('h2, h3');
+          for (var i = 0; i < headings.length; i++) {
+            var h = headings[i];
+            if (h.closest('#dg-unified-faq-wrapper')) continue;
+            if (/Frequently\s+asked\s+questions/i.test((h.textContent || '').trim())) {
+              var card = h.closest('section') || h.closest('div[class*="rounded-"]') || h.parentElement;
+              if (card && card !== mainEl) {
+                var outer = (card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1 && !card.parentElement.querySelector('input'))
+                  ? card.parentElement
+                  : card;
+                applyStandardContainerGeometry(outer);
+                outer.style.marginTop = '1.25rem';
+                if (card !== outer) {
+                  card.style.removeProperty('max-width');
+                  card.style.width = '100%';
+                }
               }
+              break;
             }
-            break;
           }
         }
       }
@@ -1417,7 +1460,7 @@
         return null;
       }
 
-      // Enforces exact vertical order at the bottom of <main> with uniform max-w-7xl alignment
+      // Enforces exact vertical order at the bottom of <main> with dedicated max-w-7xl padded section wrappers
       function enforceSectionOrderAndBottomCards() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
@@ -1434,37 +1477,46 @@
           }
         });
 
-        if (fmtEl && fmtEl.previousElementSibling) {
-          var prevWrapper = fmtEl.previousElementSibling;
-          prevWrapper.style.paddingBottom = '0';
-          prevWrapper.style.marginBottom = '0';
-          prevWrapper.querySelectorAll('div, section').forEach(function (node) {
-            if (node.children.length === 0 && !(node.textContent || '').trim() && node.id !== 'google_translate_element' && !node.querySelector('canvas, img, svg, input')) {
-              node.style.display = 'none';
-            }
-          });
-        }
-
         var popularCard = findStandaloneStaticCard(mainEl, /Popular\s+YouTube\s+Channels\s+to\s+Inspect/i);
         var howCard     = findStandaloneStaticCard(mainEl, /How\s+dginfotech\.ai\s+Audits\s+YouTube\s+Channels/i);
 
-        [popularCard, howCard].forEach(function (card) {
-          if (card) {
-            var wrapper = (card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1 && !card.parentElement.querySelector('input'))
-              ? card.parentElement
-              : card;
-            wrapper.classList.add('dg-bottom-static-section');
-            applyStandardContainerGeometry(wrapper);
-            if (card !== wrapper) {
-              card.style.removeProperty('max-width');
-              card.style.width = '100%';
+        [
+          { key: 'popular', card: popularCard },
+          { key: 'how',     card: howCard }
+        ].forEach(function (item) {
+          var card = item.card;
+          if (!card) return;
+
+          // Ensure each relocated static block sits inside a dedicated outer <section class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+          // so its horizontal margins & card width match every other section identically
+          var wrapperId = 'dg-bottom-static-' + item.key;
+          var wrapper = document.getElementById(wrapperId);
+          if (!wrapper) {
+            if (card.parentElement && card.parentElement !== mainEl && card.parentElement.children.length === 1 && !card.parentElement.querySelector('input')) {
+              wrapper = card.parentElement;
+              wrapper.id = wrapperId;
+            } else {
+              wrapper = document.createElement('section');
+              wrapper.id = wrapperId;
+              wrapper.appendChild(card);
             }
+          }
+
+          wrapper.classList.add('dg-bottom-static-section');
+          applyStandardContainerGeometry(wrapper);
+
+          if (card !== wrapper) {
+            card.style.removeProperty('max-width');
+            card.style.removeProperty('margin-left');
+            card.style.removeProperty('margin-right');
+            card.style.width = '100%';
             if (card.className && card.className.indexOf('rounded-') !== -1) {
               card.style.paddingTop = '1.75rem';
               card.style.paddingBottom = '1.75rem';
             }
-            mainEl.appendChild(wrapper);
           }
+
+          mainEl.appendChild(wrapper);
         });
       }
 
@@ -1473,7 +1525,7 @@
         isSyncingDom = true;
         try {
           enforceTwoByTwoTrajectoryGrid();
-          alignStaticHomepageFaqSection();
+          normalizeAllPagesUniformLook();
 
           var gradeMap = {
             'A+': 'Elite Momentum',
@@ -1563,12 +1615,12 @@
 
       applyDgTheme(getSavedTheme());
       enforceTwoByTwoTrajectoryGrid();
-      alignStaticHomepageFaqSection();
+      normalizeAllPagesUniformLook();
 
       window.addEventListener('resize', function () {
         enforceTwoByTwoTrajectoryGrid();
-        alignStaticHomepageFaqSection();
-        ['dg-format-videos-section', 'dg-growth-chart-section', 'dg-daily-history-section', 'dg-unified-faq-wrapper'].forEach(function (id) {
+        normalizeAllPagesUniformLook();
+        ['dg-format-videos-section', 'dg-growth-chart-section', 'dg-daily-history-section', 'dg-unified-faq-wrapper', 'dg-bottom-static-popular', 'dg-bottom-static-how'].forEach(function (id) {
           var el = document.getElementById(id);
           if (el) applyStandardContainerGeometry(el);
         });
@@ -1593,7 +1645,7 @@
       document.addEventListener('DOMContentLoaded', function () {
         applyDgTheme(getSavedTheme());
         enforceTwoByTwoTrajectoryGrid();
-        alignStaticHomepageFaqSection();
+        normalizeAllPagesUniformLook();
         syncAuditUiSafely(lastAuditData);
         setTimeout(autoTriggerChannelFromPath, 120);
       });
