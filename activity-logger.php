@@ -166,7 +166,7 @@ function fetchGeoJson(string $url): ?array
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 2,
+            CURLOPT_TIMEOUT        => 1,
             CURLOPT_CONNECTTIMEOUT => 1,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_USERAGENT      => 'dginfotech-geo/1.1',
@@ -183,7 +183,7 @@ function fetchGeoJson(string $url): ?array
 
     $ctx = stream_context_create([
         'http' => [
-            'timeout' => 2,
+            'timeout' => 1,
             'header'  => "User-Agent: dginfotech-geo/1.1\r\n",
         ],
     ]);
@@ -230,7 +230,7 @@ function resolveIpGeolocation(PDO $pdo, string $ip, bool $useServerHeaders = tru
 
     $headerCc     = $useServerHeaders ? strtoupper(trim((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? $_SERVER['GEOIP_COUNTRY_CODE'] ?? ''))) : '';
     $headerCtry   = $useServerHeaders ? trim((string)($_SERVER['GEOIP_COUNTRY_NAME'] ?? '')) : '';
-    $headerRegion = $useServerHeaders ? trim((string)($_SERVER['HTTP_CF_REGION'] ?? $_SERVER['GEOIP_REGION_NAME'] ?? '')) : '';
+    $headerRegion = $useServerHeaders ? trim((string)($_SERVER['GEOIP_REGION_NAME'] ?? '')) : '';
     $headerCity   = $useServerHeaders ? trim((string)($_SERVER['HTTP_CF_IPCITY'] ?? $_SERVER['GEOIP_CITY'] ?? '')) : '';
 
     if ($headerCc === 'XX' or $headerCc === 'T1') {
@@ -439,7 +439,7 @@ function backfillMissingGeoLocations(PDO $pdo): void
                   OR country_name = ''
                   OR country_name = 'Unknown'
               )
-            LIMIT 15
+            LIMIT 3
         ")->fetchAll(PDO::FETCH_COLUMN);
 
         if (!$ips) {

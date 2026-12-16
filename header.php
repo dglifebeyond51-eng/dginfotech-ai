@@ -35,7 +35,7 @@ $seoCatalog = [
         'description' => 'Audit any YouTube channel with live YouTube Data API v3 metrics, 1–5 year subscriber projections, viral outlier detection, SEO scores, and RPM earnings.',
         'robots' => 'index, follow',
     ],
-'/methodology' => [
+    '/methodology' => [
         'title' => 'Analytics Methodology, RPM Formulas & Data Sources | dginfotech.ai',
         'description' => 'Transparent documentation of dginfotech.ai YouTube Data API v3 metrics, median outlier math, blended RPM models, and 100-point SEO scoring.',
         'robots' => 'index, follow',
@@ -135,37 +135,50 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="<?= htmlspecialchars($meta['robots'], ENT_QUOTES, 'UTF-8') ?>">
 
-<!-- Google AdSense Verification & Auto Ads Script -->
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6513564655456426"
-       crossorigin="anonymous"></script>
-
-  <!-- Instant Zero-Flash Theme Hydrator (Runs synchronously before Tailwind or body paint) -->
+  <!-- Immediate Pre-Paint Theme Sync (Prevents Dark Flash in Light Mode) -->
   <script>
     (function () {
-      var keys = ['dg_theme', 'theme', 'color-theme'];
-      var mode = null;
-      for (var i = 0; i < keys.length; i++) {
-        try {
+      try {
+        var keys = ['dg_theme', 'theme', 'color-theme'];
+        var saved = null;
+        for (var i = 0; i < keys.length; i++) {
           var v = localStorage.getItem(keys[i]);
-          if (v === 'light' || v === 'dark') { mode = v; break; }
-        } catch (e) {}
-      }
-      var html = document.documentElement;
-      if (mode === 'light') {
-        html.classList.remove('dark');
-        html.classList.add('light', 'light-theme');
-        html.setAttribute('data-theme', 'light');
-        html.style.backgroundColor = '#f8fafc';
-        html.style.colorScheme = 'light';
-      } else {
-        html.classList.remove('light', 'light-theme');
-        html.classList.add('dark');
-        html.setAttribute('data-theme', 'dark');
-        html.style.backgroundColor = '#090d16';
-        html.style.colorScheme = 'dark';
-      }
+          if (v === 'light' || v === 'dark') { saved = v; break; }
+        }
+        var html = document.documentElement;
+        if (saved === 'light') {
+          html.classList.remove('dark');
+          html.classList.add('light', 'light-theme');
+          html.setAttribute('data-theme', 'light');
+          html.style.backgroundColor = '#f8fafc';
+          html.style.colorScheme = 'light';
+        } else {
+          html.classList.remove('light', 'light-theme');
+          html.classList.add('dark');
+          html.setAttribute('data-theme', 'dark');
+          html.style.backgroundColor = '#090d16';
+          html.style.colorScheme = 'dark';
+        }
+      } catch (e) {}
     })();
   </script>
+  <style id="dg-prepaint-light-base">
+    html.light, html.light body, html.light-theme, html.light-theme body, html[data-theme="light"], html[data-theme="light"] body {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    html.light [class*="bg-slate-950"], html.light [class*="bg-slate-900"],
+    html.light-theme [class*="bg-slate-950"], html.light-theme [class*="bg-slate-900"],
+    html[data-theme="light"] [class*="bg-slate-950"], html[data-theme="light"] [class*="bg-slate-900"] {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      color: #0f172a !important;
+    }
+  </style>
+
+  <!-- Google AdSense Verification & Auto Ads Script -->
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6513564655456426"
+       crossorigin="anonymous"></script>
 
   <?php
   $hasChannelHead = false;
@@ -187,7 +200,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
   <?php endif; ?>
 
-<!-- Static + Dynamic Branded DG Favicons (Works on /, /channel/@handle, and all subpages) -->
+  <!-- Static + Dynamic Branded DG Favicons (Works on /, /channel/@handle, and all subpages) -->
   <?php $staticFavVer = @filemtime(__DIR__ . '/favicon.png') ?: '10'; ?>
   <link rel="icon" href="/favicon.ico?v=<?= $staticFavVer ?>" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=<?= $staticFavVer ?>">
@@ -227,7 +240,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   }
   </script>
 
-<?php if (file_exists(__DIR__ . '/assets/app.css')): ?>
+  <?php if (file_exists(__DIR__ . '/assets/app.css')): ?>
     <link rel="stylesheet" href="/assets/app.css?v=<?= filemtime(__DIR__ . '/assets/app.css') ?>">
   <?php else: ?>
     <script src="https://cdn.tailwindcss.com"></script>
