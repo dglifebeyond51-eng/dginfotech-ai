@@ -1,5 +1,5 @@
 <?php
-// activity-logger.php — Unified Guest + Member Activity, Geolocation, Device & Error Telemetry Logger
+// activity-logger.php — Unified Guest + Member Activity, Cached Multi-Tier Geolocation (IPv4/IPv6), Historical Backfill, Device & Error Telemetry Logger
 require_once __DIR__ . '/db.php';
 
 function ensureAdminSchema(PDO $pdo): void
@@ -35,7 +35,20 @@ function ensureAdminSchema(PDO $pdo): void
             INDEX idx_visitor_type (visitor_type),
             INDEX idx_user_id (user_id),
             INDEX idx_action_type (action_type),
-            INDEX idx_created_at (created_at)
+            INDEX idx_created_at (created_at),
+            INDEX idx_ip_address (ip_address)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS ip_geo_cache (
+            ip_address VARCHAR(64) PRIMARY KEY,
+            country_code VARCHAR(8) NOT NULL DEFAULT '',
+            country_name VARCHAR(100) NOT NULL DEFAULT '',
+            region_name VARCHAR(100) NOT NULL DEFAULT '',
+            city_name VARCHAR(100) NOT NULL DEFAULT '',
+            isp_name VARCHAR(160) NOT NULL DEFAULT '',
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
 
@@ -104,16 +117,329 @@ function parseDeviceInfo(string $ua): string
 
 function getClientIpAddress(): string
 {
-    foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_FORWARDED_FOR', 'HTTP_X_REAL_IP', 'REMOTE_ADDR'] as $key) {
+    foreach (['HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP', 'HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'] as $key) {
         if (!empty($_SERVER[$key])) {
             $parts = explode(',', (string)$_SERVER[$key]);
-            $ip = trim($parts[0]);
-            if (filter_var($ip, FILTER_VALIDATE_IP)) {
-                return $ip;
+            foreach ($parts as $raw) {
+                $ip = trim($raw);
+                if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+                    return $ip;
+                }
             }
         }
     }
-    return '';
+    $fallback = trim((string)($_SERVER['REMOTE_ADDR'] ?? ''));
+    return filter_var($fallback, FILTER_VALIDATE_IP) ? $fallback : '';
+}
+
+function fetchGeoJson(string $url): ?array
+{
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 2,
+            CURLOPT_CONNECTTIMEOUT => 1,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_USERAGENT      => 'dginfotech-geo/1.1',
+        ]);
+        $body = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($code === 200 and is_string($body) and $body !== '') {
+            $decoded = json_decode($body, true);
+            return is_array($decoded) ? $decoded : null;
+        }
+        return null;
+    }
+
+    $ctx = stream_context_create([
+        'http' => [
+            'timeout' => 2,
+            'header'  => "User-Agent: dginfotech-geo/1.1\r\n",
+        ],
+    ]);
+    $body = @file_get_contents($url, false, $ctx);
+    $decoded = is_string($body) ? json_decode($body, true) : null;
+    return is_array($decoded) ? $decoded : null;
+}
+
+function countryCodeToName(string $code): string
+{
+    static $map = [
+        'IN' => 'India',
+        'US' => 'United States',
+        'GB' => 'United Kingdom',
+        'CA' => 'Canada',
+        'AU' => 'Australia',
+        'AE' => 'United Arab Emirates',
+        'DE' => 'Germany',
+        'FR' => 'France',
+        'SG' => 'Singapore',
+        'NL' => 'Netherlands',
+        'JP' => 'Japan',
+        'BR' => 'Brazil',
+    ];
+    $upper = strtoupper(trim($code));
+    if ($upper === '' or $upper === 'XX' or $upper === 'T1') {
+        return '';
+    }
+    if (isset($map[$upper])) {
+        return $map[$upper];
+    }
+    if (class_exists('Locale')) {
+        $name = Locale::getDisplayRegion('-' . $upper, 'en');
+        if (is_string($name) and $name !== '' and strtoupper($name) !== $upper) {
+            return $name;
+        }
+    }
+    return $upper;
+}
+
+function resolveIpGeolocation(PDO $pdo, string $ip, bool $useServerHeaders = true): array
+{
+    static $memCache = [];
+
+    $headerCc     = $useServerHeaders ? strtoupper(trim((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? $_SERVER['GEOIP_COUNTRY_CODE'] ?? ''))) : '';
+    $headerCtry   = $useServerHeaders ? trim((string)($_SERVER['GEOIP_COUNTRY_NAME'] ?? '')) : '';
+    $headerRegion = $useServerHeaders ? trim((string)($_SERVER['HTTP_CF_REGION'] ?? $_SERVER['GEOIP_REGION_NAME'] ?? '')) : '';
+    $headerCity   = $useServerHeaders ? trim((string)($_SERVER['HTTP_CF_IPCITY'] ?? $_SERVER['GEOIP_CITY'] ?? '')) : '';
+
+    if ($headerCc === 'XX' or $headerCc === 'T1') {
+        $headerCc = '';
+    }
+    if ($headerCtry === '' and $headerCc !== '') {
+        $headerCtry = countryCodeToName($headerCc);
+    }
+
+    if ($ip === '' or !filter_var($ip, FILTER_VALIDATE_IP)) {
+        return [
+            'country_code' => substr($headerCc, 0, 8),
+            'country_name' => substr($headerCtry, 0, 100),
+            'region_name'  => substr($headerRegion, 0, 100),
+            'city_name'    => substr($headerCity, 0, 100),
+            'isp_name'     => '',
+        ];
+    }
+
+    if (isset($memCache[$ip])) {
+        return $memCache[$ip];
+    }
+
+    // Identify Hostinger internal/server IPv6 block (2a02:4780::/32)
+    if (stripos($ip, '2a02:4780:') === 0) {
+        $res = [
+            'country_code' => 'IN',
+            'country_name' => 'India',
+            'region_name'  => 'Maharashtra',
+            'city_name'    => 'Mumbai (Hostinger Edge)',
+            'isp_name'     => 'Hostinger International Ltd',
+        ];
+        $memCache[$ip] = $res;
+        return $res;
+    }
+
+    // 1. Check 30-day MySQL ip_geo_cache
+    try {
+        $cStmt = $pdo->prepare("
+            SELECT country_code, country_name, region_name, city_name, isp_name
+            FROM ip_geo_cache
+            WHERE ip_address = ?
+              AND updated_at >= (NOW() - INTERVAL 30 DAY)
+            LIMIT 1
+        ");
+        $cStmt->execute([$ip]);
+        $cached = $cStmt->fetch(PDO::FETCH_ASSOC);
+        if ($cached and ($cached['city_name'] !== '' or $cached['country_name'] !== '')) {
+            $res = [
+                'country_code' => substr((string)$cached['country_code'], 0, 8),
+                'country_name' => substr((string)$cached['country_name'], 0, 100),
+                'region_name'  => substr((string)$cached['region_name'], 0, 100),
+                'city_name'    => substr((string)$cached['city_name'], 0, 100),
+                'isp_name'     => substr((string)$cached['isp_name'], 0, 160),
+            ];
+            $memCache[$ip] = $res;
+            return $res;
+        }
+    } catch (Throwable $e) {}
+
+    // 2. If server headers already provide full city + country, cache and return immediately
+    if ($headerCity !== '' and $headerCtry !== '') {
+        $res = [
+            'country_code' => substr($headerCc, 0, 8),
+            'country_name' => substr($headerCtry, 0, 100),
+            'region_name'  => substr($headerRegion, 0, 100),
+            'city_name'    => substr($headerCity, 0, 100),
+            'isp_name'     => '',
+        ];
+        saveIpGeoCache($pdo, $ip, $res);
+        $memCache[$ip] = $res;
+        return $res;
+    }
+
+    // 3. Multi-tier external GeoIP lookup (IPv4 + IPv6)
+    $resolved = null;
+
+    // Tier 1: ipwho.is (HTTPS, supports IPv4 & IPv6, returns city, region, country, ISP)
+    $d1 = fetchGeoJson('https://ipwho.is/' . rawurlencode($ip));
+    if (is_array($d1) and !empty($d1['success']) and !empty($d1['country'])) {
+        $cc     = strtoupper(trim((string)($d1['country_code'] ?? $headerCc)));
+        $ctry   = trim((string)($d1['country'] ?? $headerCtry));
+        $region = trim((string)($d1['region'] ?? $headerRegion));
+        $city   = trim((string)($d1['city'] ?? $headerCity));
+        $isp    = trim((string)($d1['connection']['isp'] ?? ($d1['connection']['org'] ?? '')));
+        $resolved = [
+            'country_code' => substr($cc, 0, 8),
+            'country_name' => substr($ctry !== '' ? $ctry : countryCodeToName($cc), 0, 100),
+            'region_name'  => substr($region, 0, 100),
+            'city_name'    => substr($city, 0, 100),
+            'isp_name'     => substr($isp, 0, 160),
+        ];
+    }
+
+    // Tier 2: ipapi.co fallback
+    if (!$resolved) {
+        $d2 = fetchGeoJson('https://ipapi.co/' . rawurlencode($ip) . '/json/');
+        if (is_array($d2) and empty($d2['error']) and !empty($d2['country_name'])) {
+            $cc     = strtoupper(trim((string)($d2['country_code'] ?? $headerCc)));
+            $ctry   = trim((string)($d2['country_name'] ?? $headerCtry));
+            $region = trim((string)($d2['region'] ?? $headerRegion));
+            $city   = trim((string)($d2['city'] ?? $headerCity));
+            $isp    = trim((string)($d2['org'] ?? ''));
+            $resolved = [
+                'country_code' => substr($cc, 0, 8),
+                'country_name' => substr($ctry !== '' ? $ctry : countryCodeToName($cc), 0, 100),
+                'region_name'  => substr($region, 0, 100),
+                'city_name'    => substr($city, 0, 100),
+                'isp_name'     => substr($isp, 0, 160),
+            ];
+        }
+    }
+
+    // Tier 3: ip-api.com fallback
+    if (!$resolved) {
+        $d3 = fetchGeoJson('http://ip-api.com/json/' . rawurlencode($ip) . '?fields=status,country,countryCode,regionName,city,isp');
+        if (is_array($d3) and ($d3['status'] ?? '') === 'success') {
+            $cc     = strtoupper(trim((string)($d3['countryCode'] ?? $headerCc)));
+            $ctry   = trim((string)($d3['country'] ?? $headerCtry));
+            $region = trim((string)($d3['regionName'] ?? $headerRegion));
+            $city   = trim((string)($d3['city'] ?? $headerCity));
+            $isp    = trim((string)($d3['isp'] ?? ''));
+            $resolved = [
+                'country_code' => substr($cc, 0, 8),
+                'country_name' => substr($ctry !== '' ? $ctry : countryCodeToName($cc), 0, 100),
+                'region_name'  => substr($region, 0, 100),
+                'city_name'    => substr($city, 0, 100),
+                'isp_name'     => substr($isp, 0, 160),
+            ];
+        }
+    }
+
+    if (!$resolved) {
+        $resolved = [
+            'country_code' => substr($headerCc, 0, 8),
+            'country_name' => substr($headerCtry, 0, 100),
+            'region_name'  => substr($headerRegion, 0, 100),
+            'city_name'    => substr($headerCity, 0, 100),
+            'isp_name'     => '',
+        ];
+    }
+
+    if ($resolved['city_name'] !== '' or $resolved['country_name'] !== '') {
+        saveIpGeoCache($pdo, $ip, $resolved);
+    }
+
+    $memCache[$ip] = $resolved;
+    return $resolved;
+}
+
+function saveIpGeoCache(PDO $pdo, string $ip, array $geo): void
+{
+    try {
+        $stmt = $pdo->prepare("
+            INSERT INTO ip_geo_cache (ip_address, country_code, country_name, region_name, city_name, isp_name)
+            VALUES (?, ?, ?, ?, ?, ?)
+            ON DUPLICATE KEY UPDATE
+                country_code = VALUES(country_code),
+                country_name = VALUES(country_name),
+                region_name  = VALUES(region_name),
+                city_name    = VALUES(city_name),
+                isp_name     = VALUES(isp_name),
+                updated_at   = CURRENT_TIMESTAMP
+        ");
+        $stmt->execute([
+            $ip,
+            $geo['country_code'] ?? '',
+            $geo['country_name'] ?? '',
+            $geo['region_name'] ?? '',
+            $geo['city_name'] ?? '',
+            $geo['isp_name'] ?? '',
+        ]);
+    } catch (Throwable $e) {}
+}
+
+function backfillMissingGeoLocations(PDO $pdo): void
+{
+    $lockFile = sys_get_temp_dir() . '/dg_geo_backfill.lock';
+    if (file_exists($lockFile) and (time() - (int)@filemtime($lockFile)) < 300) {
+        return;
+    }
+    @touch($lockFile);
+
+    try {
+        $ips = $pdo->query("
+            SELECT DISTINCT ip_address
+            FROM user_activity_logs
+            WHERE ip_address <> ''
+              AND (
+                  city_name = ''
+                  OR city_name = 'Unknown City'
+                  OR city_name = 'Unknown Location'
+                  OR country_name = ''
+                  OR country_name = 'Unknown'
+              )
+            LIMIT 15
+        ")->fetchAll(PDO::FETCH_COLUMN);
+
+        if (!$ips) {
+            return;
+        }
+
+        $upd = $pdo->prepare("
+            UPDATE user_activity_logs
+            SET country_code = CASE WHEN ? <> '' THEN ? ELSE country_code END,
+                country_name = CASE WHEN ? <> '' THEN ? ELSE country_name END,
+                region_name  = CASE WHEN ? <> '' THEN ? ELSE region_name END,
+                city_name    = CASE WHEN ? <> '' THEN ? ELSE city_name END,
+                isp_name     = CASE WHEN ? <> '' THEN ? ELSE isp_name END
+            WHERE ip_address = ?
+              AND (
+                  city_name = ''
+                  OR city_name = 'Unknown City'
+                  OR city_name = 'Unknown Location'
+                  OR country_name = ''
+                  OR country_name = 'Unknown'
+              )
+        ");
+
+        foreach ($ips as $ip) {
+            $ip = trim((string)$ip);
+            if ($ip === '') {
+                continue;
+            }
+            $geo = resolveIpGeolocation($pdo, $ip, false);
+            if (($geo['city_name'] ?? '') !== '' or ($geo['country_name'] ?? '') !== '') {
+                $upd->execute([
+                    $geo['country_code'], $geo['country_code'],
+                    $geo['country_name'], $geo['country_name'],
+                    $geo['region_name'],  $geo['region_name'],
+                    $geo['city_name'],    $geo['city_name'],
+                    $geo['isp_name'],     $geo['isp_name'],
+                    $ip,
+                ]);
+            }
+        }
+    } catch (Throwable $e) {}
 }
 
 function logUserActivity(string $actionType, string $pagePath = '/', string $detail = '', ?array $user = null, array $extra = []): void
@@ -137,22 +463,27 @@ function logUserActivity(string $actionType, string $pagePath = '/', string $det
         $deviceInfo  = parseDeviceInfo($ua);
         $referrer    = substr((string)($_SERVER['HTTP_REFERER'] ?? ''), 0, 250);
 
-        $countryCode = strtoupper(substr((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? $_SERVER['GEOIP_COUNTRY_CODE'] ?? ''), 0, 8));
-        $countryName = substr((string)($_SERVER['GEOIP_COUNTRY_NAME'] ?? ($countryCode === 'IN' ? 'India' : $countryCode)), 0, 100);
-        $regionName  = substr((string)($_SERVER['HTTP_CF_REGION'] ?? $_SERVER['GEOIP_REGION_NAME'] ?? ''), 0, 100);
-        $cityName    = substr((string)($_SERVER['HTTP_CF_IPCITY'] ?? $_SERVER['GEOIP_CITY'] ?? ''), 0, 100);
-        $ispName     = '';
+        $geo         = resolveIpGeolocation($pdo, $ip, true);
+        $countryCode = $geo['country_code'];
+        $countryName = $geo['country_name'];
+        $regionName  = $geo['region_name'];
+        $cityName    = $geo['city_name'];
+        $ispName     = $geo['isp_name'];
 
         $contextPayload = array_merge([
-            'visitor_uid' => $visitorUid,
+            'visitor_uid'  => $visitorUid,
             'visitor_type' => $visitorType,
-            'action_type' => $actionType,
-            'page_path' => $pagePath,
-            'detail' => $detail,
-            'ip' => $ip,
-            'device' => $deviceInfo,
-            'referrer' => $referrer,
-            'timestamp' => gmdate('c'),
+            'action_type'  => $actionType,
+            'page_path'    => $pagePath,
+            'detail'       => $detail,
+            'ip'           => $ip,
+            'country'      => $countryName,
+            'region'       => $regionName,
+            'city'         => $cityName,
+            'isp'          => $ispName,
+            'device'       => $deviceInfo,
+            'referrer'     => $referrer,
+            'timestamp'    => gmdate('c'),
         ], $extra);
 
         $stmt = $pdo->prepare("
@@ -180,6 +511,9 @@ function logUserActivity(string $actionType, string $pagePath = '/', string $det
             $ip,
             json_encode($contextPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ]);
+
+        // Progressively resolve any legacy Unknown City / Unknown Location rows in batches
+        backfillMissingGeoLocations($pdo);
     } catch (Throwable $e) {
         // Never break frontend rendering if logging fails
     }
