@@ -178,17 +178,14 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
   <?php endif; ?>
 
-  <!-- Branded DG Favicons & App Icons (Inline SVG + PNG endpoint for Safari & modern browsers) -->
-  <link rel="icon" type="image/svg+xml" href="<?= $svgFaviconDataUri ?>">
+<!-- Branded DG Favicons & App Icons (PNG first for Safari root tab + SVG for modern browsers) -->
   <?php if (file_exists(__DIR__ . '/favicon.php')): ?>
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon.php?size=32&v=<?= $faviconVer ?>">
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon.php?size=192&v=<?= $faviconVer ?>">
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon.php?size=180&v=<?= $faviconVer ?>">
-    <link rel="shortcut icon" href="/favicon.php?size=32&v=<?= $faviconVer ?>">
-  <?php else: ?>
-    <link rel="apple-touch-icon" href="<?= $svgFaviconDataUri ?>">
-    <link rel="shortcut icon" href="<?= $svgFaviconDataUri ?>">
+    <link rel="shortcut icon" type="image/png" href="/favicon.php?size=32&v=<?= $faviconVer ?>">
   <?php endif; ?>
+  <link rel="icon" type="image/svg+xml" href="<?= $svgFaviconDataUri ?>">
   <meta name="theme-color" id="meta-theme-color" content="#090d16">
 
   <!-- Structured Data (WebSite + SoftwareApplication) -->

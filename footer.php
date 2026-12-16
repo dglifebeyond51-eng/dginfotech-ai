@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer (Matching Header Logo Lockup), Single-Source Theme Engine (Zero Double-Toggle Bug), High-Contrast Table/Card Buttons, Compare Page Quick Matchup Injection (@lifebeyond51 vs @dgbhaktideep), Unified FAQ & Layout System
+// footer.php — Global Footer (Matching Header Logo Lockup), 2x2 Milestone & Trajectory Grids, High-Contrast Dual-Theme Buttons & Badges, Single-Source Theme Engine, Compare Quick Matchup (@lifebeyond51 vs @dgbhaktideep), Unified FAQ & Layout System
 ?>
   </main>
 
@@ -259,7 +259,7 @@
       border-radius: 1.5rem !important;
     }
 
-    /* 8. High-Contrast Dual-Theme Button System (Works inside cards, headers & tables in BOTH Dark and Light modes) */
+    /* 8. High-Contrast Dual-Theme Primary Buttons (Covers bg-indigo-600, bg-indigo-500, from-indigo-*, bg-violet-*, and table action buttons like "Audit & RPM") */
     .dg-brand-badge,
     header a[href="/"] > span:first-child,
     footer a[href="/"] > span:first-child {
@@ -270,49 +270,56 @@
 
     a[class*="bg-indigo-600"],
     button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]),
-    a[class*="from-indigo-600"],
-    button[class*="from-indigo-600"],
-    a[class*="bg-violet-600"],
-    button[class*="bg-violet-600"],
+    a[class*="bg-indigo-500"],
+    button[class*="bg-indigo-500"]:not([data-lang]):not([data-locale]),
+    a[class*="from-indigo-"],
+    button[class*="from-indigo-"],
+    a[class*="bg-violet-"],
+    button[class*="bg-violet-"],
     table a[class*="bg-indigo-"],
     table button[class*="bg-indigo-"],
-    html.light a[class*="bg-indigo-600"],
-    html.light button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]),
-    html.light a[class*="from-indigo-600"],
-    html.light button[class*="from-indigo-600"],
+    table td a[class*="rounded-"],
+    html.light a[class*="bg-indigo-"],
+    html.light button[class*="bg-indigo-"]:not([data-lang]):not([data-locale]),
+    html.light a[class*="from-indigo-"],
+    html.light button[class*="from-indigo-"],
     html.light table a[class*="bg-indigo-"],
     html.light table button[class*="bg-indigo-"],
-    html.light-theme a[class*="bg-indigo-600"],
-    html.light-theme button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]),
+    html.light table td a[class*="rounded-"],
+    html.light-theme a[class*="bg-indigo-"],
+    html.light-theme button[class*="bg-indigo-"]:not([data-lang]):not([data-locale]),
     html.light-theme table a[class*="bg-indigo-"],
-    html.light-theme table button[class*="bg-indigo-"] {
+    html.light-theme table button[class*="bg-indigo-"],
+    html.light-theme table td a[class*="rounded-"] {
       background-image: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%) !important;
       background-color: #4f46e5 !important;
       color: #ffffff !important;
       border: 1px solid rgba(255, 255, 255, 0.16) !important;
-      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.42) !important;
+      box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.38) !important;
       font-weight: 700 !important;
       transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease !important;
     }
 
-    a[class*="bg-indigo-600"]:hover,
-    button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]):hover,
-    a[class*="from-indigo-600"]:hover,
-    button[class*="from-indigo-600"]:hover,
+    a[class*="bg-indigo-"]:hover,
+    button[class*="bg-indigo-"]:not([data-lang]):not([data-locale]):hover,
+    a[class*="from-indigo-"]:hover,
+    button[class*="from-indigo-"]:hover,
     table a[class*="bg-indigo-"]:hover,
-    table button[class*="bg-indigo-"]:hover {
+    table button[class*="bg-indigo-"]:hover,
+    table td a[class*="rounded-"]:hover {
       filter: brightness(1.08) !important;
       transform: translateY(-1px) !important;
-      box-shadow: 0 10px 20px -4px rgba(79, 70, 229, 0.52) !important;
+      box-shadow: 0 10px 20px -4px rgba(79, 70, 229, 0.48) !important;
       color: #ffffff !important;
     }
 
-    a[class*="bg-indigo-600"] *,
-    button[class*="bg-indigo-600"]:not([data-lang]):not([data-locale]) *,
-    a[class*="from-indigo-600"] *,
-    button[class*="from-indigo-600"] *,
+    a[class*="bg-indigo-"] *,
+    button[class*="bg-indigo-"]:not([data-lang]):not([data-locale]) *,
+    a[class*="from-indigo-"] *,
+    button[class*="from-indigo-"] *,
     table a[class*="bg-indigo-"] *,
-    table button[class*="bg-indigo-"] * {
+    table button[class*="bg-indigo-"] *,
+    table td a[class*="rounded-"] * {
       color: #ffffff !important;
     }
   </style>
@@ -343,15 +350,15 @@
       color: #0f172a !important;
     }
 
-    html.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
-    html.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
-    html.light-theme header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]),
-    html.light-theme nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]) {
+    html.light header a:not([class*="bg-indigo-"]):not([class*="from-indigo-"]),
+    html.light nav a:not([class*="bg-indigo-"]):not([class*="from-indigo-"]),
+    html.light-theme header a:not([class*="bg-indigo-"]):not([class*="from-indigo-"]),
+    html.light-theme nav a:not([class*="bg-indigo-"]):not([class*="from-indigo-"]) {
       color: #1e293b !important;
     }
 
-    html.light header a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover,
-    html.light nav a:not([class*="bg-indigo-600"]):not([class*="from-indigo-600"]):hover {
+    html.light header a:not([class*="bg-indigo-"]):not([class*="from-indigo-"]):hover,
+    html.light nav a:not([class*="bg-indigo-"]):not([class*="from-indigo-"]):hover {
       color: #4f46e5 !important;
     }
 
@@ -491,16 +498,74 @@
       color: #0f172a !important;
     }
 
-    /* Crisp amber/yellow score contrast (e.g. 84/100) in Light Mode */
+    /* High-Contrast Amber/Yellow Text & Badges in Light Mode (Fixes 84/100 and /outliers-seo yellow badges) */
+    html.light .text-amber-200,
     html.light .text-amber-300,
     html.light .text-amber-400,
+    html.light .text-yellow-200,
     html.light .text-yellow-300,
     html.light .text-yellow-400,
+    html.light-theme .text-amber-200,
     html.light-theme .text-amber-300,
     html.light-theme .text-amber-400,
+    html.light-theme .text-yellow-200,
     html.light-theme .text-yellow-300,
     html.light-theme .text-yellow-400 {
-      color: #b45309 !important;
+      color: #92400e !important;
+    }
+
+    html.light [class*="bg-amber-500/"],
+    html.light [class*="bg-yellow-500/"],
+    html.light-theme [class*="bg-amber-500/"],
+    html.light-theme [class*="bg-yellow-500/"] {
+      background-color: #fef3c7 !important;
+      border-color: #f59e0b !important;
+      color: #92400e !important;
+    }
+
+    /* High-Contrast Purple, Pink & Rose Badges in Light Mode (Fixes /outliers-seo hero pill & Shorts badges) */
+    html.light .text-purple-200,
+    html.light .text-purple-300,
+    html.light .text-purple-400,
+    html.light .text-fuchsia-300,
+    html.light-theme .text-purple-200,
+    html.light-theme .text-purple-300,
+    html.light-theme .text-purple-400,
+    html.light-theme .text-fuchsia-300 {
+      color: #6d28d9 !important;
+    }
+
+    html.light .text-pink-200,
+    html.light .text-pink-300,
+    html.light .text-pink-400,
+    html.light .text-rose-200,
+    html.light .text-rose-300,
+    html.light .text-rose-400,
+    html.light-theme .text-pink-200,
+    html.light-theme .text-pink-300,
+    html.light-theme .text-pink-400,
+    html.light-theme .text-rose-200,
+    html.light-theme .text-rose-300,
+    html.light-theme .text-rose-400 {
+      color: #be123c !important;
+    }
+
+    html.light [class*="bg-purple-500/"],
+    html.light [class*="bg-fuchsia-500/"],
+    html.light-theme [class*="bg-purple-500/"],
+    html.light-theme [class*="bg-fuchsia-500/"] {
+      background-color: #f3e8ff !important;
+      border-color: #c084fc !important;
+      color: #6d28d9 !important;
+    }
+
+    html.light [class*="bg-rose-500/"],
+    html.light [class*="bg-pink-500/"],
+    html.light-theme [class*="bg-rose-500/"],
+    html.light-theme [class*="bg-pink-500/"] {
+      background-color: #ffe4e6 !important;
+      border-color: #fb7185 !important;
+      color: #be123c !important;
     }
 
     html.light .text-indigo-300,
@@ -600,7 +665,7 @@
     <script src="/app.js?v=<?= filemtime(__DIR__ . '/app.js') ?>" defer></script>
   <?php endif; ?>
 
-  <!-- Theme Sync Listener (No Duplicate Click Toggle) + Compare Quick Matchup Injector + Unified Static FAQ Normalizer + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + 2x2 Trajectory Grid + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
+  <!-- Theme Sync Listener + Compare Quick Matchup Injector + Unified Static FAQ Normalizer + 2x2 Trajectory & Milestone Grids + Page-Scoped Channel Audit Sections + /channel/@handle URL Sync + Format Split + Chart.js Growth Visualization + Daily/Monthly Ledger -->
   <script>
     (function () {
       var STORAGE_KEYS = ['dg_theme', 'theme', 'color-theme'];
@@ -816,27 +881,21 @@
         }
       }
 
-      // Enforces 2 blocks per row x 2 rows (4 cards total) on the "1–5 YEAR SUBSCRIBER & VIEW TRAJECTORY" grid
+      // Enforces 2 blocks per row x 2 rows (4 cards total) on both "1–5 YEAR SUBSCRIBER & VIEW TRAJECTORY" and /growth-forecaster "0/1/3/5-YEAR MILESTONE" grids
       function enforceTwoByTwoTrajectoryGrid() {
         var mainEl = document.querySelector('main');
         if (!mainEl) return;
 
-        var labelEls = mainEl.querySelectorAll('div, span, p, h2, h3, h4');
-        for (var i = 0; i < labelEls.length; i++) {
-          var el = labelEls[i];
-          if (el.children.length === 0 && /1[–-]5\s+YEAR\s+SUBSCRIBER\s*&\s*VIEW\s+TRAJECTORY/i.test((el.textContent || '').trim())) {
-            var parent = el.parentElement;
-            while (parent && parent !== mainEl) {
-              var candidateGrids = parent.querySelectorAll('div');
-              for (var j = 0; j < candidateGrids.length; j++) {
-                var g = candidateGrids[j];
-                if (g.children.length === 4 && /0-Year\s+Forecast/i.test(g.textContent || '') && /5-Year\s+Forecast/i.test(g.textContent || '')) {
-                  g.classList.remove('grid-cols-1', 'grid-cols-3', 'grid-cols-4', 'sm:grid-cols-3', 'md:grid-cols-3', 'md:grid-cols-4', 'lg:grid-cols-3', 'lg:grid-cols-4');
-                  g.classList.add('grid', 'grid-cols-1', 'sm:grid-cols-2', 'gap-4', 'dg-trajectory-2x2');
-                  return;
-                }
-              }
-              parent = parent.parentElement;
+        var candidateGrids = mainEl.querySelectorAll('div');
+        for (var j = 0; j < candidateGrids.length; j++) {
+          var g = candidateGrids[j];
+          if (g.children.length === 4) {
+            var txt = g.textContent || '';
+            var isForecastGrid = (/0-Year\s+Forecast/i.test(txt) && /5-Year\s+Forecast/i.test(txt)) ||
+                                 (/0-YEAR\s+MILESTONE/i.test(txt) && /5-YEAR\s+MILESTONE/i.test(txt));
+            if (isForecastGrid) {
+              g.classList.remove('grid-cols-1', 'grid-cols-3', 'grid-cols-4', 'sm:grid-cols-3', 'md:grid-cols-3', 'md:grid-cols-4', 'lg:grid-cols-3', 'lg:grid-cols-4');
+              g.classList.add('grid', 'grid-cols-1', 'sm:grid-cols-2', 'gap-4', 'dg-trajectory-2x2');
             }
           }
         }
@@ -1732,11 +1791,13 @@
           var reqUrl = (typeof arguments[0] === 'string') ? arguments[0] : (arguments[0] && arguments[0].url) || '';
           return origFetch.apply(this, arguments).then(function (response) {
             try {
-              if (reqUrl.indexOf('api.php') !== -1 && reqUrl.indexOf('action=domain') === -1 && isChannelAuditPage()) {
+              if (reqUrl.indexOf('api.php') !== -1 && reqUrl.indexOf('action=domain') === -1) {
                 response.clone().json().then(function (data) {
-                  lastAuditData = data;
-                  ledgerExpanded = false;
-                  syncChannelCleanUrl(data);
+                  if (isChannelAuditPage()) {
+                    lastAuditData = data;
+                    ledgerExpanded = false;
+                    syncChannelCleanUrl(data);
+                  }
                   setTimeout(function () { syncAuditUiSafely(data); }, 60);
                   setTimeout(function () { syncAuditUiSafely(data); }, 300);
                 }).catch(function () {});
@@ -1754,7 +1815,6 @@
 
       window.addEventListener('resize', enforceTwoByTwoTrajectoryGrid);
 
-      // Sync language dropdown colors whenever any click occurs (theme toggle is handled once in header.php)
       document.addEventListener('click', function () {
         var isLightNow = document.documentElement.classList.contains('light') ||
                          document.documentElement.classList.contains('light-theme') ||
