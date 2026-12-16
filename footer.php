@@ -1,5 +1,5 @@
 <?php
-// footer.php — Global Footer (Matching Header Logo Lockup), Phase 3 Retention Suite (Saved Watchlist Toggle, One-Click CSV Audit Export, AI High-CTR Title & Tag Optimizer), Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Milestone & Trajectory Grids, High-Contrast Dual-Theme Buttons & Badges, Single-Source Theme Engine, Compare Quick Matchup & Unified FAQ System
+// footer.php — Global Footer (Matching Header Logo Lockup + /methodology Link), CLS-Safe Ad Slot Containers, Phase 3 Retention Suite (Saved Watchlist Toggle, One-Click CSV Audit Export, AI High-CTR Title & Tag Optimizer), Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Milestone & Trajectory Grids, High-Contrast Dual-Theme Buttons & Badges, Single-Source Theme Engine, Compare Quick Matchup & Unified FAQ System
 ?>
   </main>
 
@@ -58,6 +58,7 @@
           <ul class="space-y-2 text-xs sm:text-sm">
             <li><a href="/login" class="hover:text-indigo-400 transition">Sign In / Create Free Account</a></li>
             <li><a href="/dashboard" class="hover:text-indigo-400 transition">Creator Dashboard &amp; Watchlist</a></li>
+            <li><a href="/methodology" class="hover:text-indigo-400 transition">Analytics Methodology</a></li>
             <li><a href="/pricing" class="hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
             <li><a href="/privacy-policy" class="hover:text-indigo-400 transition">Privacy Policy</a></li>
             <li><a href="/terms" class="hover:text-indigo-400 transition">Terms of Service</a></li>
@@ -72,7 +73,7 @@
     </div>
   </footer>
 
-  <!-- Pure-CSS Site-Wide Uniform Width, Unified FAQ Styling, Dual-Theme Button System & 20px Vertical Rhythm -->
+  <!-- Pure-CSS Site-Wide Uniform Width, CLS-Safe Ad Slot Containers, Unified FAQ Styling, Dual-Theme Button System & 20px Vertical Rhythm -->
   <style id="dg-unified-faq-styles">
     .dg-faq-item summary::-webkit-details-marker {
       display: none;
@@ -95,6 +96,30 @@
     @media (max-width: 639px) {
       .dg-trajectory-2x2 {
         grid-template-columns: minmax(0, 1fr) !important;
+      }
+    }
+
+    /* CLS-Safe Fixed-Height Ad Slot Containers (Zero Cumulative Layout Shift for AdSense) */
+    .dg-ad-slot-container {
+      box-sizing: border-box !important;
+      width: calc(100% - 2rem) !important;
+      max-width: 76rem !important;
+      min-height: 100px;
+      margin: 1.25rem auto 0 auto !important;
+      border-radius: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    @media (min-width: 640px) {
+      .dg-ad-slot-container {
+        width: calc(100% - 3rem) !important;
+      }
+    }
+    @media (min-width: 1024px) {
+      .dg-ad-slot-container {
+        width: calc(100% - 4rem) !important;
       }
     }
 

@@ -35,6 +35,11 @@ $seoCatalog = [
         'description' => 'Audit any YouTube channel with live YouTube Data API v3 metrics, 1–5 year subscriber projections, viral outlier detection, SEO scores, and RPM earnings.',
         'robots' => 'index, follow',
     ],
+'/methodology' => [
+        'title' => 'Analytics Methodology, RPM Formulas & Data Sources | dginfotech.ai',
+        'description' => 'Transparent documentation of dginfotech.ai YouTube Data API v3 metrics, median outlier math, blended RPM models, and 100-point SEO scoring.',
+        'robots' => 'index, follow',
+    ],
     '/revenue-estimator' => [
         'title' => 'YouTube Revenue & RPM Calculator (India & Global) | dginfotech.ai',
         'description' => 'Estimate monthly and annual YouTube AdSense earnings by niche, country RPM, and views per video with our free interactive calculator.',
@@ -218,7 +223,12 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   }
   </script>
 
-  <script src="https://cdn.tailwindcss.com"></script>
+<?php if (file_exists(__DIR__ . '/assets/app.css')): ?>
+    <link rel="stylesheet" href="/assets/app.css?v=<?= filemtime(__DIR__ . '/assets/app.css') ?>">
+  <?php else: ?>
+    <script src="https://cdn.tailwindcss.com"></script>
+  <?php endif; ?>
+
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     /* Critical Light Mode Base Paint — prevents any dark flash before footer.php stylesheet loads */

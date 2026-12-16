@@ -22,6 +22,7 @@ $staticPages = [
     ['loc' => '/pricing',           'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.6'],
     ['loc' => '/privacy-policy',    'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.3'],
     ['loc' => '/terms',             'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.3'],
+    ['loc' => '/methodology', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.7'],
 ];
 
 // 2. Collect unique audited channel handles from cache/yt_audit_v17_*.json + DB logs + flagship seeds
