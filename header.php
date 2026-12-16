@@ -1,5 +1,5 @@
 <?php
-// header.php — Locked-in two-row responsive header, Admin badge, Language Pill, Dark/Light Theme & Activity Logger
+// header.php — Locked-in two-row responsive header, Zero-Flash Light/Dark Theme Hydrator, Branded SVG/PNG Favicons, Admin badge, Language Pill & Activity Logger
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/activity-logger.php';
 
@@ -120,7 +120,8 @@ $languages = [
     'ar' => ['short' => 'العربية',    'full' => 'العربية (Arabic)'],
 ];
 
-$faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/favicon.svg') ?: '5');
+$faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/favicon.svg') ?: '6');
+$svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M12 46 L22 37 L30 42 L48 25' stroke='%23ffffff' stroke-opacity='0.32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ctext x='31' y='40' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif' font-weight='900' font-size='25' letter-spacing='-1' fill='%23ffffff'%3EDG%3C/text%3E%3Ccircle cx='51' cy='15' r='4.2' fill='%2334d399'/%3E%3C/svg%3E";
 ?>
 <!DOCTYPE html>
 <html lang="en" class="dark">
@@ -128,6 +129,34 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/fa
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="<?= htmlspecialchars($meta['robots'], ENT_QUOTES, 'UTF-8') ?>">
+
+  <!-- Instant Zero-Flash Theme Hydrator (Runs synchronously before Tailwind or body paint) -->
+  <script>
+    (function () {
+      var keys = ['dg_theme', 'theme', 'color-theme'];
+      var mode = null;
+      for (var i = 0; i < keys.length; i++) {
+        try {
+          var v = localStorage.getItem(keys[i]);
+          if (v === 'light' || v === 'dark') { mode = v; break; }
+        } catch (e) {}
+      }
+      var html = document.documentElement;
+      if (mode === 'light') {
+        html.classList.remove('dark');
+        html.classList.add('light', 'light-theme');
+        html.setAttribute('data-theme', 'light');
+        html.style.backgroundColor = '#f8fafc';
+        html.style.colorScheme = 'light';
+      } else {
+        html.classList.remove('light', 'light-theme');
+        html.classList.add('dark');
+        html.setAttribute('data-theme', 'dark');
+        html.style.backgroundColor = '#090d16';
+        html.style.colorScheme = 'dark';
+      }
+    })();
+  </script>
 
   <?php
   $hasChannelHead = false;
@@ -149,26 +178,18 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/fa
     <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
   <?php endif; ?>
 
-  <!-- Favicons & App Icons (PNG for Safari + SVG for modern desktop browsers) -->
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon.php?size=32&v=<?= $faviconVer ?>">
-  <link rel="icon" type="image/png" sizes="192x192" href="/favicon.php?size=192&v=<?= $faviconVer ?>">
-  <link rel="apple-touch-icon" sizes="180x180" href="/favicon.php?size=180&v=<?= $faviconVer ?>">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=<?= $faviconVer ?>">
-  <link rel="shortcut icon" href="/favicon.php?size=32&v=<?= $faviconVer ?>">
+  <!-- Branded DG Favicons & App Icons (Inline SVG + PNG endpoint for Safari & modern browsers) -->
+  <link rel="icon" type="image/svg+xml" href="<?= $svgFaviconDataUri ?>">
+  <?php if (file_exists(__DIR__ . '/favicon.php')): ?>
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon.php?size=32&v=<?= $faviconVer ?>">
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon.php?size=192&v=<?= $faviconVer ?>">
+    <link rel="apple-touch-icon" sizes="180x180" href="/favicon.php?size=180&v=<?= $faviconVer ?>">
+    <link rel="shortcut icon" href="/favicon.php?size=32&v=<?= $faviconVer ?>">
+  <?php else: ?>
+    <link rel="apple-touch-icon" href="<?= $svgFaviconDataUri ?>">
+    <link rel="shortcut icon" href="<?= $svgFaviconDataUri ?>">
+  <?php endif; ?>
   <meta name="theme-color" id="meta-theme-color" content="#090d16">
-
-  <!-- Prevent theme flicker before first paint -->
-  <script>
-    (function () {
-      try {
-        var savedTheme = localStorage.getItem('dg_theme');
-        if (savedTheme === 'light') {
-          document.documentElement.classList.remove('dark');
-          document.documentElement.classList.add('light-theme');
-        }
-      } catch (e) {}
-    })();
-  </script>
 
   <!-- Structured Data (WebSite + SoftwareApplication) -->
   <script type="application/ld+json">
@@ -204,6 +225,26 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/fa
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
+    /* Critical Light Mode Base Paint — prevents any dark flash before footer.php stylesheet loads */
+    html.light,
+    html.light-theme,
+    html[data-theme="light"] {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    html.light body,
+    html.light-theme body,
+    html[data-theme="light"] body {
+      background-color: #f8fafc !important;
+      color: #0f172a !important;
+    }
+    html.light header,
+    html.light-theme header,
+    html[data-theme="light"] header {
+      background-color: rgba(255, 255, 255, 0.96) !important;
+      border-color: #e2e8f0 !important;
+    }
+
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -237,7 +278,7 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/fa
     <!-- Row 1: Brand Logo Lockup + Theme Switcher + Auth/Admin Buttons -->
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
       <a href="/" class="notranslate flex items-center gap-2.5 sm:gap-3 shrink-0 group" aria-label="dginfotech.ai Home">
-        <span class="relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 group-hover:scale-105 transition-all duration-200">
+        <span class="dg-brand-badge relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 group-hover:scale-105 transition-all duration-200">
           <svg class="w-8 h-8 sm:w-9 sm:h-9" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 46 L22 37 L30 42 L48 25" stroke="#ffffff" stroke-opacity="0.32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
             <text x="31" y="40" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif" font-weight="900" font-size="25" letter-spacing="-1" fill="#ffffff">DG</text>
@@ -262,7 +303,7 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/fa
           data-theme-toggle
           aria-label="Switch between Dark and Light mode"
           title="Switch Dark / Light Mode"
-          class="hidden sm:flex px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition items-center gap-1.5 text-xs font-semibold"
+          class="hidden sm:flex px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition items-center gap-1.5 text-xs font-semibold shadow-sm"
         >
           <svg data-theme-sun class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"></circle>
@@ -276,22 +317,22 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/fa
 
         <?php if ($user): ?>
           <?php if ($isAdmin): ?>
-            <a href="/admin" class="px-3 py-1 sm:py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm transition">
+            <a href="/admin" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm transition">
               Admin
             </a>
           <?php else: ?>
-            <a href="/dashboard" class="px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold transition max-w-[90px] sm:max-w-none truncate">
+            <a href="/dashboard" class="px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold transition max-w-[90px] sm:max-w-none truncate">
               <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>
             </a>
           <?php endif; ?>
-          <a href="/logout" class="dg-signin-link px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm font-medium transition">
+          <a href="/logout" class="dg-signin-link px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm font-medium transition">
             Logout
           </a>
         <?php else: ?>
-          <a href="/login" class="dg-signin-link px-2.5 py-1 sm:px-3.5 sm:py-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 text-xs sm:text-sm font-medium whitespace-nowrap transition">
+          <a href="/login" class="dg-signin-link px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs sm:text-sm font-semibold whitespace-nowrap transition">
             Sign In
           </a>
-          <a href="/signup" class="px-2.5 py-1 sm:px-4 sm:py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/20 whitespace-nowrap transition">
+          <a href="/signup" class="px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 whitespace-nowrap transition">
             Sign Up
           </a>
         <?php endif; ?>
@@ -303,7 +344,7 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/fa
           aria-expanded="false"
           aria-controls="mobile-tools-drawer"
           aria-label="Toggle language, theme and extra links"
-          class="lg:hidden p-1.5 rounded-lg bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition"
+          class="lg:hidden p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition"
         >
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -474,7 +515,9 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/fa
       var metaTheme = document.getElementById('meta-theme-color');
 
       function syncThemeUI() {
-        var isLight = document.documentElement.classList.contains('light-theme');
+        var isLight = document.documentElement.classList.contains('light') ||
+                      document.documentElement.classList.contains('light-theme') ||
+                      document.documentElement.getAttribute('data-theme') === 'light';
         sunIcons.forEach(function (el) { el.classList.toggle('hidden', isLight); });
         moonIcons.forEach(function (el) { el.classList.toggle('hidden', !isLight); });
         themeLabels.forEach(function (el) {
@@ -487,11 +530,24 @@ $faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/fa
 
       themeBtns.forEach(function (btn) {
         btn.addEventListener('click', function () {
-          var isNowLight = document.documentElement.classList.toggle('light-theme');
+          var currentlyLight = document.documentElement.classList.contains('light') ||
+                               document.documentElement.classList.contains('light-theme') ||
+                               document.documentElement.getAttribute('data-theme') === 'light';
+          var isNowLight = !currentlyLight;
+          document.documentElement.classList.toggle('light', isNowLight);
+          document.documentElement.classList.toggle('light-theme', isNowLight);
           document.documentElement.classList.toggle('dark', !isNowLight);
-          try {
-            localStorage.setItem('dg_theme', isNowLight ? 'light' : 'dark');
-          } catch (e) {}
+          document.documentElement.setAttribute('data-theme', isNowLight ? 'light' : 'dark');
+          document.documentElement.style.backgroundColor = isNowLight ? '#f8fafc' : '#090d16';
+          document.documentElement.style.colorScheme = isNowLight ? 'light' : 'dark';
+          if (document.body) {
+            document.body.classList.toggle('light', isNowLight);
+            document.body.classList.toggle('dark', !isNowLight);
+            document.body.style.backgroundColor = isNowLight ? '#f8fafc' : '#090d16';
+          }
+          ['dg_theme', 'theme', 'color-theme'].forEach(function (k) {
+            try { localStorage.setItem(k, isNowLight ? 'light' : 'dark'); } catch (e) {}
+          });
           syncThemeUI();
         });
       });
