@@ -1,5 +1,5 @@
 <?php
-// admin.php — Exclusive Admin Intelligence: Registered Members + Unique Guest Visitors, Geolocation, Error Telemetry & Journey Logs
+// admin.php — Exclusive Admin Intelligence: Human Guests vs. Bots/Crawlers, Per-Page Channel Query Tracking, Geolocation, Error Telemetry & Journey Logs
 require_once __DIR__ . '/activity-logger.php';
 
 $adminUser = requireAdmin();
@@ -10,6 +10,7 @@ $adminDbError = '';
 
 try {
     ensureAdminSchema($pdo);
+    backfillMissingGeoLocations($pdo);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $adminAction = (string)($_POST['admin_action'] ?? '');
@@ -23,6 +24,9 @@ try {
         } elseif ($adminAction === 'purge_old_logs') {
             $pdo->exec('DELETE FROM user_activity_logs WHERE created_at < (NOW() - INTERVAL 30 DAY)');
             $flashMsg = 'Cleared activity logs older than 30 days.';
+        } elseif ($adminAction === 'purge_bot_logs') {
+            $pdo->exec("DELETE FROM user_activity_logs WHERE visitor_type = 'bot'");
+            $flashMsg = 'Purged all crawler & server bot logs.';
         }
     }
 } catch (Throwable $e) {
@@ -31,25 +35,30 @@ try {
 
 // Filter parameters
 $filterVisitor = trim((string)($_GET['visitor'] ?? $_GET['user'] ?? ''));
-$filterScope   = trim((string)($_GET['scope'] ?? '')); // '', 'guest', 'member', 'errors'
+$filterScope   = trim((string)($_GET['scope'] ?? '')); // '', 'guest', 'member', 'bot', 'errors'
 $filterType    = trim((string)($_GET['type'] ?? ''));
+$filterPage    = trim((string)($_GET['page'] ?? ''));
 
 // Default safe values
 $totalUsers = 0;
 $uniqueGuestsToday = 0;
 $uniqueGuestsTotal = 0;
+$botHitsToday = 0;
 $errorsToday = 0;
 $guestProfiles = [];
 $usersReport = [];
 $topLocations = [];
+$pageQueryBreakdown = [];
 $activityLogs = [];
 
 try {
     $totalUsers = (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
     $uniqueGuestsToday = (int)$pdo->query("SELECT COUNT(DISTINCT visitor_uid) FROM user_activity_logs WHERE visitor_type = 'guest' AND DATE(created_at) = CURDATE()")->fetchColumn();
     $uniqueGuestsTotal = (int)$pdo->query("SELECT COUNT(DISTINCT visitor_uid) FROM user_activity_logs WHERE visitor_type = 'guest'")->fetchColumn();
+    $botHitsToday = (int)$pdo->query("SELECT COUNT(*) FROM user_activity_logs WHERE visitor_type = 'bot' AND DATE(created_at) = CURDATE()")->fetchColumn();
     $errorsToday = (int)$pdo->query("SELECT COUNT(*) FROM user_activity_logs WHERE (action_type LIKE '%error%' OR action_type LIKE 'http_%') AND DATE(created_at) = CURDATE()")->fetchColumn();
 
+    // Human Guests Only (Excludes Bots & Hostinger Edge Checks)
     $guestProfiles = $pdo->query("
         SELECT
             visitor_uid,
@@ -62,7 +71,7 @@ try {
             MAX(ip_address) AS ip_address,
             MAX(referrer_url) AS referrer_url,
             COUNT(*) AS event_count,
-            SUM(CASE WHEN action_type = 'channel_audit' THEN 1 ELSE 0 END) AS audit_count,
+            SUM(CASE WHEN action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check') OR action_detail LIKE 'Queried:%' THEN 1 ELSE 0 END) AS audit_count,
             MIN(created_at) AS first_seen_at,
             MAX(created_at) AS last_seen_at
         FROM user_activity_logs
@@ -70,6 +79,26 @@ try {
         GROUP BY visitor_uid
         ORDER BY last_seen_at DESC
         LIMIT 60
+    ")->fetchAll(PDO::FETCH_ASSOC);
+
+    // Channel & Domain Queries Breakdown Across Every Tool Page
+    $pageQueryBreakdown = $pdo->query("
+        SELECT
+            page_path,
+            action_detail,
+            COUNT(*) AS query_count,
+            COUNT(DISTINCT COALESCE(NULLIF(user_email, ''), visitor_uid)) AS unique_users,
+            MAX(created_at) AS last_queried_at
+        FROM user_activity_logs
+        WHERE visitor_type <> 'bot'
+          AND (
+              action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check')
+              OR action_detail LIKE 'Queried:%'
+          )
+          AND action_detail <> ''
+        GROUP BY page_path, action_detail
+        ORDER BY last_queried_at DESC
+        LIMIT 50
     ")->fetchAll(PDO::FETCH_ASSOC);
 
     $usersReport = $pdo->query("
@@ -99,6 +128,7 @@ try {
             COUNT(DISTINCT visitor_uid) AS unique_visitors,
             COUNT(*) AS total_hits
         FROM user_activity_logs
+        WHERE visitor_type <> 'bot'
         GROUP BY city_name, region_name, country_name, country_code
         ORDER BY unique_visitors DESC, total_hits DESC
         LIMIT 8
@@ -107,7 +137,7 @@ try {
     $whereClauses = [];
     $params = [];
     if ($filterVisitor !== '') {
-        $whereClauses[] = '(visitor_uid LIKE ? OR user_email LIKE ? OR user_name LIKE ? OR city_name LIKE ? OR country_name LIKE ? OR action_detail LIKE ?)';
+        $whereClauses[] = '(visitor_uid LIKE ? OR user_email LIKE ? OR user_name LIKE ? OR city_name LIKE ? OR country_name LIKE ? OR action_detail LIKE ? OR page_path LIKE ?)';
         $likeVal = '%' . $filterVisitor . '%';
         $params[] = $likeVal;
         $params[] = $likeVal;
@@ -115,11 +145,18 @@ try {
         $params[] = $likeVal;
         $params[] = $likeVal;
         $params[] = $likeVal;
+        $params[] = $likeVal;
+    }
+    if ($filterPage !== '') {
+        $whereClauses[] = 'page_path = ?';
+        $params[] = $filterPage;
     }
     if ($filterScope === 'guest') {
         $whereClauses[] = "visitor_type = 'guest'";
     } elseif ($filterScope === 'member') {
         $whereClauses[] = "visitor_type IN ('member', 'admin')";
+    } elseif ($filterScope === 'bot') {
+        $whereClauses[] = "visitor_type = 'bot'";
     } elseif ($filterScope === 'errors') {
         $whereClauses[] = "(action_type LIKE '%error%' OR action_type LIKE 'http_%')";
     }
@@ -137,7 +174,7 @@ try {
         FROM user_activity_logs
         {$whereSql}
         ORDER BY id DESC
-        LIMIT 200
+        LIMIT 250
     ");
     $logStmt->execute($params);
     $activityLogs = $logStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -145,8 +182,8 @@ try {
     $adminDbError = $adminDbError !== '' ? ($adminDbError . ' | ' . $e->getMessage()) : $e->getMessage();
 }
 
-$pageTitle = 'Admin Command Center — Guests, Members, Errors & Geolocation | dginfotech.ai';
-$pageDescription = 'Restricted admin analytics tracking every guest visitor, geolocation, device fingerprint, error telemetry, and member action.';
+$pageTitle = 'Admin Command Center — Guests, Channel Queries, Bots & Geolocation | dginfotech.ai';
+$pageDescription = 'Restricted admin analytics tracking every human guest visitor, per-page channel query, bot crawler traffic, geolocation, and error telemetry.';
 require_once __DIR__ . '/header.php';
 ?>
 
@@ -158,7 +195,7 @@ require_once __DIR__ . '/header.php';
         Restricted Admin Control Panel
       </span>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
-        Visitor, Guest, Error &amp; Geolocation Intelligence
+        Visitor, Channel Query, Bot &amp; Geolocation Intelligence
       </h1>
       <p class="text-xs sm:text-sm text-slate-300 mt-1">
         Signed in as <strong><?= htmlspecialchars($adminUser['full_name'], ENT_QUOTES, 'UTF-8') ?></strong> (<?= htmlspecialchars($adminUser['email'], ENT_QUOTES, 'UTF-8') ?>)
@@ -167,11 +204,20 @@ require_once __DIR__ . '/header.php';
 
     <div class="flex flex-wrap items-center gap-2.5">
       <a href="/admin?scope=errors#activity-log" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-semibold transition">
-        View Errors (<?= number_format($errorsToday) ?> today)
+        Errors (<?= number_format($errorsToday) ?>)
+      </a>
+      <a href="/admin?scope=bot#activity-log" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition">
+        Crawlers &amp; Bots (<?= number_format($botHitsToday) ?> today)
       </a>
       <a href="/admin" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold transition">
         Refresh Live Feed
       </a>
+      <form method="POST" action="/admin" onsubmit="return confirm('Purge all crawler & bot logs?');">
+        <input type="hidden" name="admin_action" value="purge_bot_logs">
+        <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition">
+          Purge Bots
+        </button>
+      </form>
       <form method="POST" action="/admin" onsubmit="return confirm('Delete activity logs older than 30 days?');">
         <input type="hidden" name="admin_action" value="purge_old_logs">
         <button type="submit" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-medium transition">
@@ -194,17 +240,17 @@ require_once __DIR__ . '/header.php';
   <?php endif; ?>
 
   <!-- Top KPI Cards -->
-  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
     <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Unique Guests Today</p>
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Human Guests Today</p>
       <p class="text-2xl sm:text-3xl font-extrabold text-cyan-400 mt-1"><?= number_format($uniqueGuestsToday) ?></p>
-      <p class="text-xs text-slate-400 mt-1">Tracked via unique Guest ID</p>
+      <p class="text-xs text-slate-400 mt-1">Bots excluded</p>
     </div>
 
     <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
-      <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">All-Time Unique Guests</p>
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">All-Time Human Guests</p>
       <p class="text-2xl sm:text-3xl font-extrabold text-indigo-400 mt-1"><?= number_format($uniqueGuestsTotal) ?></p>
-      <p class="text-xs text-slate-400 mt-1">Distinct non-logged-in visitors</p>
+      <p class="text-xs text-slate-400 mt-1">Real non-logged-in visitors</p>
     </div>
 
     <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
@@ -213,6 +259,12 @@ require_once __DIR__ . '/header.php';
       <p class="text-xs text-slate-400 mt-1">Signed-up portal accounts</p>
     </div>
 
+    <a href="/admin?scope=bot#activity-log" class="rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-indigo-500/40 p-5 transition block">
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Crawlers &amp; Bots Today</p>
+      <p class="text-2xl sm:text-3xl font-extrabold text-purple-400 mt-1"><?= number_format($botHitsToday) ?></p>
+      <p class="text-xs text-slate-400 mt-1">Search bots &amp; edge checks</p>
+    </a>
+
     <a href="/admin?scope=errors#activity-log" class="rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/40 p-5 transition block">
       <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Client / API Errors Today</p>
       <p class="text-2xl sm:text-3xl font-extrabold <?= $errorsToday > 0 ? 'text-rose-400' : 'text-emerald-400' ?> mt-1"><?= number_format($errorsToday) ?></p>
@@ -220,9 +272,9 @@ require_once __DIR__ . '/header.php';
     </a>
   </div>
 
-  <!-- Top Visitor Locations -->
+  <!-- Top Visitor Locations (Human Traffic Only) -->
   <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl">
-    <h2 class="text-lg font-bold text-white mb-3">Visitor Locations Breakdown (City &amp; Country)</h2>
+    <h2 class="text-lg font-bold text-white mb-3">Human Visitor Locations Breakdown (City &amp; Country)</h2>
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
       <?php foreach ($topLocations as $loc):
         $placeLabel = trim($loc['city_name'] . ($loc['region_name'] !== '' ? ', ' . $loc['region_name'] : ''));
@@ -241,12 +293,69 @@ require_once __DIR__ . '/header.php';
     </div>
   </div>
 
-  <!-- Unique Guest Visitors Table (Non-Logged-In Users) -->
+  <!-- Every Page Channel & Domain Queries Breakdown -->
   <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
       <div>
-        <h2 class="text-lg sm:text-xl font-bold text-white">Unique Guest Visitors (Non-Logged-In Tracking)</h2>
-        <p class="text-xs text-slate-400">Every guest receives a unique <code class="text-cyan-400">GUEST-XXXXXXXX</code> ID with city/country location, ISP, and device profile.</p>
+        <h2 class="text-lg sm:text-xl font-bold text-white">Channel &amp; Tool Queries Across Every Page</h2>
+        <p class="text-xs text-slate-400">Tracks every <code class="text-indigo-400">@handle</code>, comparison pair, and domain queried across <code class="text-slate-300">/</code>, <code class="text-slate-300">/outliers-seo</code>, <code class="text-slate-300">/growth-forecaster</code>, <code class="text-slate-300">/compare</code>, <code class="text-slate-300">/revenue-estimator</code> &amp; <code class="text-slate-300">/top-websites</code>.</p>
+      </div>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+            <th class="py-3 pr-3">Page / Tool Route</th>
+            <th class="py-3 px-3">Queried Channel / Detail</th>
+            <th class="py-3 px-3">Total Queries</th>
+            <th class="py-3 px-3">Unique Users</th>
+            <th class="py-3 px-3">Last Queried</th>
+            <th class="py-3 pl-3 text-right">Inspect</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/70">
+          <?php if (empty($pageQueryBreakdown)): ?>
+            <tr><td colspan="6" class="py-6 text-center text-slate-400">No channel or tool queries recorded yet.</td></tr>
+          <?php else: ?>
+            <?php foreach ($pageQueryBreakdown as $pq): ?>
+              <tr class="hover:bg-slate-800/30 transition">
+                <td class="py-3 pr-3 whitespace-nowrap">
+                  <a href="/admin?page=<?= urlencode((string)$pq['page_path']) ?>#activity-log" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono text-xs font-bold">
+                    <?= htmlspecialchars((string)$pq['page_path'], ENT_QUOTES, 'UTF-8') ?>
+                  </a>
+                </td>
+                <td class="py-3 px-3 font-semibold text-white">
+                  <?= htmlspecialchars((string)$pq['action_detail'], ENT_QUOTES, 'UTF-8') ?>
+                </td>
+                <td class="py-3 px-3 font-bold text-emerald-400">
+                  <?= number_format((int)$pq['query_count']) ?>
+                </td>
+                <td class="py-3 px-3 text-slate-300">
+                  <?= number_format((int)$pq['unique_users']) ?>
+                </td>
+                <td class="py-3 px-3 text-xs text-slate-300 font-mono whitespace-nowrap">
+                  <?= htmlspecialchars((string)$pq['last_queried_at'], ENT_QUOTES, 'UTF-8') ?>
+                </td>
+                <td class="py-3 pl-3 text-right whitespace-nowrap">
+                  <a href="/admin?visitor=<?= urlencode((string)$pq['action_detail']) ?>#activity-log" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
+                    View Logs
+                  </a>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Unique Human Guest Visitors Table -->
+  <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-white">Unique Human Guest Visitors (Bots Filtered Out)</h2>
+        <p class="text-xs text-slate-400">Every human guest receives a unique <code class="text-cyan-400">GUEST-XXXXXXXX</code> ID with city/country location, ISP, and device profile.</p>
       </div>
     </div>
 
@@ -257,14 +366,14 @@ require_once __DIR__ . '/header.php';
             <th class="py-3 pr-3">Unique Guest ID</th>
             <th class="py-3 px-3">Location &amp; ISP</th>
             <th class="py-3 px-3">Device / OS / Browser</th>
-            <th class="py-3 px-3">Pages / Audits</th>
+            <th class="py-3 px-3">Pages / Queries</th>
             <th class="py-3 px-3">Last Active</th>
             <th class="py-3 pl-3 text-right">Journey</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-800/70">
           <?php if (empty($guestProfiles)): ?>
-            <tr><td colspan="6" class="py-6 text-center text-slate-400">No guest visits recorded yet.</td></tr>
+            <tr><td colspan="6" class="py-6 text-center text-slate-400">No human guest visits recorded yet.</td></tr>
           <?php else: ?>
             <?php foreach ($guestProfiles as $g):
               $geoLine = trim(implode(', ', array_filter([$g['city_name'], $g['region_name'], $g['country_name']])));
@@ -289,7 +398,7 @@ require_once __DIR__ . '/header.php';
                   <span class="font-bold text-indigo-400"><?= (int)$g['event_count'] ?></span> <span class="text-xs text-slate-400">events</span>
                   <?php if ((int)$g['audit_count'] > 0): ?>
                     <span class="ml-1.5 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">
-                      <?= (int)$g['audit_count'] ?> audits
+                      <?= (int)$g['audit_count'] ?> queries
                     </span>
                   <?php endif; ?>
                 </td>
@@ -297,7 +406,7 @@ require_once __DIR__ . '/header.php';
                   <?= htmlspecialchars((string)$g['last_seen_at'], ENT_QUOTES, 'UTF-8') ?>
                 </td>
                 <td class="py-3 pl-3 text-right whitespace-nowrap">
-                  <a href="/admin?visitor=<?= urlencode((string)$g['visitor_uid']) ?>#activity-log" class="px-3 py-1.5 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-600/30 text-xs font-semibold">
+                  <a href="/admin?visitor=<?= urlencode((string)$g['visitor_uid']) ?>#activity-log" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
                     Inspect Journey
                   </a>
                 </td>
@@ -348,7 +457,7 @@ require_once __DIR__ . '/header.php';
                 <?= htmlspecialchars((string)($uRow['last_login_at'] ?: $uRow['created_at']), ENT_QUOTES, 'UTF-8') ?>
               </td>
               <td class="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                <a href="/admin?visitor=<?= urlencode((string)$uRow['email']) ?>#activity-log" class="px-2.5 py-1 rounded-lg bg-indigo-600/20 border border-indigo-500/30 text-indigo-300 hover:bg-indigo-600/30 text-xs font-semibold">
+                <a href="/admin?visitor=<?= urlencode((string)$uRow['email']) ?>#activity-log" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">
                   Activity
                 </a>
                 <?php if ((int)$uRow['id'] !== (int)$adminUser['id']): ?>
@@ -369,38 +478,39 @@ require_once __DIR__ . '/header.php';
     </div>
   </div>
 
-  <!-- Live Unified Activity Stream (Guests + Members + JS/API Errors + Structured JSON Viewer) -->
+  <!-- Live Unified Activity Stream (Guests + Members + Bots + JS/API Errors + Structured JSON Viewer) -->
   <div id="activity-log" class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h2 class="text-lg sm:text-xl font-bold text-white">Live Visitor, Error &amp; Guest Activity Stream (Latest 200 Events)</h2>
-        <p class="text-xs text-slate-400">Filter by Guest ID (<code class="text-cyan-400">GUEST-...</code>), city, email, or select <strong>Errors Only</strong> to inspect auto-captured issues.</p>
+        <h2 class="text-lg sm:text-xl font-bold text-white">Live Visitor, Channel Query, Error &amp; Bot Activity Stream (Latest 250 Events)</h2>
+        <p class="text-xs text-slate-400">Filter by Guest ID (<code class="text-cyan-400">GUEST-...</code>), route (<code class="text-indigo-400">/outliers-seo</code>), <code class="text-slate-300">@handle</code>, or scope.</p>
       </div>
 
       <form method="GET" action="/admin#activity-log" class="flex flex-wrap items-center gap-2">
         <input type="text" name="visitor" value="<?= htmlspecialchars($filterVisitor, ENT_QUOTES, 'UTF-8') ?>" placeholder="Guest ID, city, email, @handle..." class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-indigo-500">
         <select name="scope" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white outline-none focus:border-indigo-500">
-          <option value="">All Visitors</option>
-          <option value="guest" <?= $filterScope === 'guest' ? 'selected' : '' ?>>Guests Only</option>
+          <option value="">All Traffic</option>
+          <option value="guest" <?= $filterScope === 'guest' ? 'selected' : '' ?>>Human Guests Only</option>
           <option value="member" <?= $filterScope === 'member' ? 'selected' : '' ?>>Members &amp; Admin</option>
+          <option value="bot" <?= $filterScope === 'bot' ? 'selected' : '' ?>>Bots &amp; Crawlers</option>
           <option value="errors" <?= $filterScope === 'errors' ? 'selected' : '' ?>>Errors Only</option>
         </select>
         <select name="type" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white outline-none focus:border-indigo-500">
           <option value="">All Actions</option>
-          <option value="page_view" <?= $filterType === 'page_view' ? 'selected' : '' ?>>Page Views</option>
           <option value="channel_audit" <?= $filterType === 'channel_audit' ? 'selected' : '' ?>>Channel Audits</option>
+          <option value="tool_query" <?= $filterType === 'tool_query' ? 'selected' : '' ?>>Tool Channel Queries</option>
+          <option value="compare_query" <?= $filterType === 'compare_query' ? 'selected' : '' ?>>Compare Queries</option>
+          <option value="domain_check" <?= $filterType === 'domain_check' ? 'selected' : '' ?>>Domain Checks</option>
+          <option value="page_view" <?= $filterType === 'page_view' ? 'selected' : '' ?>>Page Views</option>
           <option value="js_error" <?= $filterType === 'js_error' ? 'selected' : '' ?>>JS Errors</option>
-          <option value="promise_error" <?= $filterType === 'promise_error' ? 'selected' : '' ?>>Promise Errors</option>
           <option value="http_500" <?= $filterType === 'http_500' ? 'selected' : '' ?>>HTTP 500 Errors</option>
           <option value="login_email" <?= $filterType === 'login_email' ? 'selected' : '' ?>>Email Logins</option>
           <option value="login_google" <?= $filterType === 'login_google' ? 'selected' : '' ?>>Google Logins</option>
-          <option value="signup_email" <?= $filterType === 'signup_email' ? 'selected' : '' ?>>Email Signups</option>
-          <option value="signup_google" <?= $filterType === 'signup_google' ? 'selected' : '' ?>>Google Signups</option>
         </select>
         <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold">
           Filter
         </button>
-        <?php if ($filterVisitor !== '' or $filterScope !== '' or $filterType !== ''): ?>
+        <?php if ($filterVisitor !== '' or $filterScope !== '' or $filterType !== '' or $filterPage !== ''): ?>
           <a href="/admin#activity-log" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium">Reset</a>
         <?php endif; ?>
       </form>
@@ -423,7 +533,9 @@ require_once __DIR__ . '/header.php';
             <tr><td colspan="6" class="py-6 text-center text-slate-400">No matching activity records found.</td></tr>
           <?php else: ?>
             <?php foreach ($activityLogs as $log):
-              $isGuest = (($log['visitor_type'] ?? 'guest') === 'guest');
+              $vType   = (string)($log['visitor_type'] ?? 'guest');
+              $isGuest = ($vType === 'guest');
+              $isBot   = ($vType === 'bot');
               $actType = (string)$log['action_type'];
               $isErrRow = (strpos($actType, 'error') !== false or strpos($actType, 'http_') === 0);
               $locText = trim(implode(', ', array_filter([$log['city_name'] ?? '', $log['region_name'] ?? '', $log['country_code'] ?? ''])));
@@ -433,7 +545,12 @@ require_once __DIR__ . '/header.php';
                   <?= htmlspecialchars((string)$log['created_at'], ENT_QUOTES, 'UTF-8') ?>
                 </td>
                 <td class="py-2.5 px-3 whitespace-nowrap">
-                  <?php if ($isGuest): ?>
+                  <?php if ($isBot): ?>
+                    <span class="px-2 py-0.5 rounded bg-purple-500/15 border border-purple-500/30 text-purple-300 font-mono font-bold">
+                      <?= htmlspecialchars((string)($log['visitor_uid'] ?: 'BOT'), ENT_QUOTES, 'UTF-8') ?>
+                    </span>
+                    <div class="text-[11px] font-mono text-slate-400 mt-0.5"><?= htmlspecialchars((string)$log['ip_address'], ENT_QUOTES, 'UTF-8') ?></div>
+                  <?php elseif ($isGuest): ?>
                     <a href="/admin?visitor=<?= urlencode((string)$log['visitor_uid']) ?>#activity-log" class="px-2 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono font-bold hover:bg-cyan-500/25">
                       <?= htmlspecialchars((string)($log['visitor_uid'] ?: 'GUEST'), ENT_QUOTES, 'UTF-8') ?>
                     </a>

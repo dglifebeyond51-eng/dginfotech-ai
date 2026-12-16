@@ -1,5 +1,5 @@
 <?php
-// activity-logger.php — Unified Guest + Member Activity, Cached Multi-Tier Geolocation (IPv4/IPv6), Historical Backfill, Device & Error Telemetry Logger
+// activity-logger.php — Unified Guest + Member + Bot/Crawler Activity, Cached Multi-Tier Geolocation (IPv4/IPv6), Historical Backfill, Device & Error Telemetry Logger
 require_once __DIR__ . '/db.php';
 
 function ensureAdminSchema(PDO $pdo): void
@@ -35,6 +35,7 @@ function ensureAdminSchema(PDO $pdo): void
             INDEX idx_visitor_type (visitor_type),
             INDEX idx_user_id (user_id),
             INDEX idx_action_type (action_type),
+            INDEX idx_page_path (page_path),
             INDEX idx_created_at (created_at),
             INDEX idx_ip_address (ip_address)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
@@ -77,8 +78,26 @@ function ensureAdminSchema(PDO $pdo): void
     }
 }
 
-function getVisitorUid(): string
+function isBotOrServerTraffic(string $ua, string $ip): bool
 {
+    if ($ip !== '' && stripos($ip, '2a02:4780:') === 0) {
+        return true;
+    }
+    if ($ua === '') {
+        return true;
+    }
+    return (bool)preg_match(
+        '/(bot|crawl|spider|slurp|mediapartners|adsbot|bingpreview|facebookexternalhit|whatsapp|telegrambot|twitterbot|linkedinbot|python-requests|curl\/|wget\/|go-http-client|headlesschrome|lighthouse|pingdom|uptimerobot|ahrefs|semrush|mj12bot|dotbot|yandex|baidu|applebot|duckduckbot)/i',
+        $ua
+    );
+}
+
+function getVisitorUid(bool $isBot = false): string
+{
+    if ($isBot) {
+        $ip = getClientIpAddress();
+        return 'BOT-' . strtoupper(substr(md5($ip . '|' . ($_SERVER['HTTP_USER_AGENT'] ?? '')), 0, 8));
+    }
     if (!empty($_COOKIE['dg_vid']) and preg_match('/^GUEST-[A-Z0-9]{8,16}$/', (string)$_COOKIE['dg_vid'])) {
         return (string)$_COOKIE['dg_vid'];
     }
@@ -96,8 +115,17 @@ function getVisitorUid(): string
     return $uid;
 }
 
-function parseDeviceInfo(string $ua): string
+function parseDeviceInfo(string $ua, bool $isBot = false): string
 {
+    if ($isBot) {
+        if (stripos($ua, 'Googlebot') !== false) return 'Crawler • Googlebot';
+        if (stripos($ua, 'Bingbot') !== false) return 'Crawler • Bingbot';
+        if (stripos($ua, 'Applebot') !== false) return 'Crawler • Applebot';
+        if (stripos($ua, 'AhrefsBot') !== false) return 'Crawler • AhrefsBot';
+        if (stripos($ua, 'SemrushBot') !== false) return 'Crawler • SemrushBot';
+        return 'Server / Automated Bot';
+    }
+
     $os = 'Unknown OS';
     if (stripos($ua, 'iPhone') !== false) $os = 'iPhone (iOS)';
     elseif (stripos($ua, 'iPad') !== false) $os = 'iPadOS';
@@ -387,6 +415,19 @@ function backfillMissingGeoLocations(PDO $pdo): void
     @touch($lockFile);
 
     try {
+        // Reclassify historical Hostinger IPv6 internal requests as bot traffic
+        $pdo->exec("
+            UPDATE user_activity_logs
+            SET visitor_type = 'bot',
+                city_name    = CASE WHEN city_name = '' OR city_name = 'Unknown City' THEN 'Mumbai (Hostinger Edge)' ELSE city_name END,
+                region_name  = CASE WHEN region_name = '' THEN 'Maharashtra' ELSE region_name END,
+                country_name = CASE WHEN country_name = '' OR country_name = 'Unknown' THEN 'India' ELSE country_name END,
+                country_code = CASE WHEN country_code = '' OR country_code = 'UN' THEN 'IN' ELSE country_code END,
+                isp_name     = CASE WHEN isp_name = '' THEN 'Hostinger International Ltd' ELSE isp_name END
+            WHERE ip_address LIKE '2a02:4780:%'
+              AND visitor_type = 'guest'
+        ");
+
         $ips = $pdo->query("
             SELECT DISTINCT ip_address
             FROM user_activity_logs
@@ -442,6 +483,21 @@ function backfillMissingGeoLocations(PDO $pdo): void
     } catch (Throwable $e) {}
 }
 
+function resolveEffectivePagePath(string $pagePath): string
+{
+    $clean = trim($pagePath);
+    if ($clean === '' || $clean === '/api.php' || $clean === '/api') {
+        $ref = (string)($_SERVER['HTTP_REFERER'] ?? '');
+        if ($ref !== '') {
+            $refPath = (string)(parse_url($ref, PHP_URL_PATH) ?? '');
+            if ($refPath !== '' && $refPath !== '/api.php') {
+                return substr($refPath, 0, 255);
+            }
+        }
+    }
+    return substr($clean !== '' ? $clean : '/', 0, 255);
+}
+
 function logUserActivity(string $actionType, string $pagePath = '/', string $detail = '', ?array $user = null, array $extra = []): void
 {
     try {
@@ -452,16 +508,21 @@ function logUserActivity(string $actionType, string $pagePath = '/', string $det
             $user = currentUser();
         }
 
-        $visitorUid  = getVisitorUid();
-        $visitorType = $user ? ((($user['role'] ?? 'user') === 'admin') ? 'admin' : 'member') : 'guest';
+        $ip          = getClientIpAddress();
+        $ua          = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+        $isBot       = !$user && isBotOrServerTraffic($ua, $ip);
+
+        $visitorUid  = getVisitorUid($isBot);
+        $visitorType = $user
+            ? ((($user['role'] ?? 'user') === 'admin') ? 'admin' : 'member')
+            : ($isBot ? 'bot' : 'guest');
         $userId      = $user ? (int)($user['id'] ?? 0) : null;
         $userEmail   = $user ? (string)($user['email'] ?? '') : '';
         $userName    = $user ? (string)($user['full_name'] ?? '') : '';
 
-        $ip          = getClientIpAddress();
-        $ua          = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
-        $deviceInfo  = parseDeviceInfo($ua);
+        $deviceInfo  = parseDeviceInfo($ua, $isBot);
         $referrer    = substr((string)($_SERVER['HTTP_REFERER'] ?? ''), 0, 250);
+        $effectivePage = resolveEffectivePagePath($pagePath);
 
         $geo         = resolveIpGeolocation($pdo, $ip, true);
         $countryCode = $geo['country_code'];
@@ -474,7 +535,7 @@ function logUserActivity(string $actionType, string $pagePath = '/', string $det
             'visitor_uid'  => $visitorUid,
             'visitor_type' => $visitorType,
             'action_type'  => $actionType,
-            'page_path'    => $pagePath,
+            'page_path'    => $effectivePage,
             'detail'       => $detail,
             'ip'           => $ip,
             'country'      => $countryName,
@@ -499,7 +560,7 @@ function logUserActivity(string $actionType, string $pagePath = '/', string $det
             $userEmail,
             $userName,
             substr($actionType, 0, 64),
-            substr($pagePath, 0, 255),
+            $effectivePage,
             $detail,
             $countryCode,
             $countryName,
@@ -512,7 +573,6 @@ function logUserActivity(string $actionType, string $pagePath = '/', string $det
             json_encode($contextPayload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
         ]);
 
-        // Progressively resolve any legacy Unknown City / Unknown Location rows in batches
         backfillMissingGeoLocations($pdo);
     } catch (Throwable $e) {
         // Never break frontend rendering if logging fails

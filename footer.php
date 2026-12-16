@@ -1917,23 +1917,36 @@
         }
       }
 
-      if (window.fetch) {
+if (window.fetch) {
         var origFetch = window.fetch;
         window.fetch = function () {
           var reqUrl = (typeof arguments[0] === 'string') ? arguments[0] : (arguments[0] && arguments[0].url) || '';
           return origFetch.apply(this, arguments).then(function (response) {
             try {
-              if (reqUrl.indexOf('api.php') !== -1 && reqUrl.indexOf('action=domain') === -1) {
-                response.clone().json().then(function (data) {
-                  if (isChannelAuditPage()) {
-                    lastAuditData = data;
-                    ledgerExpanded = false;
-                    outlierFormatTab = 'all';
-                    syncChannelCleanUrl(data);
-                  }
-                  setTimeout(function () { syncAuditUiSafely(data); }, 60);
-                  setTimeout(function () { syncAuditUiSafely(data); }, 300);
-                }).catch(function () {});
+              if (reqUrl.indexOf('api.php') !== -1 && reqUrl.indexOf('action=track_query') === -1) {
+                var parsedUrl = new URL(reqUrl, window.location.origin);
+                var q1 = parsedUrl.searchParams.get('q') || parsedUrl.searchParams.get('a') || parsedUrl.searchParams.get('domain') || '';
+                var q2 = parsedUrl.searchParams.get('b') || '';
+                var currentRoute = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
+
+                if (q1 !== '' && currentRoute !== '/' && currentRoute.indexOf('/channel/') !== 0) {
+                  var queryLabel = q2 !== '' ? (q1 + ' vs ' + q2) : q1;
+                  var pingUrl = '/api.php?action=track_query&page=' + encodeURIComponent(currentRoute) + '&detail=' + encodeURIComponent('Queried: ' + queryLabel);
+                  origFetch(pingUrl, { credentials: 'same-origin', keepalive: true }).catch(function () {});
+                }
+
+                if (reqUrl.indexOf('action=domain') === -1) {
+                  response.clone().json().then(function (data) {
+                    if (isChannelAuditPage()) {
+                      lastAuditData = data;
+                      ledgerExpanded = false;
+                      outlierFormatTab = 'all';
+                      syncChannelCleanUrl(data);
+                    }
+                    setTimeout(function () { syncAuditUiSafely(data); }, 60);
+                    setTimeout(function () { syncAuditUiSafely(data); }, 300);
+                  }).catch(function () {});
+                }
               }
             } catch (e) {}
             return response;

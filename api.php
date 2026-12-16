@@ -68,6 +68,17 @@ try {
     }
     if (file_exists(__DIR__ . '/activity-logger.php')) {
         require_once __DIR__ . '/activity-logger.php';
+if (($_GET['action'] ?? '') === 'track_query') {
+    header('Content-Type: application/json; charset=UTF-8');
+    $pg = substr(trim((string)($_GET['page'] ?? '/')), 0, 255);
+    $dt = substr(trim((string)($_GET['detail'] ?? '')), 0, 255);
+    if ($dt !== '') {
+        $act = (strpos($pg, '/compare') === 0) ? 'compare_query' : ((strpos($pg, '/top-websites') === 0) ? 'domain_check' : 'tool_query');
+        logUserActivity($act, $pg, $dt);
+    }
+    echo json_encode(['ok' => true]);
+    exit;
+}
     }
     if (file_exists(__DIR__ . '/config.php')) {
         require_once __DIR__ . '/config.php';
