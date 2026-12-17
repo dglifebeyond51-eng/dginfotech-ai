@@ -9,9 +9,9 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-[#0f172a] to-indigo-950/60 border border-slate-800/90 p-6 sm:p-10 shadow-2xl">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <!-- Left Column: Platform Toggle, Value Proposition, Search Form & Quick Triggers -->
-      <div class="lg:col-span-7 space-y-5">
+      <div class="lg:col-span-7 space-y-4">
         <!-- Single-Row Platform Toggle + API Badge -->
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 min-w-0">
           <div class="inline-flex p-1 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-inner shrink-0" role="tablist" aria-label="Select Creator Platform">
             <button
               type="button"
@@ -37,13 +37,13 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
             </button>
           </div>
 
-          <div id="hero-api-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold whitespace-nowrap truncate">
+          <div id="hero-api-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold min-w-0 max-w-full overflow-hidden">
             <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-            <span id="hero-api-badge-text" class="truncate">YouTube Data API v3 &bull; Live Channel Engine</span>
+            <span id="hero-api-badge-text" class="truncate">YouTube Data API v3 &bull; Live Engine</span>
           </div>
         </div>
 
-        <h1 id="hero-heading" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
+        <h1 id="hero-heading" style="font-size: clamp(1.75rem, 3.1vw, 2.75rem); line-height: 1.24;" class="font-extrabold tracking-tight text-white">
           Deep YouTube Channel &amp; Revenue Intelligence
         </h1>
 
@@ -283,7 +283,7 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
         tabIg.style.background = 'transparent';
         tabIg.style.color = '#94a3b8';
         tabIg.setAttribute('aria-selected', 'false');
-        if (badgeText) badgeText.textContent = 'YouTube Data API v3 • Live Channel Engine';
+        if (badgeText) badgeText.textContent = 'YouTube Data API v3 • Live Engine';
         if (heading) heading.textContent = 'Deep YouTube Channel & Revenue Intelligence';
         if (subtitle) subtitle.innerHTML = 'Paste any <strong class="text-white">@handle</strong>, channel URL, or creator name to unlock live channel grades, 1&ndash;5 year growth trajectories, <strong class="text-white">2x+ viral outliers</strong>, SEO scores, and blended RPM earnings.';
         if (input) input.placeholder = 'e.g. @dgbhaktideep, @LifeBeyond51, @MrBeast, or channel URL';

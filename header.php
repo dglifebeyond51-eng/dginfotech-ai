@@ -1,5 +1,5 @@
 <?php
-// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Crisp Multilingual Webfonts (Plus Jakarta Sans + Noto Sans Devanagari), Unified Dropdown Look, Zero-Flash Theme Hydrator, Branded SVG/PNG Favicons, Admin badge & Activity Logger
+// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Crisp Multilingual Webfonts (Plus Jakarta Sans + Noto Sans Devanagari), Unified Dropdown Look, Auto Display/Runtime Bug Telemetry, Zero-Flash Theme Hydrator & Activity Logger
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/activity-logger.php';
 
@@ -177,7 +177,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     })();
   </script>
   <style id="dg-prepaint-light-base">
-    /* Crisp Global Typography & Smoothing across Latin + Devanagari */
     html, body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       -webkit-font-smoothing: antialiased;
@@ -193,7 +192,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       line-height: 1.28 !important;
       font-weight: 800;
     }
-    /* Devanagari / Hindi / Marathi Crispness (Removes squeezed matras & ink bleed) */
     html.translated-ltr h1, html.translated-ltr h2, html.translated-ltr #hero-heading,
     html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] #hero-heading,
     html[lang="mr"] h1, html[lang="mr"] h2, html[lang="mr"] #hero-heading {
@@ -250,7 +248,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       margin-top: 2px;
       line-height: 1.25;
     }
-    /* Light Mode Override for Unified Dropdowns */
     html.light .dg-unified-dropdown,
     html.light-theme .dg-unified-dropdown,
     html[data-theme="light"] .dg-unified-dropdown {
@@ -432,7 +429,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           <a href="/logout" class="dg-signin-link px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm font-medium transition">Logout</a>
         <?php else: ?>
           <a href="/login" class="dg-signin-link px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs sm:text-sm font-semibold whitespace-nowrap transition">Sign In</a>
-          <a href="/signup" class="px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 whitespace-nowrap transition">Sign Up</a>
+          <a href="/signup" class="px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 whitespace-nowrap transition">Register</a>
         <?php endif; ?>
 
         <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-tools-drawer" aria-label="Toggle YouTube tools, language, theme and extra links" class="lg:hidden p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition">
@@ -493,7 +490,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           </a>
         </nav>
 
-        <!-- Language Dropdown (Exact Same Card Look & Feel as YouTube Tools) -->
+        <!-- Language Dropdown -->
         <div class="relative shrink-0 notranslate" data-lang-dropdown>
           <button type="button" data-lang-trigger aria-haspopup="listbox" aria-expanded="false" class="dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-2">
             <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -529,7 +526,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       <a href="/top-websites" class="<?= $isWebsitesPage ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 text-[10px] font-medium truncate' ?>">Websites</a>
     </nav>
 
-    <!-- Mobile Drawer (Grouped YouTube Tools + Language + Theme) -->
+    <!-- Mobile Drawer -->
     <div id="mobile-tools-drawer" class="hidden lg:hidden border-t border-slate-800 bg-[#0b101d] px-3 py-3 space-y-3">
       <div>
         <div class="text-[10px] font-bold uppercase tracking-wider text-red-400 mb-1.5 px-1">▶ YouTube Tools</div>
@@ -607,7 +604,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
       }
 
-      // Desktop YouTube dropdown
       document.querySelectorAll('[data-yt-dropdown]').forEach(function (dd) {
         var trigger = dd.querySelector('[data-yt-trigger]');
         var menu = dd.querySelector('[data-yt-menu]');
@@ -624,7 +620,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         }
       });
 
-      // Unified Language Dropdown (Desktop & Mobile)
       document.querySelectorAll('[data-lang-dropdown]').forEach(function (dd) {
         var trigger = dd.querySelector('[data-lang-trigger]');
         var menu = dd.querySelector('[data-lang-menu]');
@@ -765,6 +760,85 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       gtScript.src = 'https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit';
       gtScript.async = true;
       document.head.appendChild(gtScript);
+
+      // Client-Side Display & Runtime Bug Telemetry (reports to /api.php?action=log_bug if enabled)
+      var reportedKeys = {};
+      function sendBugReport(payload) {
+        try {
+          var key = (payload.type || '') + '|' + (payload.message || '') + '|' + window.location.pathname + '|' + (document.documentElement.getAttribute('lang') || 'en');
+          if (reportedKeys[key]) return;
+          reportedKeys[key] = true;
+          fetch('/api.php?action=log_bug', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            keepalive: true,
+            body: JSON.stringify({
+              type: payload.type || 'display_bug',
+              severity: payload.severity || 'medium',
+              message: String(payload.message || '').slice(0, 500),
+              selector: String(payload.selector || '').slice(0, 200),
+              page: window.location.pathname,
+              lang: document.documentElement.getAttribute('lang') || 'en',
+              theme: document.documentElement.getAttribute('data-theme') || 'dark',
+              viewport: window.innerWidth + 'x' + window.innerHeight
+            })
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      window.addEventListener('error', function (ev) {
+        if (ev && ev.target && ev.target.tagName === 'IMG') {
+          sendBugReport({
+            type: 'broken_image',
+            severity: 'medium',
+            message: 'Failed to load image: ' + (ev.target.currentSrc || ev.target.src || 'unknown'),
+            selector: ev.target.id ? ('#' + ev.target.id) : 'img'
+          });
+          return;
+        }
+        if (ev && ev.message) {
+          sendBugReport({
+            type: 'js_error',
+            severity: 'high',
+            message: ev.message + ' (' + (ev.filename || '') + ':' + (ev.lineno || 0) + ')',
+            selector: 'window'
+          });
+        }
+      }, true);
+
+      window.addEventListener('unhandledrejection', function (ev) {
+        var reason = ev && ev.reason ? (ev.reason.message || String(ev.reason)) : 'Unhandled Promise rejection';
+        sendBugReport({ type: 'promise_rejection', severity: 'high', message: reason, selector: 'promise' });
+      });
+
+      function scanDisplayBugs() {
+        try {
+          if (document.documentElement.scrollWidth > window.innerWidth + 4) {
+            sendBugReport({
+              type: 'horizontal_overflow',
+              severity: 'medium',
+              message: 'Horizontal overflow detected: scrollWidth=' + document.documentElement.scrollWidth + ' > innerWidth=' + window.innerWidth,
+              selector: 'html'
+            });
+          }
+          document.querySelectorAll('h1, h2, a, button').forEach(function (el) {
+            var rect = el.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
+            var cs = window.getComputedStyle(el);
+            var lh = parseFloat(cs.lineHeight);
+            var fs = parseFloat(cs.fontSize);
+            if (!isNaN(lh) && !isNaN(fs) && fs >= 20 && (lh / fs) < 1.12) {
+              sendBugReport({
+                type: 'tight_line_height',
+                severity: 'low',
+                message: 'Tight heading line-height (' + (lh / fs).toFixed(2) + ') on: ' + (el.textContent || '').trim().slice(0, 80),
+                selector: el.id ? ('#' + el.id) : el.tagName.toLowerCase()
+              });
+            }
+          });
+        } catch (e) {}
+      }
+      window.addEventListener('load', function () { setTimeout(scanDisplayBugs, 1200); });
     })();
   </script>
 
