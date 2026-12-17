@@ -363,7 +363,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
               </svg>
             </button>
 
-            <div data-yt-menu role="menu" class="dg-yt-dropdown-menu hidden absolute left-0 mt-2 w-[420px] rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-2.5 z-50 grid grid-cols-2 gap-1.5">
+            <div data-yt-menu role="menu" style="width: 440px; min-width: 440px; padding: 10px; display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;" class="dg-yt-dropdown-menu absolute left-0 mt-2 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl z-50">
               <?php foreach ($youtubeTools as $href => $tool):
                 $toolActive = ($href === '/') ? ($cleanSlug === '/') : str_starts_with($cleanSlug, $href);
               ?>
@@ -501,12 +501,12 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         if (trigger && menu) {
           trigger.addEventListener('click', function (e) {
             e.stopPropagation();
-            var wasHidden = menu.classList.contains('hidden');
+            var wasHidden = menu.style.display === 'none' || menu.style.display === '';
             document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
-            document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.classList.add('hidden'); });
+            document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.style.display = 'none'; });
             document.querySelectorAll('[data-yt-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
             if (wasHidden) {
-              menu.classList.remove('hidden');
+              menu.style.display = 'grid';
               trigger.setAttribute('aria-expanded', 'true');
             }
           });
@@ -562,7 +562,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           trigger.addEventListener('click', function (e) {
             e.stopPropagation();
             var wasHidden = menu.classList.contains('hidden');
-            document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.classList.add('hidden'); });
+            document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.style.display = 'none'; });
             document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
             document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
             if (wasHidden) {
@@ -576,7 +576,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       document.addEventListener('click', function () {
         document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
         document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
-        document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.classList.add('hidden'); });
+        document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.style.display = 'none'; });
         document.querySelectorAll('[data-yt-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
       });
 
