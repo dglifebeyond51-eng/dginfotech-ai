@@ -1,5 +1,5 @@
 <?php
-// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Unified Dropdown Look (YouTube Tools & Language), Zero-Flash Theme Hydrator, Branded SVG/PNG Favicons, Admin badge & Activity Logger
+// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Crisp Multilingual Webfonts (Plus Jakarta Sans + Noto Sans Devanagari), Unified Dropdown Look, Zero-Flash Theme Hydrator, Branded SVG/PNG Favicons, Admin badge & Activity Logger
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/activity-logger.php';
 
@@ -144,6 +144,11 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="<?= htmlspecialchars($meta['robots'], ENT_QUOTES, 'UTF-8') ?>">
 
+  <!-- Crisp Multilingual Webfonts (Latin + Devanagari) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
   <!-- Immediate Pre-Paint Theme Sync (Prevents Dark Flash in Light Mode) -->
   <script>
     (function () {
@@ -172,6 +177,36 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     })();
   </script>
   <style id="dg-prepaint-light-base">
+    /* Crisp Global Typography & Smoothing across Latin + Devanagari */
+    html, body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      font-feature-settings: "kern" 1, "liga" 1;
+    }
+    h1, h2, h3, #hero-heading {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+      letter-spacing: -0.015em;
+    }
+    #hero-heading {
+      line-height: 1.28 !important;
+      font-weight: 800;
+    }
+    /* Devanagari / Hindi / Marathi Crispness (Removes squeezed matras & ink bleed) */
+    html.translated-ltr h1, html.translated-ltr h2, html.translated-ltr #hero-heading,
+    html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] #hero-heading,
+    html[lang="mr"] h1, html[lang="mr"] h2, html[lang="mr"] #hero-heading {
+      letter-spacing: 0 !important;
+      font-weight: 700 !important;
+      line-height: 1.38 !important;
+    }
+    html.translated-ltr body,
+    html[lang="hi"] body,
+    html[lang="mr"] body {
+      letter-spacing: 0 !important;
+    }
+
     html.light, html.light body, html.light-theme, html.light-theme body, html[data-theme="light"], html[data-theme="light"] body {
       background-color: #f8fafc !important;
       color: #0f172a !important;
@@ -207,7 +242,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       font-size: 12px;
       font-weight: 700;
       color: #f1f5f9 !important;
-      line-height: 1.25;
+      line-height: 1.3;
     }
     .dg-unified-dropdown .dg-dd-sub {
       font-size: 11px;
@@ -663,6 +698,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 
       function syncLanguagePillUI(langCode) {
         var shortLabel = 'English';
+        document.documentElement.setAttribute('lang', langCode);
         document.querySelectorAll('[data-lang-option]').forEach(function (opt) {
           var isMatch = opt.getAttribute('data-lang-option') === langCode;
           var check = opt.querySelector('[data-lang-check]');
