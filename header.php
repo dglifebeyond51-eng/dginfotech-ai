@@ -1,5 +1,5 @@
 <?php
-// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Crisp Multilingual Webfonts (Plus Jakarta Sans + Noto Sans Devanagari), Unified Dropdown Look, Auto Display/Runtime Bug Telemetry, Zero-Flash Theme Hydrator & Activity Logger
+// header.php — Grouped Platform Header, Crisp Multilingual Webfonts, Unified Dropdowns, Active Display/API/Error Telemetry, Zero-Flash Theme Hydrator & Activity Logger
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/activity-logger.php';
 
@@ -216,7 +216,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       border-color: #e2e8f0 !important;
       color: #0f172a !important;
     }
-    /* Unified Dropdown Card Styling (YouTube Tools & Language Menu) */
     .dg-unified-dropdown {
       background-color: #0f172a !important;
       border: 1px solid #1e293b !important;
@@ -444,12 +443,10 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     <div class="hidden lg:block border-t border-slate-800/70 bg-slate-950/40">
       <div class="max-w-7xl mx-auto px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
         <nav aria-label="Primary platform navigation" class="flex items-center gap-2 flex-wrap">
-          <!-- Home -->
           <a href="/" class="<?= $cleanSlug === '/' ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition' ?>">
             Home
           </a>
 
-          <!-- YouTube Tools Dropdown -->
           <div class="relative" data-yt-dropdown>
             <button type="button" data-yt-trigger aria-haspopup="menu" aria-expanded="false" class="<?= $isYoutubePage ? 'px-3.5 py-1.5 rounded-xl bg-red-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-red-500/30 inline-flex items-center gap-1.5' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-1.5' ?>">
               <svg class="w-4 h-4 <?= $isYoutubePage ? 'text-white' : 'text-red-500' ?> shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -473,7 +470,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             </div>
           </div>
 
-          <!-- Instagram Suite -->
           <a href="/instagram" class="<?= $isInstagramPage ? 'px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-pink-500/30 inline-flex items-center gap-1.5' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-1.5' ?>">
             <svg class="w-4 h-4 <?= $isInstagramPage ? 'text-white' : 'text-pink-500' ?> shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
@@ -484,13 +480,11 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold tracking-wide uppercase <?= $isInstagramPage ? 'bg-white/25 text-white' : 'bg-pink-500/20 text-pink-400' ?>">New</span>
           </a>
 
-          <!-- Top Websites -->
           <a href="/top-websites" class="<?= $isWebsitesPage ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition' ?>">
             Top Websites
           </a>
         </nav>
 
-        <!-- Language Dropdown -->
         <div class="relative shrink-0 notranslate" data-lang-dropdown>
           <button type="button" data-lang-trigger aria-haspopup="listbox" aria-expanded="false" class="dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-2">
             <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -518,7 +512,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       </div>
     </div>
 
-    <!-- Mobile Quick Platform Bar -->
     <nav aria-label="Mobile platform navigation" class="lg:hidden border-t border-slate-800/70 px-3 py-2 grid grid-cols-4 gap-1.5">
       <a href="/" class="<?= $cleanSlug === '/' ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm shadow-indigo-500/20' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 text-[10px] font-medium truncate' ?>">Home</a>
       <button type="button" id="mobile-yt-quick-btn" class="<?= $isYoutubePage ? 'text-center px-1.5 py-1.5 rounded-lg bg-red-600 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-red-400 text-[10px] font-semibold truncate' ?>">▶ YouTube</button>
@@ -526,7 +519,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       <a href="/top-websites" class="<?= $isWebsitesPage ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 text-[10px] font-medium truncate' ?>">Websites</a>
     </nav>
 
-    <!-- Mobile Drawer -->
     <div id="mobile-tools-drawer" class="hidden lg:hidden border-t border-slate-800 bg-[#0b101d] px-3 py-3 space-y-3">
       <div>
         <div class="text-[10px] font-bold uppercase tracking-wider text-red-400 mb-1.5 px-1">▶ YouTube Tools</div>
@@ -761,7 +753,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       gtScript.async = true;
       document.head.appendChild(gtScript);
 
-      // Client-Side Display & Runtime Bug Telemetry (reports to /api.php?action=log_bug if enabled)
+      // Client-Side Display, API & Error Telemetry
       var reportedKeys = {};
       function sendBugReport(payload) {
         try {
@@ -784,6 +776,38 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             })
           }).catch(function () {});
         } catch (e) {}
+      }
+
+      // Intercept failed fetch responses / ok:false payloads
+      if (window.fetch) {
+        var origFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+          var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
+          return origFetch(input, init).then(function (resp) {
+            if (urlStr.indexOf('action=log_bug') === -1) {
+              if (!resp.ok) {
+                sendBugReport({
+                  type: 'api_error',
+                  severity: 'high',
+                  message: 'HTTP ' + resp.status + ' on ' + urlStr,
+                  selector: 'fetch'
+                });
+              } else if (urlStr.indexOf('/api.php') !== -1) {
+                resp.clone().json().then(function (d) {
+                  if (d && d.ok === false && d.error) {
+                    sendBugReport({
+                      type: 'api_error',
+                      severity: 'high',
+                      message: 'API error (' + urlStr + '): ' + d.error,
+                      selector: 'api.php'
+                    });
+                  }
+                }).catch(function () {});
+              }
+            }
+            return resp;
+          });
+        };
       }
 
       window.addEventListener('error', function (ev) {
@@ -817,8 +841,17 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             sendBugReport({
               type: 'horizontal_overflow',
               severity: 'medium',
-              message: 'Horizontal overflow detected: scrollWidth=' + document.documentElement.scrollWidth + ' > innerWidth=' + window.innerWidth,
+              message: 'Horizontal overflow: scrollWidth=' + document.documentElement.scrollWidth + ' > innerWidth=' + window.innerWidth,
               selector: 'html'
+            });
+          }
+          var banner = document.getElementById('api-status-banner');
+          if (banner && banner.textContent && /invalid action|अमान्य कृती|error|failed/i.test(banner.textContent)) {
+            sendBugReport({
+              type: 'ui_error_banner',
+              severity: 'high',
+              message: 'Error banner text detected: ' + banner.textContent.trim().slice(0, 160),
+              selector: '#api-status-banner'
             });
           }
           document.querySelectorAll('h1, h2, a, button').forEach(function (el) {
@@ -838,7 +871,11 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           });
         } catch (e) {}
       }
-      window.addEventListener('load', function () { setTimeout(scanDisplayBugs, 1200); });
+
+      window.addEventListener('load', function () {
+        setTimeout(scanDisplayBugs, 1200);
+        setTimeout(scanDisplayBugs, 3500);
+      });
     })();
   </script>
 
