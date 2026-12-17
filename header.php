@@ -1,5 +1,5 @@
 <?php
-// header.php — Locked-in two-row responsive header, Zero-Flash Light/Dark Theme Hydrator, Branded SVG/PNG Favicons, Admin badge, Language Pill & Activity Logger
+// header.php — Locked-in two-row responsive header with Instagram Suite Pill, Zero-Flash Light/Dark Theme Hydrator, Branded SVG/PNG Favicons, Admin badge, Language Pill & Activity Logger
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/activity-logger.php';
 
@@ -16,7 +16,7 @@ if ($cleanSlug === '' or $cleanSlug === '/index.php') {
 
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET') {
     if ($cleanSlug !== '/admin' and $cleanSlug !== '/logout') {
-        $qParam = trim((string)($_GET['q'] ?? $_GET['domain'] ?? $_GET['slug'] ?? ''));
+        $qParam = trim((string)($_GET['q'] ?? $_GET['u'] ?? $_GET['domain'] ?? $_GET['slug'] ?? ''));
         $detail = $qParam !== '' ? ('Queried: ' . $qParam) : 'Viewed page';
         logUserActivity('page_view', $cleanSlug, $detail, $user);
     }
@@ -33,6 +33,11 @@ $seoCatalog = [
     '/' => [
         'title' => 'dginfotech.ai — Free YouTube Channel Audit, Revenue & Outlier Intelligence',
         'description' => 'Audit any YouTube channel with live YouTube Data API v3 metrics, 1–5 year subscriber projections, viral outlier detection, SEO scores, and RPM earnings.',
+        'robots' => 'index, follow',
+    ],
+    '/instagram' => [
+        'title' => 'Instagram Profile Audit, Engagement Rate & Reels Analyzer | dginfotech.ai',
+        'description' => 'Audit public Instagram Creator and Business profiles for engagement rate, median likes, 2x+ viral outlier Reels, sponsorship deal estimates, and AI hooks.',
         'robots' => 'index, follow',
     ],
     '/methodology' => [
@@ -91,7 +96,7 @@ $meta = $seoCatalog[$cleanSlug] ?? [
 
 $canonicalUrl = 'https://dginfotech.ai' . ($cleanSlug === '/' ? '/' : $cleanSlug);
 
-if (str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, '/compare') || str_starts_with($cleanSlug, '/directory')) {
+if (str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, '/compare') || str_starts_with($cleanSlug, '/directory') || str_starts_with($cleanSlug, '/instagram')) {
     $canonicalUrl = 'https://dginfotech.ai' . $cleanSlug;
     if (!empty($pageTitle)) {
         $meta['title'] = $pageTitle;
@@ -104,12 +109,13 @@ if (str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, 
 
 $navItems = [
     '/' => ['label' => 'Home', 'mobile' => 'Home'],
+    '/instagram' => ['label' => 'Instagram', 'mobile' => 'Instagram'],
     '/revenue-estimator' => ['label' => 'Revenue Estimator', 'mobile' => 'Revenue'],
-    '/outliers-seo' => ['label' => 'Outliers & SEO', 'mobile' => 'Outliers & SEO'],
-    '/growth-forecaster' => ['label' => 'Growth Forecaster', 'mobile' => 'Forecaster'],
-    '/top-channels' => ['label' => 'Top Channels', 'mobile' => 'Top Channels'],
+    '/outliers-seo' => ['label' => 'Outliers & SEO', 'mobile' => 'Outliers'],
+    '/growth-forecaster' => ['label' => 'Growth Forecaster', 'mobile' => 'Forecast'],
+    '/top-channels' => ['label' => 'Top Channels', 'mobile' => 'Top Charts'],
     '/compare' => ['label' => 'Compare', 'mobile' => 'Compare'],
-    '/niche-benchmarks' => ['label' => 'Niche RPMs', 'mobile' => 'Niche RPMs'],
+    '/niche-benchmarks' => ['label' => 'Niche RPMs', 'mobile' => 'RPMs'],
 ];
 
 $languages = [
@@ -200,7 +206,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     <meta property="og:url" content="<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>">
   <?php endif; ?>
 
-  <!-- Static + Dynamic Branded DG Favicons (Works on /, /channel/@handle, and all subpages) -->
   <?php $staticFavVer = @filemtime(__DIR__ . '/favicon.png') ?: '10'; ?>
   <link rel="icon" href="/favicon.ico?v=<?= $staticFavVer ?>" sizes="any">
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=<?= $staticFavVer ?>">
@@ -209,7 +214,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   <link rel="icon" type="image/svg+xml" href="<?= $svgFaviconDataUri ?>">
   <meta name="theme-color" id="meta-theme-color" content="#090d16">
 
-  <!-- Structured Data (WebSite + SoftwareApplication) -->
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -226,7 +230,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       },
       {
         "@type": "SoftwareApplication",
-        "name": "dginfotech.ai YouTube Intelligence Suite",
+        "name": "dginfotech.ai Creator & Web Intelligence Suite",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "url": "<?= htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8') ?>",
@@ -248,57 +252,33 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
-    /* Critical Light Mode Base Paint — prevents any dark flash before footer.php stylesheet loads */
-    html.light,
-    html.light-theme,
-    html[data-theme="light"] {
+    html.light, html.light-theme, html[data-theme="light"] {
       background-color: #f8fafc !important;
       color: #0f172a !important;
     }
-    html.light body,
-    html.light-theme body,
-    html[data-theme="light"] body {
+    html.light body, html.light-theme body, html[data-theme="light"] body {
       background-color: #f8fafc !important;
       color: #0f172a !important;
     }
-    html.light header,
-    html.light-theme header,
-    html[data-theme="light"] header {
+    html.light header, html.light-theme header, html[data-theme="light"] header {
       background-color: rgba(255, 255, 255, 0.96) !important;
       border-color: #e2e8f0 !important;
     }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
     #google_translate_element {
-      position: fixed;
-      left: -9999px;
-      top: -9999px;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      opacity: 0;
-      pointer-events: none;
+      position: fixed; left: -9999px; top: -9999px; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none;
     }
-    .goog-te-banner-frame.skiptranslate,
-    iframe.skiptranslate,
-    #goog-gt-tt,
-    .goog-te-balloon-frame,
-    .VIpgJd-ZVi9od-ORHb-OEVmcd,
-    .VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
+    .goog-te-banner-frame.skiptranslate, iframe.skiptranslate, #goog-gt-tt, .goog-te-balloon-frame, .VIpgJd-ZVi9od-ORHb-OEVmcd, .VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
       display: none !important;
     }
-    body {
-      top: 0px !important;
-    }
+    body { top: 0px !important; }
   </style>
 </head>
 <body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200">
   <div id="google_translate_element" aria-hidden="true"></div>
 
   <header class="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
-    <!-- Row 1: Brand Logo Lockup + Theme Switcher + Auth/Admin Buttons -->
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
       <a href="/" class="notranslate flex items-center gap-2.5 sm:gap-3 shrink-0 group" aria-label="dginfotech.ai Home">
         <span class="dg-brand-badge relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 group-hover:scale-105 transition-all duration-200">
@@ -319,15 +299,8 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         </span>
       </a>
 
-      <!-- Right Controls: Theme Toggle + Auth / Admin -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-        <button
-          type="button"
-          data-theme-toggle
-          aria-label="Switch between Dark and Light mode"
-          title="Switch Dark / Light Mode"
-          class="hidden sm:flex px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition items-center gap-1.5 text-xs font-semibold shadow-sm"
-        >
+        <button type="button" data-theme-toggle aria-label="Switch between Dark and Light mode" title="Switch Dark / Light Mode" class="hidden sm:flex px-3.5 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition items-center gap-1.5 text-xs font-semibold shadow-sm">
           <svg data-theme-sun class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <circle cx="12" cy="12" r="4"></circle>
             <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"></path>
@@ -340,35 +313,17 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 
         <?php if ($user): ?>
           <?php if ($isAdmin): ?>
-            <a href="/admin" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm transition">
-              Admin
-            </a>
+            <a href="/admin" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm transition">Admin</a>
           <?php else: ?>
-            <a href="/dashboard" class="px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold transition max-w-[90px] sm:max-w-none truncate">
-              <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>
-            </a>
+            <a href="/dashboard" class="px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold transition max-w-[90px] sm:max-w-none truncate"><?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?></a>
           <?php endif; ?>
-          <a href="/logout" class="dg-signin-link px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm font-medium transition">
-            Logout
-          </a>
+          <a href="/logout" class="dg-signin-link px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs sm:text-sm font-medium transition">Logout</a>
         <?php else: ?>
-          <a href="/login" class="dg-signin-link px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs sm:text-sm font-semibold whitespace-nowrap transition">
-            Sign In
-          </a>
-          <a href="/signup" class="px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 whitespace-nowrap transition">
-            Sign Up
-          </a>
+          <a href="/login" class="dg-signin-link px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs sm:text-sm font-semibold whitespace-nowrap transition">Sign In</a>
+          <a href="/signup" class="px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 whitespace-nowrap transition">Sign Up</a>
         <?php endif; ?>
 
-        <!-- Mobile Menu Toggle -->
-        <button
-          type="button"
-          id="mobile-menu-toggle"
-          aria-expanded="false"
-          aria-controls="mobile-tools-drawer"
-          aria-label="Toggle language, theme and extra links"
-          class="lg:hidden p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition"
-        >
+        <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-tools-drawer" aria-label="Toggle language, theme and extra links" class="lg:hidden p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -376,32 +331,22 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       </div>
     </div>
 
-    <!-- Row 2 (Desktop): Dedicated Single-Line Pill Bar Below Logo + Identical Pill Language Switcher -->
     <div class="hidden lg:block border-t border-slate-800/70 bg-slate-950/40">
       <div class="max-w-7xl mx-auto px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
-        <nav aria-label="Primary tools navigation" class="flex items-center gap-2 flex-wrap">
+        <nav aria-label="Primary tools navigation" class="flex items-center gap-1.5 flex-wrap">
           <?php foreach ($navItems as $href => $item):
             $isActive = ($href === '/') ? ($cleanSlug === '/') : str_starts_with($cleanSlug, $href);
             $classes = $isActive
-              ? 'px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30'
-              : 'dg-nav-pill px-4 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm font-medium whitespace-nowrap transition';
+              ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30'
+              : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition';
           ?>
             <a href="<?= $href ?>" class="<?= $classes ?>"><?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?></a>
           <?php endforeach; ?>
-          <a href="/top-websites" class="<?= str_starts_with($cleanSlug, '/top-websites') ? 'px-4 py-1.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-4 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm font-medium whitespace-nowrap transition' ?>">
-            Top Websites
-          </a>
+          <a href="/top-websites" class="<?= str_starts_with($cleanSlug, '/top-websites') ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition' ?>">Top Websites</a>
         </nav>
 
-        <!-- Custom Language Pill Button (Matches Nav Pills Exactly) + Popover Dropdown -->
         <div class="relative shrink-0 notranslate" data-lang-dropdown>
-          <button
-            type="button"
-            data-lang-trigger
-            aria-haspopup="listbox"
-            aria-expanded="false"
-            class="dg-nav-pill px-4 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-2"
-          >
+          <button type="button" data-lang-trigger aria-haspopup="listbox" aria-expanded="false" class="dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-2">
             <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <circle cx="12" cy="12" r="9"></circle>
               <path stroke-linecap="round" d="M3.6 9h16.8M3.6 15h16.8M11.5 3a17 17 0 000 18M12.5 3a17 17 0 010 18"></path>
@@ -412,19 +357,9 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             </svg>
           </button>
 
-          <div
-            data-lang-menu
-            role="listbox"
-            class="dg-lang-menu hidden absolute right-0 mt-2 w-48 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl py-1.5 z-50"
-          >
+          <div data-lang-menu role="listbox" class="dg-lang-menu hidden absolute right-0 mt-2 w-48 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl py-1.5 z-50">
             <?php foreach ($languages as $code => $langMeta): ?>
-              <button
-                type="button"
-                role="option"
-                data-lang-option="<?= $code ?>"
-                data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>"
-                class="w-full text-left px-3.5 py-2 text-xs sm:text-sm text-slate-200 hover:bg-indigo-600/15 hover:text-indigo-400 flex items-center justify-between transition"
-              >
+              <button type="button" role="option" data-lang-option="<?= $code ?>" data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>" class="w-full text-left px-3.5 py-2 text-xs sm:text-sm text-slate-200 hover:bg-indigo-600/15 hover:text-indigo-400 flex items-center justify-between transition">
                 <span><?= htmlspecialchars($langMeta['full'], ENT_QUOTES, 'UTF-8') ?></span>
                 <span data-lang-check class="hidden text-indigo-400 font-bold">&#10003;</span>
               </button>
@@ -434,29 +369,21 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       </div>
     </div>
 
-    <!-- Row 2 (Mobile): 3x2 Pill Grid -->
-    <nav aria-label="Mobile tools navigation" class="lg:hidden border-t border-slate-800/70 px-3 py-2 grid grid-cols-3 gap-1.5">
+    <nav aria-label="Mobile tools navigation" class="lg:hidden border-t border-slate-800/70 px-3 py-2 grid grid-cols-4 gap-1.5">
       <?php foreach ($navItems as $href => $item):
         $isActive = ($href === '/') ? ($cleanSlug === '/') : str_starts_with($cleanSlug, $href);
         $classes = $isActive
-          ? 'text-center px-2 py-1.5 rounded-lg bg-indigo-600 text-white text-[11px] font-semibold truncate shadow-sm shadow-indigo-500/20'
-          : 'dg-nav-pill text-center px-2 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 hover:text-white text-[11px] font-medium truncate';
+          ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm shadow-indigo-500/20'
+          : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 hover:text-white text-[10px] font-medium truncate';
       ?>
         <a href="<?= $href ?>" class="<?= $classes ?>"><?= htmlspecialchars($item['mobile'], ENT_QUOTES, 'UTF-8') ?></a>
       <?php endforeach; ?>
     </nav>
 
-    <!-- Mobile Expandable Drawer -->
     <div id="mobile-tools-drawer" class="hidden lg:hidden border-t border-slate-800 bg-[#0b101d] px-3 py-3 space-y-2.5">
       <div class="grid grid-cols-2 gap-2">
         <div class="relative notranslate" data-lang-dropdown>
-          <button
-            type="button"
-            data-lang-trigger
-            aria-haspopup="listbox"
-            aria-expanded="false"
-            class="dg-nav-pill w-full px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between gap-1.5"
-          >
+          <button type="button" data-lang-trigger aria-haspopup="listbox" aria-expanded="false" class="dg-nav-pill w-full px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between gap-1.5">
             <span class="inline-flex items-center gap-1.5 truncate">
               <svg class="w-3.5 h-3.5 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <circle cx="12" cy="12" r="9"></circle>
@@ -469,19 +396,9 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             </svg>
           </button>
 
-          <div
-            data-lang-menu
-            role="listbox"
-            class="dg-lang-menu hidden absolute left-0 mt-1.5 w-48 rounded-xl bg-slate-900 border border-slate-800 shadow-2xl py-1 z-50 max-h-60 overflow-y-auto"
-          >
+          <div data-lang-menu role="listbox" class="dg-lang-menu hidden absolute left-0 mt-1.5 w-48 rounded-xl bg-slate-900 border border-slate-800 shadow-2xl py-1 z-50 max-h-60 overflow-y-auto">
             <?php foreach ($languages as $code => $langMeta): ?>
-              <button
-                type="button"
-                role="option"
-                data-lang-option="<?= $code ?>"
-                data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>"
-                class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-indigo-600/15 hover:text-indigo-400 flex items-center justify-between transition"
-              >
+              <button type="button" role="option" data-lang-option="<?= $code ?>" data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-indigo-600/15 hover:text-indigo-400 flex items-center justify-between transition">
                 <span><?= htmlspecialchars($langMeta['full'], ENT_QUOTES, 'UTF-8') ?></span>
                 <span data-lang-check class="hidden text-indigo-400 font-bold">&#10003;</span>
               </button>
@@ -489,11 +406,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           </div>
         </div>
 
-        <button
-          type="button"
-          data-theme-toggle
-          class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between"
-        >
+        <button type="button" data-theme-toggle class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between">
           <span>Theme</span>
           <span class="inline-flex items-center gap-1.5 text-indigo-400">
             <svg data-theme-sun class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -512,7 +425,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         <a href="/compare" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Compare Channels</a>
         <a href="/directory" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Channel Directory</a>
         <a href="/top-websites" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top Websites Checker</a>
-        <a href="/top-channels/top-100" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top 100 Global Chart</a>
+        <a href="/top-channels/ai" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top 10 AI Channels</a>
       </div>
     </div>
   </header>
@@ -543,12 +456,9 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
                       document.documentElement.getAttribute('data-theme') === 'light';
         sunIcons.forEach(function (el) { el.classList.toggle('hidden', isLight); });
         moonIcons.forEach(function (el) { el.classList.toggle('hidden', !isLight); });
-        themeLabels.forEach(function (el) {
-          el.textContent = isLight ? 'Dark' : 'Light';
-        });
+        themeLabels.forEach(function (el) { el.textContent = isLight ? 'Dark' : 'Light'; });
         if (metaTheme) metaTheme.setAttribute('content', isLight ? '#f8fafc' : '#090d16');
       }
-
       syncThemeUI();
 
       themeBtns.forEach(function (btn) {
@@ -603,36 +513,10 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           var saved = localStorage.getItem('dg_lang');
           if (saved && SUPPORTED_LANGS.indexOf(saved) !== -1) return saved;
         } catch (e) {}
-
-        var navLang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-        var primaryNav = navLang.split('-')[0];
-        if (SUPPORTED_LANGS.indexOf(primaryNav) !== -1 && primaryNav !== 'en') {
-          return primaryNav;
-        }
-
-        var tz = '';
-        try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
-
-        var countryToLang = {
-          'ES': 'es', 'MX': 'es', 'AR': 'es', 'CO': 'es', 'CL': 'es', 'PE': 'es',
-          'BR': 'pt', 'PT': 'pt',
-          'FR': 'fr',
-          'DE': 'de', 'AT': 'de', 'CH': 'de',
-          'JP': 'ja',
-          'TR': 'tr',
-          'SA': 'ar', 'AE': 'ar', 'EG': 'ar'
-        };
-
-        if (SERVER_COUNTRY && countryToLang[SERVER_COUNTRY]) {
-          return countryToLang[SERVER_COUNTRY];
-        }
-        if (tz.indexOf('Tokyo') !== -1) return 'ja';
-        if (tz.indexOf('Sao_Paulo') !== -1) return 'pt';
-        if (tz.indexOf('Madrid') !== -1 || tz.indexOf('Mexico_City') !== -1) return 'es';
-        if (tz.indexOf('Paris') !== -1) return 'fr';
-        if (tz.indexOf('Berlin') !== -1) return 'de';
-        if (tz.indexOf('Istanbul') !== -1) return 'tr';
-
+        var navLang = (navigator.language || navigator.userLanguage || '').toLowerCase().split('-')[0];
+        if (SUPPORTED_LANGS.indexOf(navLang) !== -1 && navLang !== 'en') return navLang;
+        var countryToLang = { 'ES': 'es', 'MX': 'es', 'AR': 'es', 'BR': 'pt', 'PT': 'pt', 'FR': 'fr', 'DE': 'de', 'JP': 'ja', 'TR': 'tr', 'SA': 'ar', 'AE': 'ar' };
+        if (SERVER_COUNTRY && countryToLang[SERVER_COUNTRY]) return countryToLang[SERVER_COUNTRY];
         return 'en';
       }
 
@@ -644,13 +528,9 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           if (check) check.classList.toggle('hidden', !isMatch);
           opt.classList.toggle('font-bold', isMatch);
           opt.classList.toggle('text-indigo-400', isMatch);
-          if (isMatch) {
-            shortLabel = opt.getAttribute('data-lang-short') || shortLabel;
-          }
+          if (isMatch) shortLabel = opt.getAttribute('data-lang-short') || shortLabel;
         });
-        document.querySelectorAll('[data-lang-current]').forEach(function (el) {
-          el.textContent = shortLabel;
-        });
+        document.querySelectorAll('[data-lang-current]').forEach(function (el) { el.textContent = shortLabel; });
       }
 
       function setGoogTransCookie(lang) {
@@ -679,49 +559,29 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           combo.dispatchEvent(new Event('change'));
           return true;
         }
-        if (retries > 0) {
-          setTimeout(function () {
-            triggerGoogleCombo(targetLang, retries - 1);
-          }, 250);
-        } else {
-          window.location.reload();
-        }
+        if (retries > 0) setTimeout(function () { triggerGoogleCombo(targetLang, retries - 1); }, 250);
+        else window.location.reload();
         return false;
-      }
-
-      function applyLanguage(newLang) {
-        if (SUPPORTED_LANGS.indexOf(newLang) === -1) newLang = 'en';
-        try { localStorage.setItem('dg_lang', newLang); } catch (e) {}
-        syncLanguagePillUI(newLang);
-        setGoogTransCookie(newLang);
-
-        document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
-
-        if (newLang === 'en') {
-          window.location.reload();
-          return;
-        }
-        triggerGoogleCombo(newLang, 12);
       }
 
       document.querySelectorAll('[data-lang-option]').forEach(function (opt) {
         opt.addEventListener('click', function (e) {
           e.stopPropagation();
-          applyLanguage(opt.getAttribute('data-lang-option'));
+          var newLang = opt.getAttribute('data-lang-option');
+          if (SUPPORTED_LANGS.indexOf(newLang) === -1) newLang = 'en';
+          try { localStorage.setItem('dg_lang', newLang); } catch (err) {}
+          syncLanguagePillUI(newLang);
+          setGoogTransCookie(newLang);
+          document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
+          if (newLang === 'en') { window.location.reload(); return; }
+          triggerGoogleCombo(newLang, 12);
         });
       });
 
       window.googleTranslateElementInit = function () {
         if (window.google && google.translate) {
-          new google.translate.TranslateElement({
-            pageLanguage: 'en',
-            includedLanguages: SUPPORTED_LANGS.join(','),
-            autoDisplay: false
-          }, 'google_translate_element');
-
-          if (currentLang !== 'en') {
-            triggerGoogleCombo(currentLang, 12);
-          }
+          new google.translate.TranslateElement({ pageLanguage: 'en', includedLanguages: SUPPORTED_LANGS.join(','), autoDisplay: false }, 'google_translate_element');
+          if (currentLang !== 'en') triggerGoogleCombo(currentLang, 12);
         }
       };
 

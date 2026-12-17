@@ -1,4 +1,4 @@
-# .htaccess — dginfotech.ai Clean Routing, HTTPS Enforcement, /channel/@handle SEO URLs & Caching
+# .htaccess — dginfotech.ai Clean Routing, HTTPS Enforcement, /channel/@handle & /instagram/@username SEO URLs & Caching
 Options -Indexes
 RewriteEngine On
 RewriteBase /
@@ -10,7 +10,12 @@ RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 # Dynamic XML Sitemap for Google Search Console
 RewriteRule ^sitemap\.xml$ /sitemap.php [L]
 
+# Top 10 AI Channels clean route
 RewriteRule ^top-channels/ai/?$ top-channels.php?category=ai [L,QSA]
+
+# Instagram Intelligence clean routes: /instagram and /instagram/@username
+RewriteRule ^instagram/?$ instagram.php [L,QSA]
+RewriteRule ^instagram/([^/]+)/?$ instagram.php?u=$1 [L,QSA]
 
 RewriteRule ^directory/?$ directory.php [L,QSA]
 RewriteRule ^directory/page/([0-9]+)/?$ directory.php?page=$1 [L,QSA]

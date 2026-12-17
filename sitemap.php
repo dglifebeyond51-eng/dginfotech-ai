@@ -3,31 +3,30 @@
 require_once __DIR__ . '/db.php';
 
 header('Content-Type: application/xml; charset=UTF-8');
-header('X-Robots-Tag: noindex'); // Prevent sitemap.xml itself from appearing as a search snippet while allowing full URL discovery
+header('X-Robots-Tag: noindex');
 
 $baseUrl = 'https://dginfotech.ai';
 $today   = gmdate('Y-m-d');
 
-// 1. Core public pages with priority & changefreq
 $staticPages = [
     ['loc' => '/',                  'lastmod' => $today, 'changefreq' => 'daily',   'priority' => '1.0'],
+    ['loc' => '/instagram',         'lastmod' => $today, 'changefreq' => 'daily',   'priority' => '0.9'],
     ['loc' => '/revenue-estimator', 'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.9'],
     ['loc' => '/outliers-seo',      'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.9'],
     ['loc' => '/growth-forecaster', 'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.9'],
     ['loc' => '/top-channels',      'lastmod' => $today, 'changefreq' => 'daily',   'priority' => '0.9'],
+    ['loc' => '/top-channels/ai',   'lastmod' => $today, 'changefreq' => 'daily',   'priority' => '0.8'],
     ['loc' => '/compare',           'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.8'],
     ['loc' => '/directory',         'lastmod' => $today, 'changefreq' => 'daily',   'priority' => '0.9'],
     ['loc' => '/niche-benchmarks',  'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.8'],
     ['loc' => '/top-websites',      'lastmod' => $today, 'changefreq' => 'weekly',  'priority' => '0.8'],
+    ['loc' => '/methodology',       'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.7'],
     ['loc' => '/pricing',           'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.6'],
     ['loc' => '/privacy-policy',    'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.3'],
     ['loc' => '/terms',             'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.3'],
-    ['loc' => '/methodology', 'lastmod' => $today, 'changefreq' => 'monthly', 'priority' => '0.7'],
 ];
 
-// 2. Collect unique audited channel handles from cache/yt_audit_v17_*.json + DB logs + flagship seeds
-$channels = []; // normalized_key => ['slug' => '@handle', 'lastmod' => 'YYYY-MM-DD']
-
+$channels = [];
 $registerChannel = static function (string $rawHandle, string $lastmod) use (&$channels): void {
     $clean = preg_replace('/[^a-zA-Z0-9@._-]/', '', trim($rawHandle));
     if ($clean === '' || strlen($clean) < 2) {
@@ -38,19 +37,14 @@ $registerChannel = static function (string $rawHandle, string $lastmod) use (&$c
     }
     $key = strtolower(ltrim($clean, '@'));
     if (!isset($channels[$key]) || $lastmod > $channels[$key]['lastmod']) {
-        $channels[$key] = [
-            'slug'    => $clean,
-            'lastmod' => $lastmod,
-        ];
+        $channels[$key] = ['slug' => $clean, 'lastmod' => $lastmod];
     }
 };
 
-// Flagship seed channels
 foreach (['@dgbhaktideep', '@LifeBeyond51', '@TSeries', '@dhruvrathee', '@MrBeast', '@OshoOriginalSpeech', '@Fireship'] as $seed) {
     $registerChannel($seed, $today);
 }
 
-// Scan cached audit JSON files (matches seo-channel-meta.php cache format)
 $cacheDir = __DIR__ . '/cache';
 if (is_dir($cacheDir)) {
     $files = @glob($cacheDir . '/yt_audit_v17_*.json') ?: [];
@@ -68,7 +62,6 @@ if (is_dir($cacheDir)) {
     }
 }
 
-// Also pull any audited channel handles from user_activity_logs
 try {
     $pdo = getDB();
     $rows = $pdo->query("
@@ -89,11 +82,8 @@ try {
             $registerChannel($m[1], $d);
         }
     }
-} catch (Throwable $e) {
-    // Continue gracefully with cache + seed channels if DB is temporarily unavailable
-}
+} catch (Throwable $e) {}
 
-// 3. Popular head-to-head comparison pages
 $comparePairs = [
     '@MrBeast-vs-@TSeries',
     '@lifebeyond51-vs-@dgbhaktideep',
