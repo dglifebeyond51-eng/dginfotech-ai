@@ -1,6 +1,7 @@
 /**
  * Mode I: Instagram Business Discovery Audit (Official Meta Graph API + Interactive Preview Fallback)
  */
+<?php
 if ($requestedAction === 'ig_audit') {
     $rawIg = trim((string)($_GET['u'] ?? $_GET['q'] ?? $_POST['u'] ?? ''));
     $username = strtolower(preg_replace('/[^a-zA-Z0-9._]/', '', ltrim($rawIg, '@')));
