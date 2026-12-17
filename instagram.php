@@ -34,7 +34,7 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
             type="text"
             id="ig-query-input"
             value="<?= htmlspecialchars($initialHandle, ENT_QUOTES, 'UTF-8') ?>"
-            placeholder="e.g. @archanadeshmukh22, @natgeo, @mrbeast"
+            placeholder="e.g. @dgbhaktideep, @natgeo, @mrbeast"
             class="flex-1 rounded-2xl bg-[#070b14] border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 px-5 py-3.5 sm:py-4 text-white placeholder-slate-500 text-sm sm:text-base outline-none transition"
             required
           >
@@ -51,7 +51,7 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
         <div class="pt-1 space-y-3 text-xs">
           <div class="flex flex-wrap items-center gap-2 text-slate-400">
             <span class="font-semibold text-slate-300 mr-0.5">Instant sample:</span>
-            <button type="button" data-ig-quick="@archanadeshmukh22" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@archanadeshmukh22</button>
+            <button type="button" data-ig-quick="@dgbhaktideep" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@dgbhaktideep</button>
             <button type="button" data-ig-quick="@natgeo" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@natgeo</button>
             <button type="button" data-ig-quick="@mrbeast" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@mrbeast</button>
             <button type="button" data-ig-quick="@cristiano" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@cristiano</button>
