@@ -1,11 +1,11 @@
 <?php
-// index.php — Main YouTube Channel & Revenue Intelligence Hub with Two-Column Showcase Hero, Proof Chips & Dynamic FAQs
+// index.php — Main YouTube Channel & Revenue Intelligence Hub with Two-Column Showcase Hero, Separated Methodology Link, Single-Line Capability Badges & Dynamic FAQs
 require_once __DIR__ . '/header.php';
 $initialQuery = trim((string)($_GET['q'] ?? ''));
 ?>
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6">
-  <!-- Razorpay-Inspired Two-Column Showcase Hero -->
+  <!-- Two-Column Showcase Hero -->
   <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-[#0f172a] to-indigo-950/60 border border-slate-800/90 p-6 sm:p-10 shadow-2xl">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <!-- Left Column: Value Proposition, Search Form & Quick Triggers -->
@@ -42,55 +42,63 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
           </button>
         </form>
 
-        <div class="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs">
+        <!-- Row 1: Pure Sample Channels Only -->
+        <div class="pt-1 space-y-3 text-xs">
           <div class="flex flex-wrap items-center gap-2 text-slate-400">
-            <span class="font-semibold text-slate-300">Instant sample:</span>
-            <button type="button" data-quick-query="@dgbhaktideep" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer">@dgbhaktideep</button>
-            <button type="button" data-quick-query="@lifebeyond51" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer">@lifebeyond51</button>
-            <button type="button" data-quick-query="@MrBeast" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer">@MrBeast</button>
-            <button type="button" data-quick-query="@dhruvrathee" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer">@dhruvrathee</button>
-            <a href="/methodology" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-indigo-300 font-semibold transition">Methodology</a>
+            <span class="font-semibold text-slate-300 mr-0.5">Instant sample:</span>
+            <button type="button" data-quick-query="@dgbhaktideep" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@dgbhaktideep</button>
+            <button type="button" data-quick-query="@lifebeyond51" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@lifebeyond51</button>
+            <button type="button" data-quick-query="@MrBeast" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@MrBeast</button>
+            <button type="button" data-quick-query="@dhruvrathee" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@dhruvrathee</button>
           </div>
-          <div id="api-status-banner" class="text-slate-400"></div>
+
+          <!-- Row 2: Clearly Separated Documentation Link -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-800/70">
+            <a href="/methodology" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition">
+              <span>How grades, RPM &amp; outlier scores are calculated &rarr;</span>
+              <span class="underline underline-offset-2">View Methodology</span>
+            </a>
+            <div id="api-status-banner" class="text-slate-400"></div>
+          </div>
         </div>
       </div>
 
-      <!-- Right Column: Visual Intelligence Preview & Floating Capability Chips -->
+      <!-- Right Column: Visual Intelligence Preview & Single-Line Capability Badges -->
       <div class="lg:col-span-5">
         <div class="rounded-2xl bg-slate-950/80 border border-slate-800/90 p-5 sm:p-6 shadow-xl space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
+          <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-400 block">Intelligence Suite</span>
               <span class="text-sm sm:text-base font-extrabold text-white">Creator Growth &amp; AdSense Signals</span>
             </div>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold whitespace-nowrap shrink-0">
               Real-Time
             </span>
           </div>
 
           <div class="grid grid-cols-1 gap-2.5">
-            <div class="flex items-center justify-between rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
-              <div>
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
+              <div class="min-w-0">
                 <p class="text-xs font-bold text-white">Median View Outlier Scanner</p>
                 <p class="text-[11px] text-slate-400">Spots 2x&ndash;10x breakout videos without average skew</p>
               </div>
-              <span class="px-2.5 py-1 rounded-md bg-indigo-500/15 text-indigo-300 text-xs font-bold">2x+ Ready</span>
+              <span class="px-2.5 py-1 rounded-md bg-indigo-500/15 text-indigo-300 text-[11px] font-bold whitespace-nowrap shrink-0">2x+ Ready</span>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
-              <div>
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
+              <div class="min-w-0">
                 <p class="text-xs font-bold text-white">Long-Form &amp; Shorts RPM Model</p>
                 <p class="text-[11px] text-slate-400">Weighted by format mix, niche &amp; country tier</p>
               </div>
-              <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 text-xs font-bold">Blended</span>
+              <span class="px-2.5 py-1 rounded-md bg-emerald-500/15 text-emerald-300 text-[11px] font-bold whitespace-nowrap shrink-0">Blended</span>
             </div>
 
-            <div class="flex items-center justify-between rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
-              <div>
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-slate-900/90 border border-slate-800 px-4 py-3">
+              <div class="min-w-0">
                 <p class="text-xs font-bold text-white">1 / 3 / 5-Year Milestone Forecast</p>
                 <p class="text-[11px] text-slate-400">Subscriber &amp; view trajectory + 1-click CSV export</p>
               </div>
-              <span class="px-2.5 py-1 rounded-md bg-purple-500/15 text-purple-300 text-xs font-bold">CSV Export</span>
+              <span class="px-2.5 py-1 rounded-md bg-purple-500/15 text-purple-300 text-[11px] font-bold whitespace-nowrap shrink-0">CSV Export</span>
             </div>
           </div>
         </div>
