@@ -1,5 +1,5 @@
 <?php
-// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Zero-Flash Light/Dark Theme Hydrator, Branded SVG/PNG Favicons, Admin badge, Language Pill & Activity Logger
+// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Fixed Light/Dark Language & YouTube Dropdowns, Zero-Flash Theme Hydrator, Branded SVG/PNG Favicons, Admin badge & Activity Logger
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/activity-logger.php';
 
@@ -190,6 +190,20 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     }
     html.light .dg-yt-dropdown-menu a:hover, html.light-theme .dg-yt-dropdown-menu a:hover, html[data-theme="light"] .dg-yt-dropdown-menu a:hover {
       background-color: #fef2f2 !important;
+    }
+    /* Explicit Light Mode Fix for Language Dropdown Menu */
+    html.light .dg-lang-menu, html.light-theme .dg-lang-menu, html[data-theme="light"] .dg-lang-menu {
+      background-color: #ffffff !important;
+      border: 1px solid #e2e8f0 !important;
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.16) !important;
+    }
+    html.light .dg-lang-menu button, html.light-theme .dg-lang-menu button, html[data-theme="light"] .dg-lang-menu button {
+      background-color: transparent !important;
+      color: #0f172a !important;
+    }
+    html.light .dg-lang-menu button:hover, html.light-theme .dg-lang-menu button:hover, html[data-theme="light"] .dg-lang-menu button:hover {
+      background-color: #eef2ff !important;
+      color: #4f46e5 !important;
     }
   </style>
 
@@ -404,7 +418,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             </svg>
           </button>
 
-          <div data-lang-menu role="listbox" class="dg-lang-menu hidden absolute right-0 mt-2 w-48 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl py-1.5 z-50">
+          <div data-lang-menu role="listbox" style="min-width: 196px; padding: 6px 0;" class="dg-lang-menu hidden absolute right-0 mt-2 w-48 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl z-50">
             <?php foreach ($languages as $code => $langMeta): ?>
               <button type="button" role="option" data-lang-option="<?= $code ?>" data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>" class="w-full text-left px-3.5 py-2 text-xs sm:text-sm text-slate-200 hover:bg-indigo-600/15 hover:text-indigo-400 flex items-center justify-between transition">
                 <span><?= htmlspecialchars($langMeta['full'], ENT_QUOTES, 'UTF-8') ?></span>

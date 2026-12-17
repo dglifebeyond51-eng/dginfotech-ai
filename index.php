@@ -1,5 +1,5 @@
 <?php
-// index.php — Main YouTube Channel & Revenue Intelligence Hub with Two-Column Showcase Hero, Separated Methodology Link, Single-Line Capability Badges & Dynamic FAQs
+// index.php — Main YouTube & Instagram Intelligence Hub with Platform Toggle, Two-Column Showcase Hero, Separated Methodology Link, Single-Line Capability Badges & Dynamic FAQs
 require_once __DIR__ . '/header.php';
 $initialQuery = trim((string)($_GET['q'] ?? ''));
 ?>
@@ -8,11 +8,39 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   <!-- Two-Column Showcase Hero -->
   <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-[#0f172a] to-indigo-950/60 border border-slate-800/90 p-6 sm:p-10 shadow-2xl">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-      <!-- Left Column: Value Proposition, Search Form & Quick Triggers -->
+      <!-- Left Column: Platform Toggle, Value Proposition, Search Form & Quick Triggers -->
       <div class="lg:col-span-7 space-y-5">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span>YouTube Data API v3 &bull; Live Channel &amp; Revenue Engine</span>
+        <!-- Platform Pill Toggle -->
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="inline-flex p-1 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-inner" role="tablist" aria-label="Select Creator Platform">
+            <button
+              type="button"
+              id="hero-tab-yt"
+              role="tab"
+              aria-selected="true"
+              style="padding: 6px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: #dc2626; color: #ffffff;"
+              class="transition cursor-pointer"
+            >
+              <span>&#9654;</span>
+              <span>YouTube</span>
+            </button>
+            <button
+              type="button"
+              id="hero-tab-ig"
+              role="tab"
+              aria-selected="false"
+              style="padding: 6px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #94a3b8;"
+              class="transition cursor-pointer"
+            >
+              <span>&#9678;</span>
+              <span>Instagram</span>
+            </button>
+          </div>
+
+          <div id="hero-api-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="hero-api-badge-text">YouTube Data API v3 &bull; Live Channel &amp; Revenue Engine</span>
+          </div>
         </div>
 
         <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
@@ -37,19 +65,27 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
             id="yt-analyze-btn"
             class="px-7 py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2 shrink-0 cursor-pointer"
           >
-            <span>Deep Analyze</span>
+            <span id="yt-analyze-btn-text">Deep Analyze</span>
             <span aria-hidden="true">&rarr;</span>
           </button>
         </form>
 
-        <!-- Row 1: Pure Sample Channels Only -->
+        <!-- Row 1: Platform-Aware Instant Sample Chips -->
         <div class="pt-1 space-y-3 text-xs">
-          <div class="flex flex-wrap items-center gap-2 text-slate-400">
+          <div id="hero-samples-yt" class="flex flex-wrap items-center gap-2 text-slate-400">
             <span class="font-semibold text-slate-300 mr-0.5">Instant sample:</span>
             <button type="button" data-quick-query="@dgbhaktideep" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@dgbhaktideep</button>
             <button type="button" data-quick-query="@lifebeyond51" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@lifebeyond51</button>
             <button type="button" data-quick-query="@MrBeast" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@MrBeast</button>
             <button type="button" data-quick-query="@dhruvrathee" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition cursor-pointer whitespace-nowrap">@dhruvrathee</button>
+          </div>
+
+          <div id="hero-samples-ig" style="display: none;" class="flex flex-wrap items-center gap-2 text-slate-400">
+            <span class="font-semibold text-slate-300 mr-0.5">Instagram sample:</span>
+            <a href="/instagram/@dgbhaktideep" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition whitespace-nowrap">@dgbhaktideep</a>
+            <a href="/instagram/@natgeo" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition whitespace-nowrap">@natgeo</a>
+            <a href="/instagram/@mrbeast" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition whitespace-nowrap">@mrbeast</a>
+            <a href="/instagram/@cristiano" class="dg-nav-pill px-3 py-1 rounded-full bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-slate-200 font-medium transition whitespace-nowrap">@cristiano</a>
           </div>
 
           <!-- Row 2: Clearly Separated Documentation Link -->
@@ -207,5 +243,67 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   require_once __DIR__ . '/faq-section.php';
   ?>
 </section>
+
+<script>
+  (function () {
+    var mode = 'yt';
+    var tabYt = document.getElementById('hero-tab-yt');
+    var tabIg = document.getElementById('hero-tab-ig');
+    var badgeText = document.getElementById('hero-api-badge-text');
+    var input = document.getElementById('yt-query-input');
+    var btn = document.getElementById('yt-analyze-btn');
+    var btnText = document.getElementById('yt-analyze-btn-text');
+    var form = document.getElementById('yt-search-form');
+    var samplesYt = document.getElementById('hero-samples-yt');
+    var samplesIg = document.getElementById('hero-samples-ig');
+
+    function setHeroMode(nextMode) {
+      mode = nextMode;
+      if (mode === 'ig') {
+        tabIg.style.background = 'linear-gradient(90deg, #db2777, #f59e0b)';
+        tabIg.style.color = '#ffffff';
+        tabIg.setAttribute('aria-selected', 'true');
+        tabYt.style.background = 'transparent';
+        tabYt.style.color = '#94a3b8';
+        tabYt.setAttribute('aria-selected', 'false');
+        if (badgeText) badgeText.textContent = 'Meta Graph API • Instagram Business Discovery';
+        if (input) input.placeholder = 'e.g. @dgbhaktideep, @natgeo, @mrbeast';
+        if (btnText) btnText.textContent = 'Analyze Profile';
+        if (btn) btn.style.background = 'linear-gradient(90deg, #db2777, #f43f5e, #f59e0b)';
+        if (samplesYt) samplesYt.style.display = 'none';
+        if (samplesIg) samplesIg.style.display = 'flex';
+      } else {
+        tabYt.style.background = '#dc2626';
+        tabYt.style.color = '#ffffff';
+        tabYt.setAttribute('aria-selected', 'true');
+        tabIg.style.background = 'transparent';
+        tabIg.style.color = '#94a3b8';
+        tabIg.setAttribute('aria-selected', 'false');
+        if (badgeText) badgeText.textContent = 'YouTube Data API v3 • Live Channel & Revenue Engine';
+        if (input) input.placeholder = 'e.g. @dgbhaktideep, @LifeBeyond51, @MrBeast, or channel URL';
+        if (btnText) btnText.textContent = 'Deep Analyze';
+        if (btn) btn.style.background = '';
+        if (samplesYt) samplesYt.style.display = 'flex';
+        if (samplesIg) samplesIg.style.display = 'none';
+      }
+    }
+
+    if (tabYt) tabYt.addEventListener('click', function () { setHeroMode('yt'); });
+    if (tabIg) tabIg.addEventListener('click', function () { setHeroMode('ig'); });
+
+    if (form) {
+      form.addEventListener('submit', function (e) {
+        if (mode === 'ig') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          var handle = (input.value || '').trim().replace(/^@+/, '').replace(/\s+/g, '');
+          if (handle) {
+            window.location.href = '/instagram/@' + encodeURIComponent(handle);
+          }
+        }
+      }, true);
+    }
+  })();
+</script>
 
 <?php require_once __DIR__ . '/footer.php'; ?>
