@@ -1,5 +1,5 @@
 <?php
-// header.php — Locked-in two-row responsive header with Instagram Suite Pill, Zero-Flash Light/Dark Theme Hydrator, Branded SVG/PNG Favicons, Admin badge, Language Pill & Activity Logger
+// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Zero-Flash Light/Dark Theme Hydrator, Branded SVG/PNG Favicons, Admin badge, Language Pill & Activity Logger
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/activity-logger.php';
 
@@ -107,16 +107,20 @@ if (str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, 
     $meta['robots'] = 'index, follow';
 }
 
-$navItems = [
-    '/' => ['label' => 'Home', 'mobile' => 'Home'],
-    '/instagram' => ['label' => 'Instagram', 'mobile' => 'Instagram'],
-    '/revenue-estimator' => ['label' => 'Revenue Estimator', 'mobile' => 'Revenue'],
-    '/outliers-seo' => ['label' => 'Outliers & SEO', 'mobile' => 'Outliers'],
-    '/growth-forecaster' => ['label' => 'Growth Forecaster', 'mobile' => 'Forecast'],
-    '/top-channels' => ['label' => 'Top Channels', 'mobile' => 'Top Charts'],
-    '/compare' => ['label' => 'Compare', 'mobile' => 'Compare'],
-    '/niche-benchmarks' => ['label' => 'Niche RPMs', 'mobile' => 'RPMs'],
+$youtubeTools = [
+    '/' => ['label' => 'Channel Audit', 'desc' => 'Live channel stats & grades'],
+    '/revenue-estimator' => ['label' => 'Revenue Estimator', 'desc' => 'AdSense & RPM calculator'],
+    '/outliers-seo' => ['label' => 'Outliers & SEO', 'desc' => '2x–10x viral videos & scores'],
+    '/growth-forecaster' => ['label' => 'Growth Forecaster', 'desc' => '1–5 year subscriber models'],
+    '/top-channels' => ['label' => 'Top Channels', 'desc' => 'Global & niche leaderboards'],
+    '/compare' => ['label' => 'Compare Channels', 'desc' => 'Side-by-side head-to-head'],
+    '/niche-benchmarks' => ['label' => 'Niche RPMs', 'desc' => 'CPM & engagement benchmarks'],
+    '/directory' => ['label' => 'Channel Directory', 'desc' => 'Audited channel database'],
 ];
+
+$isYoutubePage = ($cleanSlug === '/') || str_starts_with($cleanSlug, '/revenue-estimator') || str_starts_with($cleanSlug, '/outliers-seo') || str_starts_with($cleanSlug, '/growth-forecaster') || str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, '/compare') || str_starts_with($cleanSlug, '/niche-benchmarks') || str_starts_with($cleanSlug, '/directory');
+$isInstagramPage = str_starts_with($cleanSlug, '/instagram');
+$isWebsitesPage = str_starts_with($cleanSlug, '/top-websites');
 
 $languages = [
     'en' => ['short' => 'English',    'full' => 'English'],
@@ -131,7 +135,6 @@ $languages = [
     'ar' => ['short' => 'العربية',    'full' => 'العربية (Arabic)'],
 ];
 
-$faviconVer = @filemtime(__DIR__ . '/favicon.php') ?: (@filemtime(__DIR__ . '/favicon.svg') ?: '6');
 $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M12 46 L22 37 L30 42 L48 25' stroke='%23ffffff' stroke-opacity='0.32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ctext x='31' y='40' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif' font-weight='900' font-size='25' letter-spacing='-1' fill='%23ffffff'%3EDG%3C/text%3E%3Ccircle cx='51' cy='15' r='4.2' fill='%2334d399'/%3E%3C/svg%3E";
 ?>
 <!DOCTYPE html>
@@ -179,6 +182,14 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       background-color: #ffffff !important;
       border-color: #e2e8f0 !important;
       color: #0f172a !important;
+    }
+    html.light .dg-yt-dropdown-menu, html.light-theme .dg-yt-dropdown-menu, html[data-theme="light"] .dg-yt-dropdown-menu {
+      background-color: #ffffff !important;
+      border-color: #e2e8f0 !important;
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.14) !important;
+    }
+    html.light .dg-yt-dropdown-menu a:hover, html.light-theme .dg-yt-dropdown-menu a:hover, html[data-theme="light"] .dg-yt-dropdown-menu a:hover {
+      background-color: #fef2f2 !important;
     }
   </style>
 
@@ -323,7 +334,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           <a href="/signup" class="px-3 py-1.5 sm:px-4 sm:py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-md shadow-indigo-500/25 whitespace-nowrap transition">Sign Up</a>
         <?php endif; ?>
 
-        <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-tools-drawer" aria-label="Toggle language, theme and extra links" class="lg:hidden p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition">
+        <button type="button" id="mobile-menu-toggle" aria-expanded="false" aria-controls="mobile-tools-drawer" aria-label="Toggle YouTube tools, language, theme and extra links" class="lg:hidden p-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:text-white hover:border-slate-700 transition">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
           </svg>
@@ -331,18 +342,54 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       </div>
     </div>
 
+    <!-- Desktop Grouped Platform Navigation -->
     <div class="hidden lg:block border-t border-slate-800/70 bg-slate-950/40">
       <div class="max-w-7xl mx-auto px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3">
-        <nav aria-label="Primary tools navigation" class="flex items-center gap-1.5 flex-wrap">
-          <?php foreach ($navItems as $href => $item):
-            $isActive = ($href === '/') ? ($cleanSlug === '/') : str_starts_with($cleanSlug, $href);
-            $classes = $isActive
-              ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30'
-              : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition';
-          ?>
-            <a href="<?= $href ?>" class="<?= $classes ?>"><?= htmlspecialchars($item['label'], ENT_QUOTES, 'UTF-8') ?></a>
-          <?php endforeach; ?>
-          <a href="/top-websites" class="<?= str_starts_with($cleanSlug, '/top-websites') ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition' ?>">Top Websites</a>
+        <nav aria-label="Primary platform navigation" class="flex items-center gap-2 flex-wrap">
+          <!-- Home -->
+          <a href="/" class="<?= $cleanSlug === '/' ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition' ?>">
+            Home
+          </a>
+
+          <!-- YouTube Tools Dropdown -->
+          <div class="relative" data-yt-dropdown>
+            <button type="button" data-yt-trigger aria-haspopup="menu" aria-expanded="false" class="<?= $isYoutubePage ? 'px-3.5 py-1.5 rounded-xl bg-red-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-red-500/30 inline-flex items-center gap-1.5' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-1.5' ?>">
+              <svg class="w-4 h-4 <?= $isYoutubePage ? 'text-white' : 'text-red-500' ?> shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/>
+              </svg>
+              <span>YouTube Tools</span>
+              <svg class="w-3.5 h-3.5 opacity-80 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </button>
+
+            <div data-yt-menu role="menu" class="dg-yt-dropdown-menu hidden absolute left-0 mt-2 w-[420px] rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl p-2.5 z-50 grid grid-cols-2 gap-1.5">
+              <?php foreach ($youtubeTools as $href => $tool):
+                $toolActive = ($href === '/') ? ($cleanSlug === '/') : str_starts_with($cleanSlug, $href);
+              ?>
+                <a href="<?= $href ?>" role="menuitem" class="block px-3 py-2.5 rounded-xl transition <?= $toolActive ? 'bg-red-500/15 border border-red-500/30' : 'hover:bg-slate-800/80 border border-transparent' ?>">
+                  <div class="text-xs font-bold <?= $toolActive ? 'text-red-400' : 'text-slate-100' ?>"><?= htmlspecialchars($tool['label'], ENT_QUOTES, 'UTF-8') ?></div>
+                  <div class="text-[11px] text-slate-400 mt-0.5"><?= htmlspecialchars($tool['desc'], ENT_QUOTES, 'UTF-8') ?></div>
+                </a>
+              <?php endforeach; ?>
+            </div>
+          </div>
+
+          <!-- Instagram Suite -->
+          <a href="/instagram" class="<?= $isInstagramPage ? 'px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-pink-600 via-rose-500 to-amber-500 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-pink-500/30 inline-flex items-center gap-1.5' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-1.5' ?>">
+            <svg class="w-4 h-4 <?= $isInstagramPage ? 'text-white' : 'text-pink-500' ?> shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <circle cx="12" cy="12" r="4"></circle>
+              <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <span>Instagram</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold tracking-wide uppercase <?= $isInstagramPage ? 'bg-white/25 text-white' : 'bg-pink-500/20 text-pink-400' ?>">New</span>
+          </a>
+
+          <!-- Top Websites -->
+          <a href="/top-websites" class="<?= $isWebsitesPage ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition' ?>">
+            Top Websites
+          </a>
         </nav>
 
         <div class="relative shrink-0 notranslate" data-lang-dropdown>
@@ -369,19 +416,26 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       </div>
     </div>
 
-    <nav aria-label="Mobile tools navigation" class="lg:hidden border-t border-slate-800/70 px-3 py-2 grid grid-cols-4 gap-1.5">
-      <?php foreach ($navItems as $href => $item):
-        $isActive = ($href === '/') ? ($cleanSlug === '/') : str_starts_with($cleanSlug, $href);
-        $classes = $isActive
-          ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm shadow-indigo-500/20'
-          : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 hover:text-white text-[10px] font-medium truncate';
-      ?>
-        <a href="<?= $href ?>" class="<?= $classes ?>"><?= htmlspecialchars($item['mobile'], ENT_QUOTES, 'UTF-8') ?></a>
-      <?php endforeach; ?>
+    <!-- Mobile Quick Platform Bar -->
+    <nav aria-label="Mobile platform navigation" class="lg:hidden border-t border-slate-800/70 px-3 py-2 grid grid-cols-4 gap-1.5">
+      <a href="/" class="<?= $cleanSlug === '/' ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm shadow-indigo-500/20' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 text-[10px] font-medium truncate' ?>">Home</a>
+      <button type="button" id="mobile-yt-quick-btn" class="<?= $isYoutubePage ? 'text-center px-1.5 py-1.5 rounded-lg bg-red-600 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-red-400 text-[10px] font-semibold truncate' ?>">▶ YouTube</button>
+      <a href="/instagram" class="<?= $isInstagramPage ? 'text-center px-1.5 py-1.5 rounded-lg bg-gradient-to-r from-pink-600 to-amber-500 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-pink-400 text-[10px] font-semibold truncate' ?>">◎ Instagram</a>
+      <a href="/top-websites" class="<?= $isWebsitesPage ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 text-[10px] font-medium truncate' ?>">Websites</a>
     </nav>
 
-    <div id="mobile-tools-drawer" class="hidden lg:hidden border-t border-slate-800 bg-[#0b101d] px-3 py-3 space-y-2.5">
-      <div class="grid grid-cols-2 gap-2">
+    <!-- Mobile Drawer (Grouped YouTube Tools + Language + Theme) -->
+    <div id="mobile-tools-drawer" class="hidden lg:hidden border-t border-slate-800 bg-[#0b101d] px-3 py-3 space-y-3">
+      <div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-red-400 mb-1.5 px-1">▶ YouTube Tools</div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <?php foreach ($youtubeTools as $href => $tool): ?>
+            <a href="<?= $href ?>" class="dg-nav-pill px-2.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 hover:text-white text-xs font-medium truncate"><?= htmlspecialchars($tool['label'], ENT_QUOTES, 'UTF-8') ?></a>
+          <?php endforeach; ?>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/70">
         <div class="relative notranslate" data-lang-dropdown>
           <button type="button" data-lang-trigger aria-haspopup="listbox" aria-expanded="false" class="dg-nav-pill w-full px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 text-xs font-semibold flex items-center justify-between gap-1.5">
             <span class="inline-flex items-center gap-1.5 truncate">
@@ -420,13 +474,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           </span>
         </button>
       </div>
-
-      <div class="grid grid-cols-2 gap-2">
-        <a href="/compare" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Compare Channels</a>
-        <a href="/directory" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Channel Directory</a>
-        <a href="/top-websites" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top Websites Checker</a>
-        <a href="/top-channels/ai" class="dg-nav-pill px-3 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-300 hover:text-white text-xs font-medium">Top 10 AI Channels</a>
-      </div>
     </div>
   </header>
 
@@ -436,13 +483,35 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       var SUPPORTED_LANGS = ['en', 'hi', 'mr', 'es', 'pt', 'fr', 'de', 'ja', 'tr', 'ar'];
 
       var toggle = document.getElementById('mobile-menu-toggle');
+      var ytQuickBtn = document.getElementById('mobile-yt-quick-btn');
       var drawer = document.getElementById('mobile-tools-drawer');
-      if (toggle && drawer) {
-        toggle.addEventListener('click', function () {
-          var isHidden = drawer.classList.toggle('hidden');
-          toggle.setAttribute('aria-expanded', String(!isHidden));
-        });
+      function toggleMobileDrawer() {
+        if (!drawer) return;
+        var isHidden = drawer.classList.toggle('hidden');
+        if (toggle) toggle.setAttribute('aria-expanded', String(!isHidden));
       }
+      if (toggle) toggle.addEventListener('click', toggleMobileDrawer);
+      if (ytQuickBtn) ytQuickBtn.addEventListener('click', toggleMobileDrawer);
+
+      // Desktop YouTube dropdown
+      var ytDropdowns = document.querySelectorAll('[data-yt-dropdown]');
+      ytDropdowns.forEach(function (dd) {
+        var trigger = dd.querySelector('[data-yt-trigger]');
+        var menu = dd.querySelector('[data-yt-menu]');
+        if (trigger && menu) {
+          trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var wasHidden = menu.classList.contains('hidden');
+            document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
+            document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.classList.add('hidden'); });
+            document.querySelectorAll('[data-yt-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+            if (wasHidden) {
+              menu.classList.remove('hidden');
+              trigger.setAttribute('aria-expanded', 'true');
+            }
+          });
+        }
+      });
 
       var themeBtns = document.querySelectorAll('[data-theme-toggle]');
       var sunIcons = document.querySelectorAll('[data-theme-sun]');
@@ -493,6 +562,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           trigger.addEventListener('click', function (e) {
             e.stopPropagation();
             var wasHidden = menu.classList.contains('hidden');
+            document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.classList.add('hidden'); });
             document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
             document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
             if (wasHidden) {
@@ -506,6 +576,8 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       document.addEventListener('click', function () {
         document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
         document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+        document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.classList.add('hidden'); });
+        document.querySelectorAll('[data-yt-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
       });
 
       function detectInitialLang() {
