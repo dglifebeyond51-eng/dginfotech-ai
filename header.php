@@ -1,5 +1,5 @@
 <?php
-// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Fixed Light/Dark Language & YouTube Dropdowns, Zero-Flash Theme Hydrator, Branded SVG/PNG Favicons, Admin badge & Activity Logger
+// header.php — Grouped Platform Header (Home | YouTube Dropdown | Instagram NEW | Top Websites), Unified Dropdown Look (YouTube Tools & Language), Zero-Flash Theme Hydrator, Branded SVG/PNG Favicons, Admin badge & Activity Logger
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/activity-logger.php';
 
@@ -123,16 +123,16 @@ $isInstagramPage = str_starts_with($cleanSlug, '/instagram');
 $isWebsitesPage = str_starts_with($cleanSlug, '/top-websites');
 
 $languages = [
-    'en' => ['short' => 'English',    'full' => 'English'],
-    'hi' => ['short' => 'हिन्दी',      'full' => 'हिन्दी (Hindi)'],
-    'mr' => ['short' => 'मराठी',       'full' => 'मराठी (Marathi)'],
-    'es' => ['short' => 'Español',    'full' => 'Español'],
-    'pt' => ['short' => 'Português',  'full' => 'Português'],
-    'fr' => ['short' => 'Français',   'full' => 'Français'],
-    'de' => ['short' => 'Deutsch',    'full' => 'Deutsch'],
-    'ja' => ['short' => '日本語',      'full' => '日本語 (Japanese)'],
-    'tr' => ['short' => 'Türkçe',     'full' => 'Türkçe'],
-    'ar' => ['short' => 'العربية',    'full' => 'العربية (Arabic)'],
+    'en' => ['short' => 'English',    'native' => 'English',    'sub' => 'Default'],
+    'hi' => ['short' => 'हिन्दी',      'native' => 'हिन्दी',      'sub' => 'Hindi'],
+    'mr' => ['short' => 'मराठी',       'native' => 'मराठी',       'sub' => 'Marathi'],
+    'es' => ['short' => 'Español',    'native' => 'Español',    'sub' => 'Spanish'],
+    'pt' => ['short' => 'Português',  'native' => 'Português',  'sub' => 'Portuguese'],
+    'fr' => ['short' => 'Français',   'native' => 'Français',   'sub' => 'French'],
+    'de' => ['short' => 'Deutsch',    'native' => 'Deutsch',    'sub' => 'German'],
+    'ja' => ['short' => '日本語',      'native' => '日本語',      'sub' => 'Japanese'],
+    'tr' => ['short' => 'Türkçe',     'native' => 'Türkçe',     'sub' => 'Turkish'],
+    'ar' => ['short' => 'العربية',    'native' => 'العربية',    'sub' => 'Arabic'],
 ];
 
 $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M12 46 L22 37 L30 42 L48 25' stroke='%23ffffff' stroke-opacity='0.32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ctext x='31' y='40' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif' font-weight='900' font-size='25' letter-spacing='-1' fill='%23ffffff'%3EDG%3C/text%3E%3Ccircle cx='51' cy='15' r='4.2' fill='%2334d399'/%3E%3C/svg%3E";
@@ -183,26 +183,78 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       border-color: #e2e8f0 !important;
       color: #0f172a !important;
     }
-    html.light .dg-yt-dropdown-menu, html.light-theme .dg-yt-dropdown-menu, html[data-theme="light"] .dg-yt-dropdown-menu {
-      background-color: #ffffff !important;
-      border-color: #e2e8f0 !important;
-      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.14) !important;
+    /* Unified Dropdown Card Styling (YouTube Tools & Language Menu) */
+    .dg-unified-dropdown {
+      background-color: #0f172a !important;
+      border: 1px solid #1e293b !important;
+      border-radius: 16px !important;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
     }
-    html.light .dg-yt-dropdown-menu a:hover, html.light-theme .dg-yt-dropdown-menu a:hover, html[data-theme="light"] .dg-yt-dropdown-menu a:hover {
-      background-color: #fef2f2 !important;
+    .dg-unified-dropdown .dg-dd-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background-color: transparent !important;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
     }
-    /* Explicit Light Mode Fix for Language Dropdown Menu */
-    html.light .dg-lang-menu, html.light-theme .dg-lang-menu, html[data-theme="light"] .dg-lang-menu {
+    .dg-unified-dropdown .dg-dd-item:hover {
+      background-color: #1e293b !important;
+    }
+    .dg-unified-dropdown .dg-dd-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f1f5f9 !important;
+      line-height: 1.25;
+    }
+    .dg-unified-dropdown .dg-dd-sub {
+      font-size: 11px;
+      color: #94a3b8 !important;
+      margin-top: 2px;
+      line-height: 1.25;
+    }
+    /* Light Mode Override for Unified Dropdowns */
+    html.light .dg-unified-dropdown,
+    html.light-theme .dg-unified-dropdown,
+    html[data-theme="light"] .dg-unified-dropdown {
       background-color: #ffffff !important;
       border: 1px solid #e2e8f0 !important;
-      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.16) !important;
+      box-shadow: 0 20px 35px -10px rgba(15, 23, 42, 0.14) !important;
     }
-    html.light .dg-lang-menu button, html.light-theme .dg-lang-menu button, html[data-theme="light"] .dg-lang-menu button {
-      background-color: transparent !important;
+    html.light .dg-unified-dropdown .dg-dd-title,
+    html.light-theme .dg-unified-dropdown .dg-dd-title,
+    html[data-theme="light"] .dg-unified-dropdown .dg-dd-title {
       color: #0f172a !important;
     }
-    html.light .dg-lang-menu button:hover, html.light-theme .dg-lang-menu button:hover, html[data-theme="light"] .dg-lang-menu button:hover {
+    html.light .dg-unified-dropdown .dg-dd-sub,
+    html.light-theme .dg-unified-dropdown .dg-dd-sub,
+    html[data-theme="light"] .dg-unified-dropdown .dg-dd-sub {
+      color: #64748b !important;
+    }
+    html.light .dg-unified-dropdown.dg-yt-dropdown-menu .dg-dd-item:hover,
+    html.light-theme .dg-unified-dropdown.dg-yt-dropdown-menu .dg-dd-item:hover,
+    html[data-theme="light"] .dg-unified-dropdown.dg-yt-dropdown-menu .dg-dd-item:hover {
+      background-color: #fef2f2 !important;
+    }
+    html.light .dg-unified-dropdown.dg-lang-menu .dg-dd-item:hover,
+    html.light-theme .dg-unified-dropdown.dg-lang-menu .dg-dd-item:hover,
+    html[data-theme="light"] .dg-unified-dropdown.dg-lang-menu .dg-dd-item:hover {
       background-color: #eef2ff !important;
+    }
+    .dg-dd-item.is-active-yt {
+      background-color: rgba(239, 68, 68, 0.12) !important;
+      border-color: rgba(239, 68, 68, 0.3) !important;
+    }
+    .dg-dd-item.is-active-yt .dg-dd-title {
+      color: #dc2626 !important;
+    }
+    .dg-dd-item.is-active-lang {
+      background-color: rgba(79, 70, 229, 0.1) !important;
+      border-color: rgba(79, 70, 229, 0.28) !important;
+    }
+    .dg-dd-item.is-active-lang .dg-dd-title {
       color: #4f46e5 !important;
     }
   </style>
@@ -377,13 +429,13 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
               </svg>
             </button>
 
-            <div data-yt-menu role="menu" style="width: 440px; min-width: 440px; padding: 10px; display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;" class="dg-yt-dropdown-menu absolute left-0 mt-2 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl z-50">
+            <div data-yt-menu role="menu" style="width: 440px; min-width: 440px; padding: 10px; display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;" class="dg-unified-dropdown dg-yt-dropdown-menu absolute left-0 mt-2 z-50">
               <?php foreach ($youtubeTools as $href => $tool):
                 $toolActive = ($href === '/') ? ($cleanSlug === '/') : str_starts_with($cleanSlug, $href);
               ?>
-                <a href="<?= $href ?>" role="menuitem" class="block px-3 py-2.5 rounded-xl transition <?= $toolActive ? 'bg-red-500/15 border border-red-500/30' : 'hover:bg-slate-800/80 border border-transparent' ?>">
-                  <div class="text-xs font-bold <?= $toolActive ? 'text-red-400' : 'text-slate-100' ?>"><?= htmlspecialchars($tool['label'], ENT_QUOTES, 'UTF-8') ?></div>
-                  <div class="text-[11px] text-slate-400 mt-0.5"><?= htmlspecialchars($tool['desc'], ENT_QUOTES, 'UTF-8') ?></div>
+                <a href="<?= $href ?>" role="menuitem" class="dg-dd-item <?= $toolActive ? 'is-active-yt' : '' ?>">
+                  <div class="dg-dd-title"><?= htmlspecialchars($tool['label'], ENT_QUOTES, 'UTF-8') ?></div>
+                  <div class="dg-dd-sub"><?= htmlspecialchars($tool['desc'], ENT_QUOTES, 'UTF-8') ?></div>
                 </a>
               <?php endforeach; ?>
             </div>
@@ -406,6 +458,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           </a>
         </nav>
 
+        <!-- Language Dropdown (Exact Same Card Look & Feel as YouTube Tools) -->
         <div class="relative shrink-0 notranslate" data-lang-dropdown>
           <button type="button" data-lang-trigger aria-haspopup="listbox" aria-expanded="false" class="dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-2">
             <svg class="w-4 h-4 text-indigo-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -418,11 +471,14 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             </svg>
           </button>
 
-          <div data-lang-menu role="listbox" style="min-width: 196px; padding: 6px 0;" class="dg-lang-menu hidden absolute right-0 mt-2 w-48 rounded-2xl bg-slate-900 border border-slate-800 shadow-2xl z-50">
+          <div data-lang-menu role="listbox" style="width: 310px; min-width: 310px; padding: 10px; display: none; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;" class="dg-unified-dropdown dg-lang-menu absolute right-0 mt-2 z-50">
             <?php foreach ($languages as $code => $langMeta): ?>
-              <button type="button" role="option" data-lang-option="<?= $code ?>" data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>" class="w-full text-left px-3.5 py-2 text-xs sm:text-sm text-slate-200 hover:bg-indigo-600/15 hover:text-indigo-400 flex items-center justify-between transition">
-                <span><?= htmlspecialchars($langMeta['full'], ENT_QUOTES, 'UTF-8') ?></span>
-                <span data-lang-check class="hidden text-indigo-400 font-bold">&#10003;</span>
+              <button type="button" role="option" data-lang-option="<?= $code ?>" data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>" class="dg-dd-item">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 6px;">
+                  <div class="dg-dd-title"><?= htmlspecialchars($langMeta['native'], ENT_QUOTES, 'UTF-8') ?></div>
+                  <span data-lang-check style="display: none; color: #4f46e5; font-weight: 800; font-size: 12px;">&#10003;</span>
+                </div>
+                <div class="dg-dd-sub"><?= htmlspecialchars($langMeta['sub'], ENT_QUOTES, 'UTF-8') ?></div>
               </button>
             <?php endforeach; ?>
           </div>
@@ -464,11 +520,13 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             </svg>
           </button>
 
-          <div data-lang-menu role="listbox" class="dg-lang-menu hidden absolute left-0 mt-1.5 w-48 rounded-xl bg-slate-900 border border-slate-800 shadow-2xl py-1 z-50 max-h-60 overflow-y-auto">
+          <div data-lang-menu role="listbox" style="width: 220px; padding: 8px; display: none; grid-template-columns: 1fr; gap: 4px; max-height: 240px; overflow-y: auto;" class="dg-unified-dropdown dg-lang-menu absolute left-0 mt-1.5 z-50">
             <?php foreach ($languages as $code => $langMeta): ?>
-              <button type="button" role="option" data-lang-option="<?= $code ?>" data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>" class="w-full text-left px-3 py-2 text-xs text-slate-200 hover:bg-indigo-600/15 hover:text-indigo-400 flex items-center justify-between transition">
-                <span><?= htmlspecialchars($langMeta['full'], ENT_QUOTES, 'UTF-8') ?></span>
-                <span data-lang-check class="hidden text-indigo-400 font-bold">&#10003;</span>
+              <button type="button" role="option" data-lang-option="<?= $code ?>" data-lang-short="<?= htmlspecialchars($langMeta['short'], ENT_QUOTES, 'UTF-8') ?>" class="dg-dd-item">
+                <div style="display: flex; align-items: center; justify-content: space-between;">
+                  <div class="dg-dd-title"><?= htmlspecialchars($langMeta['native'], ENT_QUOTES, 'UTF-8') ?> <span class="dg-dd-sub">(<?= htmlspecialchars($langMeta['sub'], ENT_QUOTES, 'UTF-8') ?>)</span></div>
+                  <span data-lang-check style="display: none; color: #4f46e5; font-weight: 800;">&#10003;</span>
+                </div>
               </button>
             <?php endforeach; ?>
           </div>
@@ -507,18 +565,22 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       if (toggle) toggle.addEventListener('click', toggleMobileDrawer);
       if (ytQuickBtn) ytQuickBtn.addEventListener('click', toggleMobileDrawer);
 
+      function closeAllMenus() {
+        document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.style.display = 'none'; });
+        document.querySelectorAll('[data-yt-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+        document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.style.display = 'none'; });
+        document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+      }
+
       // Desktop YouTube dropdown
-      var ytDropdowns = document.querySelectorAll('[data-yt-dropdown]');
-      ytDropdowns.forEach(function (dd) {
+      document.querySelectorAll('[data-yt-dropdown]').forEach(function (dd) {
         var trigger = dd.querySelector('[data-yt-trigger]');
         var menu = dd.querySelector('[data-yt-menu]');
         if (trigger && menu) {
           trigger.addEventListener('click', function (e) {
             e.stopPropagation();
             var wasHidden = menu.style.display === 'none' || menu.style.display === '';
-            document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
-            document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.style.display = 'none'; });
-            document.querySelectorAll('[data-yt-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
+            closeAllMenus();
             if (wasHidden) {
               menu.style.display = 'grid';
               trigger.setAttribute('aria-expanded', 'true');
@@ -526,6 +588,25 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           });
         }
       });
+
+      // Unified Language Dropdown (Desktop & Mobile)
+      document.querySelectorAll('[data-lang-dropdown]').forEach(function (dd) {
+        var trigger = dd.querySelector('[data-lang-trigger]');
+        var menu = dd.querySelector('[data-lang-menu]');
+        if (trigger && menu) {
+          trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var wasHidden = menu.style.display === 'none' || menu.style.display === '';
+            closeAllMenus();
+            if (wasHidden) {
+              menu.style.display = 'grid';
+              trigger.setAttribute('aria-expanded', 'true');
+            }
+          });
+        }
+      });
+
+      document.addEventListener('click', closeAllMenus);
 
       var themeBtns = document.querySelectorAll('[data-theme-toggle]');
       var sunIcons = document.querySelectorAll('[data-theme-sun]');
@@ -568,32 +649,6 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         });
       });
 
-      var dropdowns = document.querySelectorAll('[data-lang-dropdown]');
-      dropdowns.forEach(function (dd) {
-        var trigger = dd.querySelector('[data-lang-trigger]');
-        var menu = dd.querySelector('[data-lang-menu]');
-        if (trigger && menu) {
-          trigger.addEventListener('click', function (e) {
-            e.stopPropagation();
-            var wasHidden = menu.classList.contains('hidden');
-            document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.style.display = 'none'; });
-            document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
-            document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
-            if (wasHidden) {
-              menu.classList.remove('hidden');
-              trigger.setAttribute('aria-expanded', 'true');
-            }
-          });
-        }
-      });
-
-      document.addEventListener('click', function () {
-        document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
-        document.querySelectorAll('[data-lang-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
-        document.querySelectorAll('[data-yt-menu]').forEach(function (m) { m.style.display = 'none'; });
-        document.querySelectorAll('[data-yt-trigger]').forEach(function (t) { t.setAttribute('aria-expanded', 'false'); });
-      });
-
       function detectInitialLang() {
         try {
           var saved = localStorage.getItem('dg_lang');
@@ -611,9 +666,8 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         document.querySelectorAll('[data-lang-option]').forEach(function (opt) {
           var isMatch = opt.getAttribute('data-lang-option') === langCode;
           var check = opt.querySelector('[data-lang-check]');
-          if (check) check.classList.toggle('hidden', !isMatch);
-          opt.classList.toggle('font-bold', isMatch);
-          opt.classList.toggle('text-indigo-400', isMatch);
+          if (check) check.style.display = isMatch ? 'inline' : 'none';
+          opt.classList.toggle('is-active-lang', isMatch);
           if (isMatch) shortLabel = opt.getAttribute('data-lang-short') || shortLabel;
         });
         document.querySelectorAll('[data-lang-current]').forEach(function (el) { el.textContent = shortLabel; });
@@ -658,7 +712,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           try { localStorage.setItem('dg_lang', newLang); } catch (err) {}
           syncLanguagePillUI(newLang);
           setGoogTransCookie(newLang);
-          document.querySelectorAll('[data-lang-menu]').forEach(function (m) { m.classList.add('hidden'); });
+          closeAllMenus();
           if (newLang === 'en') { window.location.reload(); return; }
           triggerGoogleCombo(newLang, 12);
         });

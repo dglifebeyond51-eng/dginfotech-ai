@@ -1,5 +1,5 @@
 <?php
-// index.php — Main YouTube & Instagram Intelligence Hub with Platform Toggle, Two-Column Showcase Hero, Separated Methodology Link, Single-Line Capability Badges & Dynamic FAQs
+// index.php — Main YouTube & Instagram Intelligence Hub with Single-Line Platform Toggle, Dynamic Headline/CTA Swap, Separated Methodology Link & FAQs
 require_once __DIR__ . '/header.php';
 $initialQuery = trim((string)($_GET['q'] ?? ''));
 ?>
@@ -10,15 +10,15 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <!-- Left Column: Platform Toggle, Value Proposition, Search Form & Quick Triggers -->
       <div class="lg:col-span-7 space-y-5">
-        <!-- Platform Pill Toggle -->
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="inline-flex p-1 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-inner" role="tablist" aria-label="Select Creator Platform">
+        <!-- Single-Row Platform Toggle + API Badge -->
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+          <div class="inline-flex p-1 rounded-2xl bg-slate-950/80 border border-slate-800 shadow-inner shrink-0" role="tablist" aria-label="Select Creator Platform">
             <button
               type="button"
               id="hero-tab-yt"
               role="tab"
               aria-selected="true"
-              style="padding: 6px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: #dc2626; color: #ffffff;"
+              style="padding: 6px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: #dc2626; color: #ffffff; white-space: nowrap;"
               class="transition cursor-pointer"
             >
               <span>&#9654;</span>
@@ -29,7 +29,7 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
               id="hero-tab-ig"
               role="tab"
               aria-selected="false"
-              style="padding: 6px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #94a3b8;"
+              style="padding: 6px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; background: transparent; color: #94a3b8; white-space: nowrap;"
               class="transition cursor-pointer"
             >
               <span>&#9678;</span>
@@ -37,17 +37,17 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
             </button>
           </div>
 
-          <div id="hero-api-badge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-            <span id="hero-api-badge-text">YouTube Data API v3 &bull; Live Channel &amp; Revenue Engine</span>
+          <div id="hero-api-badge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold whitespace-nowrap truncate">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+            <span id="hero-api-badge-text" class="truncate">YouTube Data API v3 &bull; Live Channel Engine</span>
           </div>
         </div>
 
-        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
+        <h1 id="hero-heading" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
           Deep YouTube Channel &amp; Revenue Intelligence
         </h1>
 
-        <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
+        <p id="hero-subtitle" class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
           Paste any <strong class="text-white">@handle</strong>, channel URL, or creator name to unlock live channel grades, 1&ndash;5 year growth trajectories, <strong class="text-white">2x+ viral outliers</strong>, SEO scores, and blended RPM earnings.
         </p>
 
@@ -250,6 +250,8 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     var tabYt = document.getElementById('hero-tab-yt');
     var tabIg = document.getElementById('hero-tab-ig');
     var badgeText = document.getElementById('hero-api-badge-text');
+    var heading = document.getElementById('hero-heading');
+    var subtitle = document.getElementById('hero-subtitle');
     var input = document.getElementById('yt-query-input');
     var btn = document.getElementById('yt-analyze-btn');
     var btnText = document.getElementById('yt-analyze-btn-text');
@@ -267,9 +269,11 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
         tabYt.style.color = '#94a3b8';
         tabYt.setAttribute('aria-selected', 'false');
         if (badgeText) badgeText.textContent = 'Meta Graph API • Instagram Business Discovery';
+        if (heading) heading.textContent = 'Instagram Creator & Reels Intelligence';
+        if (subtitle) subtitle.innerHTML = 'Enter any public Instagram <strong class="text-white">@username</strong> to analyze engagement rate, median likes, <strong class="text-white">2x+ outlier Reels</strong>, estimated brand deal rates, and caption hooks.';
         if (input) input.placeholder = 'e.g. @dgbhaktideep, @natgeo, @mrbeast';
         if (btnText) btnText.textContent = 'Analyze Profile';
-        if (btn) btn.style.background = 'linear-gradient(90deg, #db2777, #f43f5e, #f59e0b)';
+        if (btn) btn.style.backgroundImage = 'linear-gradient(90deg, #db2777, #f43f5e, #f59e0b)';
         if (samplesYt) samplesYt.style.display = 'none';
         if (samplesIg) samplesIg.style.display = 'flex';
       } else {
@@ -279,10 +283,12 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
         tabIg.style.background = 'transparent';
         tabIg.style.color = '#94a3b8';
         tabIg.setAttribute('aria-selected', 'false');
-        if (badgeText) badgeText.textContent = 'YouTube Data API v3 • Live Channel & Revenue Engine';
+        if (badgeText) badgeText.textContent = 'YouTube Data API v3 • Live Channel Engine';
+        if (heading) heading.textContent = 'Deep YouTube Channel & Revenue Intelligence';
+        if (subtitle) subtitle.innerHTML = 'Paste any <strong class="text-white">@handle</strong>, channel URL, or creator name to unlock live channel grades, 1&ndash;5 year growth trajectories, <strong class="text-white">2x+ viral outliers</strong>, SEO scores, and blended RPM earnings.';
         if (input) input.placeholder = 'e.g. @dgbhaktideep, @LifeBeyond51, @MrBeast, or channel URL';
         if (btnText) btnText.textContent = 'Deep Analyze';
-        if (btn) btn.style.background = '';
+        if (btn) btn.style.backgroundImage = '';
         if (samplesYt) samplesYt.style.display = 'flex';
         if (samplesIg) samplesIg.style.display = 'none';
       }
