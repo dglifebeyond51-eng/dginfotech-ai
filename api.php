@@ -1,9 +1,51 @@
+<?php
+declare(strict_types=1);
+
+header('Content-Type: application/json; charset=UTF-8');
+
+if (file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
+
+$cacheDir = __DIR__ . '/cache';
+if (!is_dir($cacheDir)) {
+    @mkdir($cacheDir, 0755, true);
+}
+
+$requestedAction = trim((string)($_GET['action'] ?? $_POST['action'] ?? ''));
+
+function jsonOut(array $payload, int $status = 200): never {
+    http_response_code($status);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+function ytHttpGet(string $url): array {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT        => 20,
+        CURLOPT_SSL_VERIFYPEER => true,
+    ]);
+    $raw = curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+
+    if ($raw === false || $err !== '') {
+        return ['ok' => false, 'status' => $httpCode, 'error' => $err ?: 'Request failed', 'data' => null];
+    }
+    $decoded = json_decode($raw, true);
+    return ['ok' => $httpCode >= 200 && $httpCode < 300, 'status' => $httpCode, 'data' => is_array($decoded) ? $decoded : null];
+}
+
 /**
  * Mode I: Instagram Business Discovery Audit (Official Meta Graph API + Interactive Preview Fallback)
  */
-<?php
 if ($requestedAction === 'ig_audit') {
-    $rawIg = trim((string)($_GET['u'] ?? $_GET['q'] ?? $_POST['u'] ?? ''));
+    $rawIg = trim((string)($_GET['u'] ?? $_GET['username'] ?? $_GET['q'] ?? $_POST['u'] ?? ''));
     $username = strtolower(preg_replace('/[^a-zA-Z0-9._]/', '', ltrim($rawIg, '@')));
     if ($username === '') {
         jsonOut(['ok' => false, 'error' => 'Please enter a valid Instagram @username.'], 400);
@@ -25,7 +67,7 @@ if ($requestedAction === 'ig_audit') {
     // Attempt live Meta Graph API business_discovery when credentials are configured
     if ($igToken !== '' && $igUserId !== '' && strpos($igToken, 'REPLACE_WITH') === false) {
         $fields = 'business_discovery.username(' . $username . '){username,name,biography,profile_picture_url,followers_count,media_count,media.limit(24){id,caption,media_type,permalink,timestamp,like_count,comments_count}}';
-        $graphUrl = 'https://graph.facebook.com/v21.0/' . urlencode($igUserId) . '?fields=' . urlencode($fields) . '&access_token=' . urlencode($igToken);
+        $graphUrl = 'https://graph.facebook.com/v27.0/' . urlencode($igUserId) . '?fields=' . urlencode($fields) . '&access_token=' . urlencode($igToken);
         $gRes = ytHttpGet($graphUrl);
         $bd = $gRes['data']['business_discovery'] ?? null;
 
@@ -156,3 +198,5 @@ if ($requestedAction === 'ig_audit') {
         'media' => $sampleMedia,
     ], 200);
 }
+
+jsonOut(['ok' => false, 'error' => 'Invalid action.'], 400);
