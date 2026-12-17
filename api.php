@@ -11,6 +11,7 @@ $cacheDir = __DIR__ . '/cache';
 if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
 }
+$bugLogFile = $cacheDir . '/bug_reports.json';
 
 $requestedAction = trim((string)($_GET['action'] ?? $_POST['action'] ?? ''));
 
@@ -39,6 +40,197 @@ function ytHttpGet(string $url): array {
     }
     $decoded = json_decode($raw, true);
     return ['ok' => $httpCode >= 200 && $httpCode < 300, 'status' => $httpCode, 'data' => is_array($decoded) ? $decoded : null];
+}
+
+function readBugStore(string $file): array {
+    if (!file_exists($file)) {
+        return [];
+    }
+    $raw = @file_get_contents($file);
+    $dec = is_string($raw) ? json_decode($raw, true) : null;
+    return is_array($dec) ? $dec : [];
+}
+
+function writeBugStore(string $file, array $rows): void {
+    @file_put_contents($file, json_encode(array_values($rows), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
+}
+
+function buildRuleBasedAiFix(array $bug): array {
+    $type = (string)($bug['type'] ?? 'display_bug');
+    $msg  = (string)($bug['message'] ?? '');
+    $sel  = (string)($bug['selector'] ?? 'element');
+    $page = (string)($bug['page'] ?? '/');
+    $lang = (string)($bug['lang'] ?? 'en');
+
+    if ($type === 'horizontal_overflow') {
+        return [
+            'summary' => 'Prevent horizontal overflow by constraining inner flex/grid children and translated badges.',
+            'target_file' => ($page === '/' ? 'index.php' : 'header.php'),
+            'code_patch' => "/* Add to header.php style block */\nhtml, body { max-width: 100%; overflow-x: hidden; }\n.dg-hero-row > * { min-width: 0; max-width: 100%; }",
+        ];
+    }
+    if ($type === 'tight_line_height') {
+        return [
+            'summary' => 'Increase line-height and reset negative letter-spacing on headings (especially for non-Latin / Devanagari scripts).',
+            'target_file' => 'header.php',
+            'code_patch' => "h1, h2, #hero-heading {\n  line-height: 1.32 !important;\n  letter-spacing: 0 !important;\n  font-weight: 700;\n}",
+        ];
+    }
+    if ($type === 'broken_image') {
+        return [
+            'summary' => 'Add a clean fallback SVG/placeholder when an image fails to load.',
+            'target_file' => 'header.php',
+            'code_patch' => "document.addEventListener('error', function (e) {\n  if (e.target && e.target.tagName === 'IMG' && !e.target.dataset.fallbackApplied) {\n    e.target.dataset.fallbackApplied = '1';\n    e.target.style.display = 'none';\n  }\n}, true);",
+        ];
+    }
+
+    return [
+        'summary' => "Inspect {$sel} on {$page} (lang: {$lang}) for runtime or API error: {$msg}",
+        'target_file' => ($page === '/instagram' ? 'api.php' : 'header.php'),
+        'code_patch' => "// Guard null/undefined DOM nodes and API responses before reading properties:\nif (!el || !data || !data.ok) { return; }",
+    ];
+}
+
+/**
+ * Mode 0A: Client & Server Bug Telemetry Ingestion
+ */
+if ($requestedAction === 'log_bug') {
+    $rawBody = (string)file_get_contents('php://input');
+    $input = json_decode($rawBody, true);
+    if (!is_array($input) || empty($input)) {
+        $input = $_POST;
+    }
+
+    $type     = preg_replace('/[^a-zA-Z0-9_-]/', '_', substr((string)($input['type'] ?? 'display_bug'), 0, 60));
+    $severity = in_array(($input['severity'] ?? 'medium'), ['low', 'medium', 'high'], true) ? (string)$input['severity'] : 'medium';
+    $message  = trim(substr((string)($input['message'] ?? ''), 0, 500));
+    $selector = trim(substr((string)($input['selector'] ?? ''), 0, 200));
+    $page     = trim(substr((string)($input['page'] ?? '/'), 0, 160));
+    $lang     = trim(substr((string)($input['lang'] ?? 'en'), 0, 20));
+    $theme    = trim(substr((string)($input['theme'] ?? 'dark'), 0, 20));
+    $viewport = trim(substr((string)($input['viewport'] ?? ''), 0, 40));
+
+    if ($message === '') {
+        jsonOut(['ok' => false, 'error' => 'Bug message is required.'], 400);
+    }
+
+    $fingerprint = md5($type . '|' . $message . '|' . $page . '|' . $lang . '|' . $theme);
+    $bugs = readBugStore($bugLogFile);
+    $foundIndex = null;
+
+    foreach ($bugs as $idx => $b) {
+        if (($b['fingerprint'] ?? '') === $fingerprint && (($b['status'] ?? 'open') === 'open')) {
+            $foundIndex = $idx;
+            break;
+        }
+    }
+
+    $now = date('Y-m-d H:i:s');
+    if ($foundIndex !== null) {
+        $bugs[$foundIndex]['hits'] = (int)($bugs[$foundIndex]['hits'] ?? 1) + 1;
+        $bugs[$foundIndex]['last_seen_at'] = $now;
+        $bugs[$foundIndex]['viewport'] = $viewport ?: ($bugs[$foundIndex]['viewport'] ?? '');
+        $bugId = (string)$bugs[$foundIndex]['id'];
+    } else {
+        $bugId = 'BUG-' . strtoupper(substr($fingerprint, 0, 8));
+        array_unshift($bugs, [
+            'id'           => $bugId,
+            'fingerprint'  => $fingerprint,
+            'type'         => $type,
+            'severity'     => $severity,
+            'message'      => $message,
+            'selector'     => $selector,
+            'page'         => $page,
+            'lang'         => $lang,
+            'theme'        => $theme,
+            'viewport'     => $viewport,
+            'hits'         => 1,
+            'status'       => 'open',
+            'ai_fix'       => null,
+            'created_at'   => $now,
+            'last_seen_at' => $now,
+        ]);
+        $bugs = array_slice($bugs, 0, 200);
+    }
+
+    writeBugStore($bugLogFile, $bugs);
+
+    if (file_exists(__DIR__ . '/activity-logger.php')) {
+        require_once __DIR__ . '/activity-logger.php';
+        if (function_exists('logUserActivity')) {
+            @logUserActivity($type, $page, "[{$bugId}] {$message}", null, [
+                'bug_id' => $bugId,
+                'selector' => $selector,
+                'lang' => $lang,
+                'theme' => $theme,
+                'viewport' => $viewport,
+            ]);
+        }
+    }
+
+    jsonOut(['ok' => true, 'bug_id' => $bugId], 200);
+}
+
+/**
+ * Mode 0B: Generate AI Fix for a Captured Bug (Admin Use)
+ */
+if ($requestedAction === 'ai_bug_fix') {
+    $bugId = trim((string)($_POST['bug_id'] ?? $_GET['bug_id'] ?? ''));
+    $bugs = readBugStore($bugLogFile);
+    $targetIdx = null;
+    foreach ($bugs as $idx => $b) {
+        if ((string)($b['id'] ?? '') === $bugId) {
+            $targetIdx = $idx;
+            break;
+        }
+    }
+    if ($targetIdx === null) {
+        jsonOut(['ok' => false, 'error' => 'Bug not found.'], 404);
+    }
+
+    $bug = $bugs[$targetIdx];
+    $fix = buildRuleBasedAiFix($bug);
+
+    $geminiKey = defined('GEMINI_API_KEY') ? trim((string)GEMINI_API_KEY) : '';
+    if ($geminiKey !== '') {
+        $prompt = "You are a senior PHP/Tailwind/JS web engineer debugging dginfotech.ai.\n"
+            . "Bug Details: " . json_encode($bug, JSON_UNESCAPED_UNICODE) . "\n"
+            . "Return concise JSON with keys: summary, target_file, code_patch.";
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' . urlencode($geminiKey);
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+            CURLOPT_POSTFIELDS => json_encode([
+                'contents' => [['parts' => [['text' => $prompt]]]],
+            ]),
+            CURLOPT_TIMEOUT => 20,
+        ]);
+        $rawAi = curl_exec($ch);
+        $codeAi = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if (is_string($rawAi) && $codeAi >= 200 && $codeAi < 300) {
+            $decAi = json_decode($rawAi, true);
+            $textOut = (string)($decAi['candidates'][0]['content']['parts'][0]['text'] ?? '');
+            $cleanJson = preg_replace('/^```(?:json)?\s*|\s*```$/m', '', trim($textOut));
+            $parsedFix = json_decode((string)$cleanJson, true);
+            if (is_array($parsedFix) && !empty($parsedFix['code_patch'])) {
+                $fix = [
+                    'summary' => (string)($parsedFix['summary'] ?? $fix['summary']),
+                    'target_file' => (string)($parsedFix['target_file'] ?? $fix['target_file']),
+                    'code_patch' => (string)$parsedFix['code_patch'],
+                ];
+            } elseif ($textOut !== '') {
+                $fix['summary'] = 'AI Fix Suggestion';
+                $fix['code_patch'] = trim($textOut);
+            }
+        }
+    }
+
+    $bugs[$targetIdx]['ai_fix'] = $fix;
+    writeBugStore($bugLogFile, $bugs);
+    jsonOut(['ok' => true, 'bug_id' => $bugId, 'ai_fix' => $fix], 200);
 }
 
 /**

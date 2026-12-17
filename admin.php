@@ -1,5 +1,5 @@
 <?php
-// admin.php — Exclusive Admin Intelligence: Human Guests vs. Bots/Crawlers, Per-Page Channel Query Tracking, Geolocation, Error Telemetry & Journey Logs
+// admin.php — Exclusive Admin Intelligence: Human Guests vs. Bots/Crawlers, AI Bug & Display Telemetry Inbox + Fix Generator, Per-Page Channel Query Tracking & Geolocation
 require_once __DIR__ . '/activity-logger.php';
 
 $adminUser = requireAdmin();
@@ -7,6 +7,8 @@ $pdo = getDB();
 
 $flashMsg = '';
 $adminDbError = '';
+$bugStoreFile = __DIR__ . '/cache/bug_reports.json';
+$capturedBugs = [];
 
 try {
     ensureAdminSchema($pdo);
@@ -27,10 +29,41 @@ try {
         } elseif ($adminAction === 'purge_bot_logs') {
             $pdo->exec("DELETE FROM user_activity_logs WHERE visitor_type = 'bot'");
             $flashMsg = 'Purged all crawler & server bot logs.';
+        } elseif ($adminAction === 'resolve_bug' and !empty($_POST['bug_id'])) {
+            $bId = (string)$_POST['bug_id'];
+            if (file_exists($bugStoreFile)) {
+                $list = json_decode((string)@file_get_contents($bugStoreFile), true);
+                if (is_array($list)) {
+                    foreach ($list as &$item) {
+                        if (($item['id'] ?? '') === $bId) {
+                            $item['status'] = 'resolved';
+                        }
+                    }
+                    unset($item);
+                    @file_put_contents($bugStoreFile, json_encode($list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
+                    $flashMsg = "Marked {$bId} as resolved.";
+                }
+            }
+        } elseif ($adminAction === 'clear_resolved_bugs') {
+            if (file_exists($bugStoreFile)) {
+                $list = json_decode((string)@file_get_contents($bugStoreFile), true);
+                if (is_array($list)) {
+                    $openOnly = array_values(array_filter($list, static fn($r): bool => (($r['status'] ?? 'open') !== 'resolved')));
+                    @file_put_contents($bugStoreFile, json_encode($openOnly, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
+                    $flashMsg = 'Cleared resolved bugs.';
+                }
+            }
         }
     }
 } catch (Throwable $e) {
     $adminDbError = $e->getMessage();
+}
+
+if (file_exists($bugStoreFile)) {
+    $rawBugs = json_decode((string)@file_get_contents($bugStoreFile), true);
+    if (is_array($rawBugs)) {
+        $capturedBugs = $rawBugs;
+    }
 }
 
 // Filter parameters
@@ -56,9 +89,8 @@ try {
     $uniqueGuestsToday = (int)$pdo->query("SELECT COUNT(DISTINCT visitor_uid) FROM user_activity_logs WHERE visitor_type = 'guest' AND DATE(created_at) = CURDATE()")->fetchColumn();
     $uniqueGuestsTotal = (int)$pdo->query("SELECT COUNT(DISTINCT visitor_uid) FROM user_activity_logs WHERE visitor_type = 'guest'")->fetchColumn();
     $botHitsToday = (int)$pdo->query("SELECT COUNT(*) FROM user_activity_logs WHERE visitor_type = 'bot' AND DATE(created_at) = CURDATE()")->fetchColumn();
-    $errorsToday = (int)$pdo->query("SELECT COUNT(*) FROM user_activity_logs WHERE (action_type LIKE '%error%' OR action_type LIKE 'http_%') AND DATE(created_at) = CURDATE()")->fetchColumn();
+    $errorsToday = (int)$pdo->query("SELECT COUNT(*) FROM user_activity_logs WHERE (action_type LIKE '%error%' OR action_type LIKE 'http_%' OR action_type IN ('horizontal_overflow', 'tight_line_height', 'broken_image', 'promise_rejection')) AND DATE(created_at) = CURDATE()")->fetchColumn();
 
-    // Human Guests Only (Excludes Bots & Hostinger Edge Checks)
     $guestProfiles = $pdo->query("
         SELECT
             visitor_uid,
@@ -81,7 +113,6 @@ try {
         LIMIT 60
     ")->fetchAll(PDO::FETCH_ASSOC);
 
-    // Channel & Domain Queries Breakdown Across Every Tool Page
     $pageQueryBreakdown = $pdo->query("
         SELECT
             page_path,
@@ -139,13 +170,9 @@ try {
     if ($filterVisitor !== '') {
         $whereClauses[] = '(visitor_uid LIKE ? OR user_email LIKE ? OR user_name LIKE ? OR city_name LIKE ? OR country_name LIKE ? OR action_detail LIKE ? OR page_path LIKE ?)';
         $likeVal = '%' . $filterVisitor . '%';
-        $params[] = $likeVal;
-        $params[] = $likeVal;
-        $params[] = $likeVal;
-        $params[] = $likeVal;
-        $params[] = $likeVal;
-        $params[] = $likeVal;
-        $params[] = $likeVal;
+        for ($i = 0; $i < 7; $i++) {
+            $params[] = $likeVal;
+        }
     }
     if ($filterPage !== '') {
         $whereClauses[] = 'page_path = ?';
@@ -158,7 +185,7 @@ try {
     } elseif ($filterScope === 'bot') {
         $whereClauses[] = "visitor_type = 'bot'";
     } elseif ($filterScope === 'errors') {
-        $whereClauses[] = "(action_type LIKE '%error%' OR action_type LIKE 'http_%')";
+        $whereClauses[] = "(action_type LIKE '%error%' OR action_type LIKE 'http_%' OR action_type IN ('horizontal_overflow', 'tight_line_height', 'broken_image', 'promise_rejection'))";
     }
     if ($filterType !== '') {
         $whereClauses[] = 'action_type = ?';
@@ -182,8 +209,8 @@ try {
     $adminDbError = $adminDbError !== '' ? ($adminDbError . ' | ' . $e->getMessage()) : $e->getMessage();
 }
 
-$pageTitle = 'Admin Command Center — Guests, Channel Queries, Bots & Geolocation | dginfotech.ai';
-$pageDescription = 'Restricted admin analytics tracking every human guest visitor, per-page channel query, bot crawler traffic, geolocation, and error telemetry.';
+$pageTitle = 'Admin Command Center — Guests, AI Bug Fixes, Channel Queries & Bots | dginfotech.ai';
+$pageDescription = 'Restricted admin analytics tracking human guests, display/runtime bugs with AI fixes, channel queries, bots, and geolocation.';
 require_once __DIR__ . '/header.php';
 ?>
 
@@ -195,7 +222,7 @@ require_once __DIR__ . '/header.php';
         Restricted Admin Control Panel
       </span>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
-        Visitor, Channel Query, Bot &amp; Geolocation Intelligence
+        Visitor, AI Bug Telemetry, Channel Query &amp; Bot Intelligence
       </h1>
       <p class="text-xs sm:text-sm text-slate-300 mt-1">
         Signed in as <strong><?= htmlspecialchars($adminUser['full_name'], ENT_QUOTES, 'UTF-8') ?></strong> (<?= htmlspecialchars($adminUser['email'], ENT_QUOTES, 'UTF-8') ?>)
@@ -203,8 +230,8 @@ require_once __DIR__ . '/header.php';
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5">
-      <a href="/admin?scope=errors#activity-log" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-semibold transition">
-        Errors (<?= number_format($errorsToday) ?>)
+      <a href="#ai-bug-inbox" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-semibold transition">
+        AI Bug Inbox (<?= count(array_filter($capturedBugs, static fn($b): bool => (($b['status'] ?? 'open') === 'open'))) ?> open)
       </a>
       <a href="/admin?scope=bot#activity-log" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition">
         Crawlers &amp; Bots (<?= number_format($botHitsToday) ?> today)
@@ -239,6 +266,91 @@ require_once __DIR__ . '/header.php';
     </div>
   <?php endif; ?>
 
+  <!-- Automated Display & Functionality Bug Inbox + AI Fix Generator -->
+  <div id="ai-bug-inbox" class="rounded-3xl bg-slate-900/80 border border-rose-500/30 p-6 shadow-xl space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h2 class="text-lg sm:text-xl font-bold text-white">Automated Display &amp; Functionality Bug Inbox + AI Fix Generator</h2>
+        <p class="text-xs text-slate-400">Automatically captures layout overflows, tight heading line-heights, broken images, and JS/promise errors across pages, languages, and themes.</p>
+      </div>
+      <form method="POST" action="/admin">
+        <input type="hidden" name="admin_action" value="clear_resolved_bugs">
+        <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+          Clear Resolved
+        </button>
+      </form>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-xs sm:text-sm">
+        <thead>
+          <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+            <th class="py-2.5 pr-3">Bug &amp; Type</th>
+            <th class="py-2.5 px-3">Page / Lang / Theme</th>
+            <th class="py-2.5 px-3">Issue Detail</th>
+            <th class="py-2.5 px-3">Hits</th>
+            <th class="py-2.5 pl-3 text-right">AI Fix &amp; Status</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/70">
+          <?php if (empty($capturedBugs)): ?>
+            <tr><td colspan="5" class="py-6 text-center text-slate-400">No display or runtime bugs captured yet. Live visitor telemetry populates this list automatically.</td></tr>
+          <?php else: ?>
+            <?php foreach ($capturedBugs as $bug):
+              $bId = (string)($bug['id'] ?? '');
+              $bStatus = (string)($bug['status'] ?? 'open');
+              $bFixJson = htmlspecialchars(json_encode($bug['ai_fix'] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: 'null', ENT_QUOTES, 'UTF-8');
+            ?>
+              <tr class="hover:bg-slate-800/30 transition">
+                <td class="py-3 pr-3 whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 font-mono text-xs font-bold">
+                    <?= htmlspecialchars((string)($bug['type'] ?? 'display_bug'), ENT_QUOTES, 'UTF-8') ?>
+                  </span>
+                  <div class="text-[11px] font-mono text-slate-400 mt-1"><?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?> &bull; <?= htmlspecialchars((string)($bug['severity'] ?? 'medium'), ENT_QUOTES, 'UTF-8') ?></div>
+                </td>
+                <td class="py-3 px-3 text-xs">
+                  <div class="font-mono font-bold text-indigo-300"><?= htmlspecialchars((string)($bug['page'] ?? '/'), ENT_QUOTES, 'UTF-8') ?></div>
+                  <div class="text-slate-400 mt-0.5">Lang: <strong><?= htmlspecialchars((string)($bug['lang'] ?? 'en'), ENT_QUOTES, 'UTF-8') ?></strong> &bull; Theme: <strong><?= htmlspecialchars((string)($bug['theme'] ?? 'dark'), ENT_QUOTES, 'UTF-8') ?></strong></div>
+                </td>
+                <td class="py-3 px-3 text-xs text-slate-200 max-w-md">
+                  <div class="font-medium"><?= htmlspecialchars((string)($bug['message'] ?? ''), ENT_QUOTES, 'UTF-8') ?></div>
+                  <?php if (!empty($bug['selector'])): ?>
+                    <div class="font-mono text-[11px] text-slate-400 mt-0.5">Selector: <?= htmlspecialchars((string)$bug['selector'], ENT_QUOTES, 'UTF-8') ?></div>
+                  <?php endif; ?>
+                </td>
+                <td class="py-3 px-3 font-bold text-amber-300 whitespace-nowrap">
+                  <?= (int)($bug['hits'] ?? 1) ?>x
+                </td>
+                <td class="py-3 pl-3 text-right whitespace-nowrap space-x-1.5">
+                  <button
+                    type="button"
+                    data-bug-id="<?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?>"
+                    data-existing-fix="<?= $bFixJson ?>"
+                    onclick="generateOrViewAiFix(this)"
+                    class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition cursor-pointer"
+                  >
+                    <?= !empty($bug['ai_fix']) ? 'View AI Fix' : 'Generate AI Fix' ?>
+                  </button>
+                  <?php if ($bStatus !== 'resolved'): ?>
+                    <form method="POST" action="/admin#ai-bug-inbox" class="inline">
+                      <input type="hidden" name="admin_action" value="resolve_bug">
+                      <input type="hidden" name="bug_id" value="<?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?>">
+                      <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-medium transition cursor-pointer">
+                        Resolve
+                      </button>
+                    </form>
+                  <?php else: ?>
+                    <span class="px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Resolved</span>
+                  <?php endif; ?>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          <?php endif; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
   <!-- Top KPI Cards -->
   <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
     <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
@@ -268,7 +380,7 @@ require_once __DIR__ . '/header.php';
     <a href="/admin?scope=errors#activity-log" class="rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-rose-500/40 p-5 transition block">
       <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Client / API Errors Today</p>
       <p class="text-2xl sm:text-3xl font-extrabold <?= $errorsToday > 0 ? 'text-rose-400' : 'text-emerald-400' ?> mt-1"><?= number_format($errorsToday) ?></p>
-      <p class="text-xs text-slate-400 mt-1">Auto-captured JS &amp; HTTP failures</p>
+      <p class="text-xs text-slate-400 mt-1">Auto-captured JS &amp; display issues</p>
     </a>
   </div>
 
@@ -478,7 +590,7 @@ require_once __DIR__ . '/header.php';
     </div>
   </div>
 
-  <!-- Live Unified Activity Stream (Guests + Members + Bots + JS/API Errors + Structured JSON Viewer) -->
+  <!-- Live Unified Activity Stream -->
   <div id="activity-log" class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl space-y-4">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
@@ -503,7 +615,8 @@ require_once __DIR__ . '/header.php';
           <option value="domain_check" <?= $filterType === 'domain_check' ? 'selected' : '' ?>>Domain Checks</option>
           <option value="page_view" <?= $filterType === 'page_view' ? 'selected' : '' ?>>Page Views</option>
           <option value="js_error" <?= $filterType === 'js_error' ? 'selected' : '' ?>>JS Errors</option>
-          <option value="http_500" <?= $filterType === 'http_500' ? 'selected' : '' ?>>HTTP 500 Errors</option>
+          <option value="horizontal_overflow" <?= $filterType === 'horizontal_overflow' ? 'selected' : '' ?>>Display Overflow</option>
+          <option value="tight_line_height" <?= $filterType === 'tight_line_height' ? 'selected' : '' ?>>Tight Line Height</option>
           <option value="login_email" <?= $filterType === 'login_email' ? 'selected' : '' ?>>Email Logins</option>
           <option value="login_google" <?= $filterType === 'login_google' ? 'selected' : '' ?>>Google Logins</option>
         </select>
@@ -537,7 +650,7 @@ require_once __DIR__ . '/header.php';
               $isGuest = ($vType === 'guest');
               $isBot   = ($vType === 'bot');
               $actType = (string)$log['action_type'];
-              $isErrRow = (strpos($actType, 'error') !== false or strpos($actType, 'http_') === 0);
+              $isErrRow = (strpos($actType, 'error') !== false or strpos($actType, 'http_') === 0 or in_array($actType, ['horizontal_overflow', 'tight_line_height', 'broken_image', 'promise_rejection'], true));
               $locText = trim(implode(', ', array_filter([$log['city_name'] ?? '', $log['region_name'] ?? '', $log['country_code'] ?? ''])));
             ?>
               <tr class="hover:bg-slate-800/30 transition">
@@ -609,6 +722,23 @@ require_once __DIR__ . '/header.php';
   </div>
 </div>
 
+<!-- Modal for AI Fix Suggestion -->
+<div id="ai-fix-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) this.classList.add('hidden');">
+  <div class="max-w-2xl w-full rounded-2xl bg-slate-900 border border-indigo-500/40 p-5 shadow-2xl space-y-3">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-400">AI Suggested Fix</h3>
+        <p id="ai-fix-meta" class="text-xs text-slate-300 mt-0.5"></p>
+      </div>
+      <button type="button" onclick="document.getElementById('ai-fix-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white text-xs font-bold">
+        Close
+      </button>
+    </div>
+    <p id="ai-fix-summary" class="text-xs sm:text-sm text-slate-200"></p>
+    <pre id="ai-fix-code" class="rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-80"></pre>
+  </div>
+</div>
+
 <script>
   function openJsonModal(btn) {
     var raw = btn.getAttribute('data-json-record') || '{}';
@@ -618,6 +748,48 @@ require_once __DIR__ . '/header.php';
     } catch (e) {}
     document.getElementById('json-inspect-body').textContent = pretty;
     document.getElementById('json-inspect-modal').classList.remove('hidden');
+  }
+
+  function showAiFixModal(bugId, fixObj) {
+    document.getElementById('ai-fix-meta').textContent = bugId + (fixObj && fixObj.target_file ? (' • Target: ' + fixObj.target_file) : '');
+    document.getElementById('ai-fix-summary').textContent = (fixObj && fixObj.summary) ? fixObj.summary : 'Suggested patch:';
+    document.getElementById('ai-fix-code').textContent = (fixObj && fixObj.code_patch) ? fixObj.code_patch : '';
+    document.getElementById('ai-fix-modal').classList.remove('hidden');
+  }
+
+  function generateOrViewAiFix(btn) {
+    var bugId = btn.getAttribute('data-bug-id') || '';
+    var existingRaw = btn.getAttribute('data-existing-fix') || 'null';
+    var existing = null;
+    try { existing = JSON.parse(existingRaw); } catch (e) {}
+    if (existing && existing.code_patch) {
+      showAiFixModal(bugId, existing);
+      return;
+    }
+    var origText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = 'Generating...';
+    fetch('/api.php?action=ai_bug_fix', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'bug_id=' + encodeURIComponent(bugId)
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (data) {
+        btn.disabled = false;
+        btn.textContent = 'View AI Fix';
+        if (data && data.ok && data.ai_fix) {
+          btn.setAttribute('data-existing-fix', JSON.stringify(data.ai_fix));
+          showAiFixModal(bugId, data.ai_fix);
+        } else {
+          alert((data && data.error) ? data.error : 'Could not generate fix.');
+        }
+      })
+      .catch(function () {
+        btn.disabled = false;
+        btn.textContent = origText;
+        alert('Network error while generating AI fix.');
+      });
   }
 </script>
 
