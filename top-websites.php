@@ -1,5 +1,5 @@
 <?php
-// top-websites.php — Live Domain Status, SSL, Latency & Global Website Authority Checker
+// top-websites.php — Live Domain Status, SSL, Latency, Actionable Diagnostics & Global Website Authority Checker
 if (file_exists(__DIR__ . '/activity-logger.php')) {
     require_once __DIR__ . '/activity-logger.php';
 } elseif (file_exists(__DIR__ . '/db.php')) {
@@ -7,7 +7,7 @@ if (file_exists(__DIR__ . '/activity-logger.php')) {
 }
 
 $pageTitle = 'Live Domain Status & Website Authority Checker | dginfotech.ai';
-$pageDescription = 'Inspect live HTTP status codes, response latency, SSL certificate validity, and server headers for any domain alongside global digital benchmarks.';
+$pageDescription = 'Inspect live HTTP status codes, response latency, SSL certificate validity, actionable performance suggestions, and server headers for any domain alongside global digital benchmarks.';
 require_once __DIR__ . '/header.php';
 
 $globalBenchmarks = [
@@ -33,7 +33,7 @@ $globalBenchmarks = [
         Live Domain Status &amp; Website Authority Checker
       </h1>
       <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
-        Inspect live HTTP status codes, response latency, SSL certificate validity, and server headers for any domain alongside global digital benchmarks.
+        Inspect live HTTP status codes, response latency, SSL certificate validity, actionable optimization suggestions, and server headers for any domain alongside global digital benchmarks.
       </p>
     </div>
 
@@ -104,6 +104,7 @@ $globalBenchmarks = [
         </div>
       </div>
 
+      <!-- Captured HTTP Headers -->
       <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5">
         <div class="flex items-center justify-between gap-2 mb-3">
           <h2 class="text-sm font-bold text-white">Captured HTTP Response Headers</h2>
@@ -112,6 +113,15 @@ $globalBenchmarks = [
           </a>
         </div>
         <div id="res-headers-grid" class="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-mono"></div>
+      </div>
+
+      <!-- Actionable Suggestions & Diagnostics -->
+      <div id="dg-domain-suggestions" class="rounded-2xl bg-slate-950/90 border border-slate-800 p-5 space-y-3">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <h2 class="text-sm font-bold text-white">Actionable Suggestions &amp; Diagnostics</h2>
+          <span id="dg-suggestions-summary" class="text-xs text-slate-400">Based on live HTTP, SSL, latency &amp; header probe</span>
+        </div>
+        <div id="dg-suggestions-list" style="display:flex;flex-direction:column;gap:8px;"></div>
       </div>
     </div>
   </div>
@@ -182,6 +192,133 @@ $globalBenchmarks = [
       .replace(/"/g, '&quot;');
   }
 
+  function renderDomainSuggestions(data) {
+    var listEl = document.getElementById('dg-suggestions-list');
+    var sumEl = document.getElementById('dg-suggestions-summary');
+    if (!listEl || !data || !data.ok) return;
+
+    var tips = [];
+    var latency = Number(data.latencyMs || data.responseTimeMs || 0);
+    var code = Number(data.httpCode || data.statusCode || 0);
+    var ssl = data.ssl || {};
+    var headers = data.headers || {};
+    var cacheStr = String(data.cache || headers['cf-cache-status'] || '').toUpperCase();
+
+    // 1. Response Latency
+    if (latency > 900) {
+      tips.push({
+        level: 'high',
+        title: 'Slow Response Latency (' + latency + ' ms)',
+        fix: 'Enable CDN edge caching (e.g. Cloudflare APO or Cache Rules), turn on Brotli compression, and optimize origin TTFB / database queries.'
+      });
+    } else if (latency > 400) {
+      tips.push({
+        level: 'medium',
+        title: 'Moderate Response Latency (' + latency + ' ms)',
+        fix: 'Consider full-page edge caching, serving WebP/AVIF assets, and checking origin server load during peak hours.'
+      });
+    } else if (latency > 0) {
+      tips.push({
+        level: 'good',
+        title: 'Healthy Response Latency (' + latency + ' ms)',
+        fix: 'Server responded within a fast range (<= 400 ms). Continue monitoring real-user Core Web Vitals (LCP/INP) alongside edge TTFB.'
+      });
+    }
+
+    // 2. SSL Certificate
+    if (!ssl.valid && !data.sslValid) {
+      tips.push({
+        level: 'high',
+        title: 'HTTPS / SSL Certificate Missing or Invalid',
+        fix: 'Install a valid SSL certificate (e.g. Let’s Encrypt or Cloudflare Origin SSL) and force HTTP → HTTPS redirects.'
+      });
+    } else if (ssl.daysRemaining != null && Number(ssl.daysRemaining) <= 30) {
+      tips.push({
+        level: 'medium',
+        title: 'SSL Expiring Soon (' + ssl.daysRemaining + ' days left)',
+        fix: 'Enable automatic SSL renewal on your host or CDN so HTTPS does not expire unexpectedly.'
+      });
+    } else {
+      tips.push({
+        level: 'good',
+        title: 'SSL Certificate Active' + (data.sslExpires ? ' (Expires ' + data.sslExpires + ')' : ''),
+        fix: 'HTTPS is valid and active' + (data.sslIssuer ? ' via ' + data.sslIssuer : '') + '.'
+      });
+    }
+
+    // 3. HTTP Status Code
+    if (code >= 400 || code === 0) {
+      tips.push({
+        level: 'high',
+        title: 'HTTP Error (' + (code || 'Unreachable') + ')',
+        fix: 'Verify DNS records, firewall/WAF rules, and origin server error logs.'
+      });
+    } else if (code >= 300 && code < 400) {
+      tips.push({
+        level: 'low',
+        title: 'HTTP Redirect (' + code + ')',
+        fix: 'Keep redirect chains to a single hop (e.g. non-www → www) to avoid extra latency.'
+      });
+    }
+
+    // 4. Caching Header
+    if (cacheStr.indexOf('MISS') !== -1 || cacheStr.indexOf('DYNAMIC') !== -1 || cacheStr.indexOf('BYPASS') !== -1) {
+      tips.push({
+        level: 'medium',
+        title: 'Cache Not Optimized (' + cacheStr + ')',
+        fix: 'Configure Cache-Control headers or CDN Cache Rules so repeat visitors are served directly from edge cache.'
+      });
+    } else if (cacheStr.indexOf('HIT') !== -1) {
+      tips.push({
+        level: 'good',
+        title: 'Edge Cache Hit (' + cacheStr + ')',
+        fix: 'Responses are being served from CDN cache, reducing origin load and latency.'
+      });
+    }
+
+    // 5. Security Headers
+    var missingHeaders = [];
+    if (!headers['strict-transport-security']) missingHeaders.push('Strict-Transport-Security');
+    if (!headers['x-content-type-options']) missingHeaders.push('X-Content-Type-Options');
+    if (!headers['content-security-policy']) missingHeaders.push('Content-Security-Policy');
+    if (!headers['x-frame-options']) missingHeaders.push('X-Frame-Options');
+
+    if (missingHeaders.length > 0) {
+      tips.push({
+        level: 'low',
+        title: 'Missing Security Headers (' + missingHeaders.length + ')',
+        fix: 'Consider adding: ' + missingHeaders.join(', ') + '.'
+      });
+    }
+
+    var badgeStyles = {
+      high: 'background:rgba(244,63,94,0.14);color:#e11d48;border:1px solid rgba(244,63,94,0.32);',
+      medium: 'background:rgba(245,158,11,0.14);color:#b45309;border:1px solid rgba(245,158,11,0.32);',
+      low: 'background:rgba(99,102,241,0.12);color:#4f46e5;border:1px solid rgba(99,102,241,0.28);',
+      good: 'background:rgba(16,185,129,0.14);color:#047857;border:1px solid rgba(16,185,129,0.32);'
+    };
+
+    var issueCount = tips.filter(function (t) { return t.level !== 'good'; }).length;
+    if (sumEl) {
+      sumEl.textContent = issueCount === 0
+        ? 'All checks look healthy'
+        : issueCount + ' suggestion' + (issueCount === 1 ? '' : 's') + ' found';
+    }
+
+    listEl.innerHTML = tips.map(function (t) {
+      var label = t.level === 'good' ? 'Healthy' : (t.level.charAt(0).toUpperCase() + t.level.slice(1));
+      return (
+        '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;border:1px solid rgba(148,163,184,0.22);">' +
+          '<div style="min-width:0;flex:1;">' +
+            '<div style="font-size:13px;font-weight:700;" class="text-white">' + escHtml(t.title) + '</div>' +
+            '<div style="font-size:12px;color:#64748b;margin-top:2px;line-height:1.45;">' + escHtml(t.fix) + '</div>' +
+          '</div>' +
+          '<span style="padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;flex-shrink:0;' + (badgeStyles[t.level] || badgeStyles.low) + '">' + label + '</span>' +
+        '</div>'
+      );
+    }).join('');
+  }
+
   async function runDomainProbe(domainName) {
     var clean = String(domainName || '').trim();
     if (!clean) return;
@@ -243,6 +380,8 @@ $globalBenchmarks = [
                  '</div>';
         }).join('');
       }
+
+      renderDomainSuggestions(data);
 
       resultBox.classList.remove('hidden');
       resultBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
