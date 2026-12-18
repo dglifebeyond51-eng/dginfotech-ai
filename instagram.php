@@ -1,7 +1,7 @@
 <?php
 // instagram.php — Instagram Creator & Business Intelligence Suite (Official Meta Graph API + Interactive Preview Mode)
 $pageTitle = 'Instagram Profile Audit, Engagement Rate & Outlier Reels Analyzer | dginfotech.ai';
-$pageDescription = 'Audit public Instagram Creator and Business accounts for engagement rate, median likes, 2x+ viral outlier Reels, sponsorship deal estimates, and AI captions.';
+$pageDescription = 'Audit public Instagram Creator and Business accounts for engagement rate, median likes, 2x+ viral outlier Reels, format mix, best posting days, sponsorship deal estimates, and AI captions.';
 require_once __DIR__ . '/header.php';
 
 $initialHandle = trim((string)($_GET['u'] ?? $_GET['q'] ?? ''));
@@ -26,7 +26,7 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
         </h1>
 
         <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
-          Enter any public Instagram <strong class="text-white">Creator or Business @username</strong> to analyze engagement rate, median likes, <strong class="text-white">2x+ outlier Reels</strong>, estimated brand sponsorship rates, and caption hooks.
+          Enter any public Instagram <strong class="text-white">Creator or Business @username</strong> to analyze engagement rate, median likes, <strong class="text-white">2x+ outlier Reels</strong>, format mix, best posting days, sponsorship rates, and caption hooks.
         </p>
 
         <form id="ig-search-form" class="pt-1 flex flex-col sm:flex-row gap-3">
@@ -175,6 +175,60 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
     return (sp > Math.floor(maxLen * 0.55) ? sliced.slice(0, sp) : sliced).trim();
   }
 
+  function buildIgFormatDonutSvg(reelsPct, carouselPct, imagePct) {
+    var r = 34;
+    var c = 2 * Math.PI * r;
+    var rDash = (reelsPct / 100) * c;
+    var cDash = (carouselPct / 100) * c;
+    var iDash = (imagePct / 100) * c;
+    if (reelsPct === 0 && carouselPct === 0 && imagePct === 0) {
+      return '<svg width="88" height="88" viewBox="0 0 88 88" class="shrink-0"><circle cx="44" cy="44" r="' + r + '" fill="none" stroke="#334155" stroke-width="10" /></svg>';
+    }
+    return (
+      '<svg width="88" height="88" viewBox="0 0 88 88" class="shrink-0 -rotate-90">' +
+        '<circle cx="44" cy="44" r="' + r + '" fill="none" stroke="#1e293b" stroke-width="10" />' +
+        '<circle cx="44" cy="44" r="' + r + '" fill="none" stroke="#ec4899" stroke-width="10" stroke-dasharray="' + rDash.toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="0" />' +
+        '<circle cx="44" cy="44" r="' + r + '" fill="none" stroke="#6366f1" stroke-width="10" stroke-dasharray="' + cDash.toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="' + (-rDash).toFixed(2) + '" />' +
+        '<circle cx="44" cy="44" r="' + r + '" fill="none" stroke="#10b981" stroke-width="10" stroke-dasharray="' + iDash.toFixed(2) + ' ' + c.toFixed(2) + '" stroke-dashoffset="' + (-(rDash + cDash)).toFixed(2) + '" />' +
+      '</svg>'
+    );
+  }
+
+  function exportIgCsv(data) {
+    if (!data || !data.profile) return;
+    var p = data.profile;
+    var posts = Array.isArray(data.media) ? data.media : [];
+    var rows = [
+      ['Instagram Profile Audit', p.handle || '', new Date().toISOString().slice(0, 10)],
+      ['Caption', 'Format', 'Date', 'Likes', 'Comments', 'Views', 'Total Engagement', 'Outlier Ratio', 'Permalink']
+    ];
+    posts.forEach(function (it) {
+      rows.push([
+        it.caption || '',
+        it.isReel ? 'REELS' : (it.mediaType || 'POST'),
+        it.date || '',
+        it.likes || 0,
+        it.comments || 0,
+        it.views != null ? it.views : (it.view_count != null ? it.view_count : ''),
+        it.totalEng || ((it.likes || 0) + (it.comments || 0)),
+        (it.outlierRatio || 0) + 'x',
+        it.permalink || ''
+      ]);
+    });
+    var csv = rows.map(function (r) {
+      return r.map(function (cell) {
+        return '"' + String(cell == null ? '' : cell).replace(/"/g, '""') + '"';
+      }).join(',');
+    }).join('\r\n');
+    var blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'dginfotech-ig-' + (p.username || 'profile') + '-' + new Date().toISOString().slice(0, 10) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
   function renderIgDashboard(data) {
     lastIgData = data;
     var container = document.getElementById('ig-results-container');
@@ -184,6 +238,91 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
     var m = data.metrics || {};
     var posts = Array.isArray(data.media) ? data.media : [];
     var isPreview = Boolean(data.preview_mode);
+
+    // Format Breakdown (Reels vs Carousels vs Images)
+    var reelsCnt = 0, carouselCnt = 0, imageCnt = 0;
+    var reelsEng = 0, carouselEng = 0, imageEng = 0;
+    var hasAnyViews = false;
+
+    posts.forEach(function (it) {
+      var eng = Number(it.totalEng != null ? it.totalEng : ((it.likes || 0) + (it.comments || 0)));
+      var mt = String(it.mediaType || '').toUpperCase();
+      if (it.views != null || it.view_count != null) hasAnyViews = true;
+      if (it.isReel || mt === 'REELS' || mt === 'VIDEO') {
+        reelsCnt++;
+        reelsEng += eng;
+      } else if (mt.indexOf('CAROUSEL') !== -1) {
+        carouselCnt++;
+        carouselEng += eng;
+      } else {
+        imageCnt++;
+        imageEng += eng;
+      }
+    });
+
+    var totalPosts = Math.max(1, posts.length);
+    var reelsPct = posts.length ? Math.round((reelsCnt / totalPosts) * 100) : 0;
+    var carouselPct = posts.length ? Math.round((carouselCnt / totalPosts) * 100) : 0;
+    var imagePct = posts.length ? Math.max(0, 100 - reelsPct - carouselPct) : 0;
+    var avgReelsEng = reelsCnt ? Math.round(reelsEng / reelsCnt) : 0;
+    var avgCarouselEng = carouselCnt ? Math.round(carouselEng / carouselCnt) : 0;
+    var avgImageEng = imageCnt ? Math.round(imageEng / imageCnt) : 0;
+
+    // Best Day to Post & Posting Cadence (from post dates)
+    var dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    var dayStats = dayNames.map(function (name) { return { name: name, count: 0, engSum: 0 }; });
+    var parsedDates = [];
+    posts.forEach(function (it) {
+      var dStr = it.timestamp || it.date || '';
+      var ts = Date.parse(dStr);
+      if (!isNaN(ts)) {
+        parsedDates.push(ts);
+        var dObj = new Date(ts);
+        var di = dObj.getDay();
+        var eng = Number(it.totalEng != null ? it.totalEng : ((it.likes || 0) + (it.comments || 0)));
+        dayStats[di].count++;
+        dayStats[di].engSum += eng;
+      }
+    });
+    var bestDay = { name: '—', avg: 0 };
+    var maxDayAvg = 0;
+    dayStats.forEach(function (ds) {
+      var avg = ds.count ? Math.round(ds.engSum / ds.count) : 0;
+      ds.avg = avg;
+      if (avg > maxDayAvg) {
+        maxDayAvg = avg;
+        bestDay = { name: ds.name, avg: avg };
+      }
+    });
+    var postsPerWeek = '—';
+    if (parsedDates.length >= 2) {
+      parsedDates.sort(function (a, b) { return b - a; });
+      var spanDays = Math.max(1, (parsedDates[0] - parsedDates[parsedDates.length - 1]) / 86400000);
+      postsPerWeek = ((parsedDates.length / spanDays) * 7).toFixed(1) + '/wk';
+    }
+
+    // Top Hashtags extracted from captions
+    var tagMap = {};
+    posts.forEach(function (it) {
+      var cap = String(it.caption || '');
+      var matches = cap.match(/#[\p{L}\p{N}_]+/gu) || [];
+      var eng = Number(it.totalEng != null ? it.totalEng : ((it.likes || 0) + (it.comments || 0)));
+      var seenInPost = {};
+      matches.forEach(function (tg) {
+        var key = tg.toLowerCase();
+        if (seenInPost[key]) return;
+        seenInPost[key] = true;
+        if (!tagMap[key]) tagMap[key] = { tag: tg, count: 0, engSum: 0 };
+        tagMap[key].count++;
+        tagMap[key].engSum += eng;
+      });
+    });
+    var topTags = Object.keys(tagMap).map(function (k) {
+      var t = tagMap[k];
+      return { tag: t.tag, count: t.count, avgEng: Math.round(t.engSum / t.count) };
+    }).sort(function (a, b) {
+      return b.avgEng - a.avgEng;
+    }).slice(0, 8);
 
     var filteredPosts = posts.filter(function (item) {
       if (activeIgFormat === 'reels') return item.isReel;
@@ -212,17 +351,22 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
       var fmtTag = item.isReel
         ? '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-pink-500/15 text-pink-300 border border-pink-500/30">Reel</span>'
         : '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">' + escHtml(item.mediaType || 'Post') + '</span>';
+      var viewsVal = item.views != null ? item.views : (item.view_count != null ? item.view_count : null);
+      var viewsTd = hasAnyViews
+        ? '<td class="py-3 px-3 font-semibold text-indigo-300 whitespace-nowrap">' + (viewsVal != null ? fmtCompact(viewsVal) : '—') + '</td>'
+        : '';
 
       return (
         '<tr class="hover:bg-slate-800/35 transition">' +
           '<td class="py-3 pr-3">' +
-            '<div class="min-w-[200px] max-w-[360px]">' +
+            '<div class="min-w-[200px] max-w-[340px]">' +
               '<a href="' + escHtml(item.permalink || '#') + '" target="_blank" rel="noopener" class="font-bold text-xs sm:text-sm text-white hover:text-indigo-400 transition line-clamp-1 block">' +
                 escHtml(item.caption || 'Instagram Post') +
               '</a>' +
               '<div class="flex items-center gap-2 mt-1">' + fmtTag + '<span class="text-[11px] text-slate-400">' + escHtml(item.date || '') + '</span></div>' +
             '</div>' +
           '</td>' +
+          viewsTd +
           '<td class="py-3 px-3 font-bold text-white whitespace-nowrap">' + fmtNum(item.likes) + '</td>' +
           '<td class="py-3 px-3 text-slate-300 whitespace-nowrap">' + fmtNum(item.comments) + '</td>' +
           '<td class="py-3 px-3 whitespace-nowrap">' + outBadge + '</td>' +
@@ -238,10 +382,39 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
       truncateAtWord('3 lessons from ' + (p.handle || '@creator') + ' that changed how we create Reels.', 125),
       truncateAtWord('Save this before your next upload: the ' + (p.category || 'creator') + ' checklist.', 125)
     ];
-    var defaultHashtags = '#' + String(p.username || 'creator').replace(/[^a-zA-Z0-9_]/g, '') + ' #instagramreels #contentcreator #creatorgrowth #reelsindia #digitalmarketing #viralreels #socialmediatips';
+    var defaultHashtags = topTags.length >= 3
+      ? topTags.map(function (t) { return t.tag; }).join(' ')
+      : '#' + String(p.username || 'creator').replace(/[^a-zA-Z0-9_]/g, '') + ' #instagramreels #contentcreator #creatorgrowth #reelsindia #digitalmarketing #viralreels #socialmediatips';
+
+    var dayBarsHtml = dayStats.map(function (ds) {
+      var pct = maxDayAvg > 0 ? Math.max(8, Math.round((ds.avg / maxDayAvg) * 100)) : 8;
+      var isBest = (ds.name === bestDay.name && ds.avg > 0);
+      return (
+        '<div class="flex flex-col items-center gap-1.5">' +
+          '<div class="w-full h-20 rounded-xl bg-slate-950/80 border border-slate-800 flex items-end p-1">' +
+            '<div style="height:' + (ds.count ? pct : 4) + '%;" class="w-full rounded-lg ' + (isBest ? 'bg-gradient-to-t from-pink-600 to-amber-400' : (ds.count ? 'bg-indigo-500/70' : 'bg-slate-800')) + '" title="' + ds.name + ': ' + ds.avg + ' avg eng (' + ds.count + ' posts)"></div>' +
+          '</div>' +
+          '<span class="text-[11px] font-bold ' + (isBest ? 'text-pink-400' : 'text-slate-400') + '">' + ds.name + '</span>' +
+          '<span class="text-[10px] font-mono text-slate-400">' + (ds.count ? fmtCompact(ds.avg) : '—') + '</span>' +
+        '</div>'
+      );
+    }).join('');
+
+    var hashtagCardsHtml = topTags.length
+      ? topTags.map(function (t) {
+          return (
+            '<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs">' +
+              '<span class="font-bold text-indigo-300">' + escHtml(t.tag) + '</span>' +
+              '<span class="text-[11px] font-mono text-emerald-400">' + fmtCompact(t.avgEng) + ' avg</span>' +
+              '<span class="text-[10px] text-slate-500">(' + t.count + ')</span>' +
+            '</div>'
+          );
+        }).join('')
+      : '<p class="text-xs text-slate-400">No hashtags found in recent captions.</p>';
 
     container.innerHTML =
       modeBanner +
+      // Profile Summary Card
       '<div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-6">' +
         '<div class="flex flex-wrap items-center justify-between gap-4">' +
           '<div class="flex items-center gap-4">' +
@@ -257,7 +430,10 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
               (p.biography ? '<p class="text-xs text-slate-300 mt-1.5 max-w-2xl">' + escHtml(p.biography) + '</p>' : '') +
             '</div>' +
           '</div>' +
-          '<a href="' + escHtml(p.profileUrl || '#') + '" target="_blank" rel="noopener" class="inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold whitespace-nowrap">View on Instagram &rarr;</a>' +
+          '<div class="flex flex-wrap items-center gap-2">' +
+            '<button type="button" id="ig-export-csv-btn" class="dg-nav-pill inline-flex items-center px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">&#11015; Export CSV</button>' +
+            '<a href="' + escHtml(p.profileUrl || '#') + '" target="_blank" rel="noopener" class="inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold whitespace-nowrap">View on Instagram &rarr;</a>' +
+          '</div>' +
         '</div>' +
 
         '<div class="grid grid-cols-2 lg:grid-cols-4 gap-4">' +
@@ -284,13 +460,55 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
         '</div>' +
       '</div>' +
 
+      // Format Split Donut + Best Day to Post Grid
+      '<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">' +
+        '<div class="lg:col-span-5 rounded-3xl bg-slate-900/70 border border-slate-800 p-6 shadow-xl flex flex-col justify-between space-y-4">' +
+          '<div>' +
+            '<h3 class="text-base sm:text-lg font-extrabold text-white">Content Format Mix</h3>' +
+            '<p class="text-xs text-slate-400 mt-0.5">Reels vs. Carousels vs. Single Images across last ' + posts.length + ' posts</p>' +
+          '</div>' +
+          '<div class="flex items-center justify-between gap-4">' +
+            '<div class="space-y-2.5 flex-1">' +
+              '<div class="pl-2.5 border-l-2 border-pink-500">' +
+                '<span class="text-[11px] text-slate-400 block">Reels (' + reelsCnt + ')</span>' +
+                '<span class="text-sm font-extrabold text-white">' + reelsPct + '% <span class="text-xs font-normal text-slate-400">&bull; ' + fmtCompact(avgReelsEng) + ' avg eng</span></span>' +
+              '</div>' +
+              '<div class="pl-2.5 border-l-2 border-indigo-500">' +
+                '<span class="text-[11px] text-slate-400 block">Carousels (' + carouselCnt + ')</span>' +
+                '<span class="text-sm font-extrabold text-white">' + carouselPct + '% <span class="text-xs font-normal text-slate-400">&bull; ' + fmtCompact(avgCarouselEng) + ' avg eng</span></span>' +
+              '</div>' +
+              '<div class="pl-2.5 border-l-2 border-emerald-500">' +
+                '<span class="text-[11px] text-slate-400 block">Images (' + imageCnt + ')</span>' +
+                '<span class="text-sm font-extrabold text-white">' + imagePct + '% <span class="text-xs font-normal text-slate-400">&bull; ' + fmtCompact(avgImageEng) + ' avg eng</span></span>' +
+              '</div>' +
+            '</div>' +
+            buildIgFormatDonutSvg(reelsPct, carouselPct, imagePct) +
+          '</div>' +
+        '</div>' +
+
+        '<div class="lg:col-span-7 rounded-3xl bg-slate-900/70 border border-slate-800 p-6 shadow-xl flex flex-col justify-between space-y-4">' +
+          '<div class="flex flex-wrap items-start justify-between gap-2">' +
+            '<div>' +
+              '<h3 class="text-base sm:text-lg font-extrabold text-white">Best Day to Post &amp; Cadence</h3>' +
+              '<p class="text-xs text-slate-400 mt-0.5">Avg engagement (likes + comments) grouped by publish day</p>' +
+            '</div>' +
+            '<div class="flex items-center gap-2 text-xs">' +
+              '<span class="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-300 font-bold">Best: ' + escHtml(bestDay.name) + '</span>' +
+              '<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 font-mono font-bold">' + escHtml(postsPerWeek) + '</span>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-7 gap-2">' + dayBarsHtml + '</div>' +
+        '</div>' +
+      '</div>' +
+
+      // Recent Posts & Outlier Reels Table
       '<div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-4">' +
         '<div class="flex flex-wrap items-center justify-between gap-3">' +
           '<h3 class="text-lg sm:text-xl font-extrabold text-white">Recent Posts &amp; Outlier Reels</h3>' +
           '<div class="inline-flex items-center p-1 rounded-xl bg-slate-950/90 border border-slate-800 gap-1">' +
             '<button type="button" data-ig-fmt="all" class="' + fmtBtnCls(activeIgFormat === 'all') + '">All (' + posts.length + ')</button>' +
-            '<button type="button" data-ig-fmt="reels" class="' + fmtBtnCls(activeIgFormat === 'reels') + '">Reels</button>' +
-            '<button type="button" data-ig-fmt="posts" class="' + fmtBtnCls(activeIgFormat === 'posts') + '">Posts</button>' +
+            '<button type="button" data-ig-fmt="reels" class="' + fmtBtnCls(activeIgFormat === 'reels') + '">Reels (' + reelsCnt + ')</button>' +
+            '<button type="button" data-ig-fmt="posts" class="' + fmtBtnCls(activeIgFormat === 'posts') + '">Posts (' + (posts.length - reelsCnt) + ')</button>' +
           '</div>' +
         '</div>' +
         '<div class="overflow-x-auto">' +
@@ -298,42 +516,53 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
             '<thead>' +
               '<tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">' +
                 '<th class="py-2.5 pr-3">Caption &amp; Format</th>' +
+                (hasAnyViews ? '<th class="py-2.5 px-3">Views</th>' : '') +
                 '<th class="py-2.5 px-3">Likes</th>' +
                 '<th class="py-2.5 px-3">Comments</th>' +
                 '<th class="py-2.5 px-3">Outlier Score</th>' +
                 '<th class="py-2.5 pl-3 text-right">Action</th>' +
               '</tr>' +
             '</thead>' +
-            '<tbody class="divide-y divide-slate-800/70">' + (postRows || '<tr><td colspan="5" class="py-6 text-center text-slate-400">No items match this filter.</td></tr>') + '</tbody>' +
+            '<tbody class="divide-y divide-slate-800/70">' + (postRows || '<tr><td colspan="' + (hasAnyViews ? 6 : 5) + '" class="py-6 text-center text-slate-400">No items match this filter.</td></tr>') + '</tbody>' +
           '</table>' +
         '</div>' +
       '</div>' +
 
-      '<div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-4">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2">' +
-          '<h3 class="text-lg sm:text-xl font-extrabold text-white">Reel Hook &amp; Hashtag Generator</h3>' +
-          '<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300">Hook &le;125 chars &bull; &le;30 Hashtags</span>' +
+      // Top Hashtags + Reel Hook & Hashtag Generator
+      '<div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-5">' +
+        '<div class="space-y-2.5">' +
+          '<h3 class="text-base sm:text-lg font-extrabold text-white">Top Performing Hashtags (from Recent Captions)</h3>' +
+          '<div class="flex flex-wrap gap-2">' + hashtagCardsHtml + '</div>' +
         '</div>' +
-        '<div class="space-y-2">' +
-          hooks.map(function (h, i) {
-            return (
-              '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800">' +
-                '<div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">' +
-                  '<span class="text-xs sm:text-sm font-semibold text-white">' + (i + 1) + '. ' + escHtml(h) + '</span>' +
-                  '<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono font-bold">' + h.length + '/125</span>' +
-                '</div>' +
-                '<button type="button" data-ig-copy="' + escHtml(h) + '" class="dg-nav-pill shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">Copy</button>' +
-              '</div>'
-            );
-          }).join('') +
-        '</div>' +
-        '<div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">' +
-          '<p class="text-xs text-slate-300 break-words flex-1">' + escHtml(defaultHashtags) + '</p>' +
-          '<button type="button" data-ig-copy="' + escHtml(defaultHashtags) + '" class="dg-nav-pill shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Copy Hashtags</button>' +
+        '<div class="pt-4 border-t border-slate-800/80 space-y-4">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<h3 class="text-lg sm:text-xl font-extrabold text-white">Reel Hook &amp; Hashtag Generator</h3>' +
+            '<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-[11px] font-mono text-slate-300">Hook &le;125 chars &bull; &le;30 Hashtags</span>' +
+          '</div>' +
+          '<div class="space-y-2">' +
+            hooks.map(function (h, i) {
+              return (
+                '<div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800">' +
+                  '<div class="min-w-0 flex-1 flex flex-wrap items-center gap-2">' +
+                    '<span class="text-xs sm:text-sm font-semibold text-white">' + (i + 1) + '. ' + escHtml(h) + '</span>' +
+                    '<span class="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-mono font-bold">' + h.length + '/125</span>' +
+                  '</div>' +
+                  '<button type="button" data-ig-copy="' + escHtml(h) + '" class="dg-nav-pill shrink-0 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-200 cursor-pointer">Copy</button>' +
+                '</div>'
+              );
+            }).join('') +
+          '</div>' +
+          '<div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3">' +
+            '<p class="text-xs text-slate-300 break-words flex-1">' + escHtml(defaultHashtags) + '</p>' +
+            '<button type="button" data-ig-copy="' + escHtml(defaultHashtags) + '" class="dg-nav-pill shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Copy Hashtags</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
 
     container.classList.remove('hidden');
+
+    var csvBtn = document.getElementById('ig-export-csv-btn');
+    if (csvBtn) csvBtn.onclick = function () { exportIgCsv(lastIgData); };
 
     container.querySelectorAll('[data-ig-fmt]').forEach(function (btn) {
       btn.onclick = function () {
