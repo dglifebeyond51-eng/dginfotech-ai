@@ -387,15 +387,19 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
       : '#' + String(p.username || 'creator').replace(/[^a-zA-Z0-9_]/g, '') + ' #instagramreels #contentcreator #creatorgrowth #reelsindia #digitalmarketing #viralreels #socialmediatips';
 
     var dayBarsHtml = dayStats.map(function (ds) {
-      var pct = maxDayAvg > 0 ? Math.max(8, Math.round((ds.avg / maxDayAvg) * 100)) : 8;
+      var pct = maxDayAvg > 0 ? Math.max(10, Math.round((ds.avg / maxDayAvg) * 100)) : 6;
       var isBest = (ds.name === bestDay.name && ds.avg > 0);
+      var barBg = isBest
+        ? 'linear-gradient(180deg, #f59e0b 0%, #db2777 100%)'
+        : (ds.count ? 'linear-gradient(180deg, #818cf8 0%, #4f46e5 100%)' : '#1e293b');
       return (
-        '<div class="flex flex-col items-center gap-1.5">' +
-          '<div class="w-full h-20 rounded-xl bg-slate-950/80 border border-slate-800 flex items-end p-1">' +
-            '<div style="height:' + (ds.count ? pct : 4) + '%;" class="w-full rounded-lg ' + (isBest ? 'bg-gradient-to-t from-pink-600 to-amber-400' : (ds.count ? 'bg-indigo-500/70' : 'bg-slate-800')) + '" title="' + ds.name + ': ' + ds.avg + ' avg eng (' + ds.count + ' posts)"></div>' +
+        '<div style="display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;">' +
+          '<span style="font-size:11px;font-weight:700;color:' + (isBest ? '#ec4899' : '#94a3b8') + ';">' + (ds.count ? fmtCompact(ds.avg) : '—') + '</span>' +
+          '<div style="width:100%;height:110px;border-radius:10px;background:rgba(15,23,42,0.08);border:1px solid rgba(148,163,184,0.22);display:flex;align-items:flex-end;padding:4px;box-sizing:border-box;">' +
+            '<div style="width:100%;height:' + (ds.count ? pct : 6) + '%;border-radius:7px;background:' + barBg + ';transition:height 0.25s ease;" title="' + ds.name + ': ' + fmtNum(ds.avg) + ' avg eng (' + ds.count + ' posts)"></div>' +
           '</div>' +
-          '<span class="text-[11px] font-bold ' + (isBest ? 'text-pink-400' : 'text-slate-400') + '">' + ds.name + '</span>' +
-          '<span class="text-[10px] font-mono text-slate-400">' + (ds.count ? fmtCompact(ds.avg) : '—') + '</span>' +
+          '<span style="font-size:12px;font-weight:700;color:' + (isBest ? '#ec4899' : '#475569') + ';">' + ds.name + '</span>' +
+          '<span style="font-size:10px;color:#64748b;">' + ds.count + ' post' + (ds.count === 1 ? '' : 's') + '</span>' +
         '</div>'
       );
     }).join('');
@@ -460,44 +464,50 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
         '</div>' +
       '</div>' +
 
-      // Format Split Donut + Best Day to Post Grid
-      '<div class="grid grid-cols-1 lg:grid-cols-12 gap-6">' +
-        '<div class="lg:col-span-5 rounded-3xl bg-slate-900/70 border border-slate-800 p-6 shadow-xl flex flex-col justify-between space-y-4">' +
+      // Format Split Donut + Best Day to Post Grid (Inline styles so it never breaks on uncompiled Tailwind classes)
+      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.5rem;align-items:stretch;">' +
+        '<div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 shadow-xl" style="display:flex;flex-direction:column;justify-content:center;gap:18px;">' +
           '<div>' +
             '<h3 class="text-base sm:text-lg font-extrabold text-white">Content Format Mix</h3>' +
-            '<p class="text-xs text-slate-400 mt-0.5">Reels vs. Carousels vs. Single Images across last ' + posts.length + ' posts</p>' +
+            '<p class="text-xs text-slate-400 mt-0.5">Reels vs. Carousels vs. Images across last ' + posts.length + ' posts</p>' +
           '</div>' +
-          '<div class="flex items-center justify-between gap-4">' +
-            '<div class="space-y-2.5 flex-1">' +
-              '<div class="pl-2.5 border-l-2 border-pink-500">' +
-                '<span class="text-[11px] text-slate-400 block">Reels (' + reelsCnt + ')</span>' +
-                '<span class="text-sm font-extrabold text-white">' + reelsPct + '% <span class="text-xs font-normal text-slate-400">&bull; ' + fmtCompact(avgReelsEng) + ' avg eng</span></span>' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">' +
+            '<div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:170px;">' +
+              '<div style="padding-left:10px;border-left:3px solid #ec4899;">' +
+                '<div style="font-size:11px;color:#64748b;">Reels (' + reelsCnt + ')</div>' +
+                '<div style="font-size:14px;font-weight:800;" class="text-white">' + reelsPct + '% <span style="font-size:12px;font-weight:500;color:#64748b;">&bull; ' + fmtCompact(avgReelsEng) + ' avg eng</span></div>' +
               '</div>' +
-              '<div class="pl-2.5 border-l-2 border-indigo-500">' +
-                '<span class="text-[11px] text-slate-400 block">Carousels (' + carouselCnt + ')</span>' +
-                '<span class="text-sm font-extrabold text-white">' + carouselPct + '% <span class="text-xs font-normal text-slate-400">&bull; ' + fmtCompact(avgCarouselEng) + ' avg eng</span></span>' +
+              '<div style="padding-left:10px;border-left:3px solid #6366f1;">' +
+                '<div style="font-size:11px;color:#64748b;">Carousels (' + carouselCnt + ')</div>' +
+                '<div style="font-size:14px;font-weight:800;" class="text-white">' + carouselPct + '% <span style="font-size:12px;font-weight:500;color:#64748b;">&bull; ' + fmtCompact(avgCarouselEng) + ' avg eng</span></div>' +
               '</div>' +
-              '<div class="pl-2.5 border-l-2 border-emerald-500">' +
-                '<span class="text-[11px] text-slate-400 block">Images (' + imageCnt + ')</span>' +
-                '<span class="text-sm font-extrabold text-white">' + imagePct + '% <span class="text-xs font-normal text-slate-400">&bull; ' + fmtCompact(avgImageEng) + ' avg eng</span></span>' +
+              '<div style="padding-left:10px;border-left:3px solid #10b981;">' +
+                '<div style="font-size:11px;color:#64748b;">Images (' + imageCnt + ')</div>' +
+                '<div style="font-size:14px;font-weight:800;" class="text-white">' + imagePct + '% <span style="font-size:12px;font-weight:500;color:#64748b;">&bull; ' + fmtCompact(avgImageEng) + ' avg eng</span></div>' +
               '</div>' +
             '</div>' +
-            buildIgFormatDonutSvg(reelsPct, carouselPct, imagePct) +
+            '<div style="position:relative;width:110px;height:110px;flex-shrink:0;display:flex;align-items:center;justify-content:center;">' +
+              buildIgFormatDonutSvg(reelsPct, carouselPct, imagePct).replace('width="88" height="88"', 'width="110" height="110"') +
+              '<div style="position:absolute;text-align:center;line-height:1.1;">' +
+                '<div style="font-size:18px;font-weight:800;" class="text-white">' + posts.length + '</div>' +
+                '<div style="font-size:10px;color:#64748b;font-weight:600;">posts</div>' +
+              '</div>' +
+            '</div>' +
           '</div>' +
         '</div>' +
 
-        '<div class="lg:col-span-7 rounded-3xl bg-slate-900/70 border border-slate-800 p-6 shadow-xl flex flex-col justify-between space-y-4">' +
-          '<div class="flex flex-wrap items-start justify-between gap-2">' +
+        '<div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 shadow-xl" style="display:flex;flex-direction:column;justify-content:space-between;gap:16px;">' +
+          '<div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:8px;">' +
             '<div>' +
               '<h3 class="text-base sm:text-lg font-extrabold text-white">Best Day to Post &amp; Cadence</h3>' +
-              '<p class="text-xs text-slate-400 mt-0.5">Avg engagement (likes + comments) grouped by publish day</p>' +
+              '<p class="text-xs text-slate-400 mt-0.5">Avg engagement (likes + comments) &amp; post count by day</p>' +
             '</div>' +
-            '<div class="flex items-center gap-2 text-xs">' +
-              '<span class="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-300 font-bold">Best: ' + escHtml(bestDay.name) + '</span>' +
+            '<div style="display:flex;align-items:center;gap:8px;font-size:12px;">' +
+              '<span class="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-300 font-bold">Best: ' + escHtml(bestDay.name) + ' (' + fmtCompact(bestDay.avg) + ')</span>' +
               '<span class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 font-mono font-bold">' + escHtml(postsPerWeek) + '</span>' +
             '</div>' +
           '</div>' +
-          '<div class="grid grid-cols-7 gap-2">' + dayBarsHtml + '</div>' +
+          '<div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end;">' + dayBarsHtml + '</div>' +
         '</div>' +
       '</div>' +
 
