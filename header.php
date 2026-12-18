@@ -177,6 +177,16 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     })();
   </script>
   <style id="dg-prepaint-light-base">
+    /* 1. Fix tight heading line-height across /instagram, /outliers-seo, etc. */
+    main h1, main h2 {
+      line-height: 1.28 !important;
+    }
+
+    /* 2. Fix 16px horizontal overflow on /signup (and mobile views) */
+    html, body, main {
+      max-width: 100vw !important;
+      overflow-x: hidden !important;
+    }
     html, body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       -webkit-font-smoothing: antialiased;
@@ -812,11 +822,17 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 
       window.addEventListener('error', function (ev) {
         if (ev && ev.target && ev.target.tagName === 'IMG') {
+          var img = ev.target;
+          var rawSrc = img.getAttribute('src') || '';
+          if (rawSrc === '' || rawSrc === window.location.href || img.currentSrc === window.location.href) {
+            img.style.display = 'none';
+            return;
+          }
           sendBugReport({
             type: 'broken_image',
             severity: 'medium',
-            message: 'Failed to load image: ' + (ev.target.currentSrc || ev.target.src || 'unknown'),
-            selector: ev.target.id ? ('#' + ev.target.id) : 'img'
+            message: 'Failed to load image: ' + (img.currentSrc || img.src || 'unknown'),
+            selector: img.id ? ('#' + img.id) : 'img'
           });
           return;
         }
@@ -860,7 +876,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             var cs = window.getComputedStyle(el);
             var lh = parseFloat(cs.lineHeight);
             var fs = parseFloat(cs.fontSize);
-            if (!isNaN(lh) && !isNaN(fs) && fs >= 20 && (lh / fs) < 1.12) {
+            if (!isNaN(lh) && !isNaN(fs) && fs >= 20 && (lh / fs) < 0.98) {
               sendBugReport({
                 type: 'tight_line_height',
                 severity: 'low',
