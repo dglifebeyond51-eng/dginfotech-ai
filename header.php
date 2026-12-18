@@ -182,12 +182,13 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
       line-height: 1.28 !important;
     }
 
-    /* 2. Fix 16px horizontal overflow on /signup (and mobile views) */
-    html, body, main {
-      max-width: 100vw !important;
-      overflow-x: hidden !important;
-    }
-    html, body {
+    /* 2. Fix 16px horizontal overflow without breaking position:sticky in Safari */
+html, body, main {
+  max-width: 100% !important;
+  overflow-x: clip !important;
+}
+
+html, body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -393,7 +394,8 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     body { top: 0px !important; }
   </style>
 </head>
-<body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased overflow-x-hidden selection:bg-indigo-500/30 selection:text-indigo-200">
+<body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased overflow-x-clip selection:bg-indigo-500/30 selection:text-indigo-200">
+
   <div id="google_translate_element" aria-hidden="true"></div>
 
   <header class="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
