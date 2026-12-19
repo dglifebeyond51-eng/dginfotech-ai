@@ -54,9 +54,9 @@ $data      = $event['data'] ?? [];
 
 // Map your Dodo Payments Product IDs to plan slug & monthly credits
 $plans = [
-    'pdt_0NuPm2LkwUp_T2Mg' => ['plan' => 'starter', 'credits' => 30],
-    'pdt_0NuPmSsLKkl_oRR5' => ['plan' => 'pro',     'credits' => 120],
-    'pdt_0NuPmfeBbhu_1Eyw' => ['plan' => 'agency',  'credits' => 350],
+    'pdt_0NuPm2LkwUpDhCBXyT2Mg' => ['plan' => 'starter', 'credits' => 30],
+    'pdt_0NuPmSsLKklz1Kni1oRR5' => ['plan' => 'pro',     'credits' => 120],
+    'pdt_0NuPmfeBbhuGVMtIf1Eyw' => ['plan' => 'agency',  'credits' => 350],
 ];
 
 $productId = $data['product_id'] ?? ($data['product_cart'][0]['product_id'] ?? '');

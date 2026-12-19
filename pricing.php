@@ -161,6 +161,12 @@ require_once __DIR__ . '/header.php';
   };
   var credits = { starter: 30, pro: 120, agency: 350 };
 
+  var checkoutLinks = {
+    starter: 'https://test.checkout.dodopayments.com/buy/pdt_0NuPm2LkwUpDhCBXyT2Mg?quantity=1&redirect_url=https://dginfotech.ai%2Fgeo-audit%3Fpayment%3Dsuccess',
+    pro:     'https://test.checkout.dodopayments.com/buy/pdt_0NuPmSsLKklz1Kni1oRR5?quantity=1&redirect_url=https://dginfotech.ai%2Fgeo-audit%3Fpayment%3Dsuccess',
+    agency:  'https://test.checkout.dodopayments.com/buy/pdt_0NuPmfeBbhuGVMtIf1Eyw?quantity=1&redirect_url=https://dginfotech.ai%2Fgeo-audit%3Fpayment%3Dsuccess'
+  };
+
   function render() {
     var r = rates[state.currency];
     var idx = state.cycle === 'annual' ? 1 : 0;
@@ -202,8 +208,11 @@ require_once __DIR__ . '/header.php';
   });
   document.querySelectorAll('[data-checkout]').forEach(function (b) {
     b.addEventListener('click', function () {
-      var plan = b.getAttribute('data-checkout').toUpperCase();
-      alert('Selected ' + plan + ' (' + state.cycle + ', ' + state.currency + '). Paste your Lemon Squeezy or Paddle checkout link here to accept live global payments.');
+      var planKey = b.getAttribute('data-checkout');
+      var url = checkoutLinks[planKey];
+      if (url) {
+        window.location.href = url;
+      }
     });
   });
 
