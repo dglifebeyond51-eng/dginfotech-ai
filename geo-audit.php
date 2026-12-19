@@ -6,6 +6,21 @@ require_once __DIR__ . '/header.php';
 ?>
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
+  <?php if (isset($_GET['payment']) && $_GET['payment'] === 'success'): ?>
+    <div id="geo-payment-banner" class="flex items-center justify-between gap-4 rounded-2xl border border-emerald-500/40 bg-emerald-500/10 px-5 py-4 text-emerald-700 dark:text-emerald-300 shadow-sm">
+      <div class="flex items-center gap-3">
+        <span class="text-xl">&#10003;</span>
+        <div>
+          <p class="font-bold text-sm sm:text-base">Payment successful! Your credits are on the way.</p>
+          <p class="text-xs opacity-85">It usually takes a few seconds for Dodo Payments to sync your plan. Refresh if your balance hasn't updated yet.</p>
+        </div>
+      </div>
+      <button type="button" onclick="document.getElementById('geo-payment-banner').remove()" class="text-xs font-bold opacity-70 hover:opacity-100 cursor-pointer">
+        Dismiss
+      </button>
+    </div>
+  <?php endif; ?>
+
   <!-- Hero -->
   <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 border border-slate-800 p-6 sm:p-10 shadow-2xl space-y-6">
     <div class="space-y-3 max-w-3xl">
