@@ -42,7 +42,7 @@ if (!filter_var($targetUrl, FILTER_VALIDATE_URL)) {
 }
 
 $apiKey = defined('GEMINI_API_KEY') ? trim((string)GEMINI_API_KEY) : trim((string)getenv('GEMINI_API_KEY'));
-$model  = defined('GEMINI_MODEL') ? trim((string)GEMINI_MODEL) : 'gemini-2.5-flash';
+$model  = defined('GEMINI_MODEL') ? trim((string)GEMINI_MODEL) : 'gemini-3.5-flash-lite';
 
 if ($apiKey === '' || str_contains($apiKey, 'YOUR_COPIED_KEY')) {
     geoJson([
@@ -100,7 +100,7 @@ if (!is_string($html) || $html === '' || $httpCode >= 400) {
     ], 422);
 }
 
-// 2. Extract lightweight structural signals for Gemini
+// 2. Extract lightweight structural signals for Gemini (strip scripts/styles first so JS template strings are ignored)
 $title = '';
 if (preg_match('#<title[^>]*>(.*?)</title>#is', $html, $m)) {
     $title = trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES, 'UTF-8'));
@@ -115,10 +115,12 @@ if (preg_match('#<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\'
 $hasJsonLd = (stripos($html, 'application/ld+json') !== false);
 $hasJsonLdLabel = $hasJsonLd ? 'Yes' : 'No';
 
+$cleanHtml = (string)preg_replace('#<(script|style|noscript|svg|iframe)[^>]*>.*?</\1>#is', ' ', $html);
+
 $headings = [];
-if (preg_match_all('#<(h[1-3])[^>]*>(.*?)</\1>#is', $html, $hm, PREG_SET_ORDER)) {
+if (preg_match_all('#<(h[1-3])[^>]*>(.*?)</\1>#is', $cleanHtml, $hm, PREG_SET_ORDER)) {
     foreach (array_slice($hm, 0, 18) as $hMatch) {
-        $hText = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($hMatch[2]), ENT_QUOTES, 'UTF-8')));
+        $hText = trim((string)preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($hMatch[2]), ENT_QUOTES, 'UTF-8')));
         if ($hText !== '') {
             $headings[] = strtoupper($hMatch[1]) . ': ' . mb_substr($hText, 0, 140);
         }
@@ -126,8 +128,7 @@ if (preg_match_all('#<(h[1-3])[^>]*>(.*?)</\1>#is', $html, $hm, PREG_SET_ORDER))
 }
 $implodeHeadings = !empty($headings) ? implode("\n", $headings) : 'No H1-H3 headings detected.';
 
-$cleanHtml = preg_replace('#<(script|style|noscript|svg|iframe)[^>]*>.*?</\1>#is', ' ', $html);
-$bodyText = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string)$cleanHtml), ENT_QUOTES, 'UTF-8')));
+$bodyText = trim((string)preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($cleanHtml), ENT_QUOTES, 'UTF-8')));
 $bodySample = mb_substr($bodyText, 0, 4500);
 
 // 3. Build Gemini prompt demanding strict JSON output

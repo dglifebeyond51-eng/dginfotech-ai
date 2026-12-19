@@ -35,6 +35,16 @@ $seoCatalog = [
         'description' => 'Audit any YouTube channel with live YouTube Data API v3 metrics, 1–5 year subscriber projections, viral outlier detection, SEO scores, and RPM earnings.',
         'robots' => 'index, follow',
     ],
+    '/geo-audit' => [
+        'title' => 'AI Search Visibility (GEO) Audit & Fix Engine | dginfotech.ai',
+        'description' => 'Audit any website for ChatGPT, Gemini, Perplexity & Google AI Overview readiness. Get a GEO score, copy-paste JSON-LD schema, AI rewrites, and a client pitch.',
+        'robots' => 'index, follow',
+    ],
+    '/pricing' => [
+        'title' => 'Pricing & AI Credit Plans | dginfotech.ai',
+        'description' => 'Simple hybrid subscription and metered AI credit plans for agencies and brands across the USA, UK, UAE, and Saudi Arabia.',
+        'robots' => 'index, follow',
+    ],
     '/instagram' => [
         'title' => 'Instagram Profile Audit, Engagement Rate & Reels Analyzer | dginfotech.ai',
         'description' => 'Audit public Instagram Creator and Business profiles for engagement rate, median likes, 2x+ viral outlier Reels, sponsorship deal estimates, and AI hooks.',
@@ -96,7 +106,7 @@ $meta = $seoCatalog[$cleanSlug] ?? [
 
 $canonicalUrl = 'https://dginfotech.ai' . ($cleanSlug === '/' ? '/' : $cleanSlug);
 
-if (str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, '/compare') || str_starts_with($cleanSlug, '/directory') || str_starts_with($cleanSlug, '/instagram')) {
+if (str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, '/compare') || str_starts_with($cleanSlug, '/directory') || str_starts_with($cleanSlug, '/instagram') || str_starts_with($cleanSlug, '/geo-audit') || str_starts_with($cleanSlug, '/pricing')) {
     $canonicalUrl = 'https://dginfotech.ai' . $cleanSlug;
     if (!empty($pageTitle)) {
         $meta['title'] = $pageTitle;
@@ -121,6 +131,8 @@ $youtubeTools = [
 $isYoutubePage = ($cleanSlug === '/') || str_starts_with($cleanSlug, '/revenue-estimator') || str_starts_with($cleanSlug, '/outliers-seo') || str_starts_with($cleanSlug, '/growth-forecaster') || str_starts_with($cleanSlug, '/top-channels') || str_starts_with($cleanSlug, '/compare') || str_starts_with($cleanSlug, '/niche-benchmarks') || str_starts_with($cleanSlug, '/directory');
 $isInstagramPage = str_starts_with($cleanSlug, '/instagram');
 $isWebsitesPage = str_starts_with($cleanSlug, '/top-websites');
+$isGeoPage = str_starts_with($cleanSlug, '/geo-audit');
+$isPricingPage = str_starts_with($cleanSlug, '/pricing');
 
 $languages = [
     'en' => ['short' => 'English',    'native' => 'English',    'sub' => 'Default'],
@@ -183,12 +195,12 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     }
 
     /* 2. Fix 16px horizontal overflow without breaking position:sticky in Safari */
-html, body, main {
-  max-width: 100% !important;
-  overflow-x: clip !important;
-}
+    html, body, main {
+      max-width: 100% !important;
+      overflow-x: clip !important;
+    }
 
-html, body {
+    html, body {
       font-family: 'Plus Jakarta Sans', 'Noto Sans Devanagari', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
@@ -495,6 +507,15 @@ html, body {
           <a href="/top-websites" class="<?= $isWebsitesPage ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition' ?>">
             Top Websites
           </a>
+
+          <a href="/geo-audit" class="<?= $isGeoPage ? 'px-3.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-emerald-500/30 inline-flex items-center gap-1.5' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition inline-flex items-center gap-1.5' ?>">
+            <span>GEO Audit</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold tracking-wide uppercase <?= $isGeoPage ? 'bg-white/25 text-white' : 'bg-emerald-500/20 text-emerald-400' ?>">AI</span>
+          </a>
+
+          <a href="/pricing" class="<?= $isPricingPage ? 'px-3.5 py-1.5 rounded-xl bg-indigo-600 text-white text-xs xl:text-sm font-semibold whitespace-nowrap shadow-sm shadow-indigo-500/30' : 'dg-nav-pill px-3.5 py-1.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-slate-300 hover:text-white hover:bg-slate-800/80 text-xs xl:text-sm font-medium whitespace-nowrap transition' ?>">
+            Pricing
+          </a>
         </nav>
 
         <div class="relative shrink-0 notranslate" data-lang-dropdown>
@@ -524,11 +545,12 @@ html, body {
       </div>
     </div>
 
-    <nav aria-label="Mobile platform navigation" class="lg:hidden border-t border-slate-800/70 px-3 py-2 grid grid-cols-4 gap-1.5">
+    <nav aria-label="Mobile platform navigation" class="lg:hidden border-t border-slate-800/70 px-3 py-2 grid grid-cols-5 gap-1.5">
       <a href="/" class="<?= $cleanSlug === '/' ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm shadow-indigo-500/20' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 text-[10px] font-medium truncate' ?>">Home</a>
       <button type="button" id="mobile-yt-quick-btn" class="<?= $isYoutubePage ? 'text-center px-1.5 py-1.5 rounded-lg bg-red-600 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-red-400 text-[10px] font-semibold truncate' ?>">▶ YouTube</button>
-      <a href="/instagram" class="<?= $isInstagramPage ? 'text-center px-1.5 py-1.5 rounded-lg bg-gradient-to-r from-pink-600 to-amber-500 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-pink-400 text-[10px] font-semibold truncate' ?>">◎ Instagram</a>
-      <a href="/top-websites" class="<?= $isWebsitesPage ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 text-[10px] font-medium truncate' ?>">Websites</a>
+      <a href="/instagram" class="<?= $isInstagramPage ? 'text-center px-1.5 py-1.5 rounded-lg bg-gradient-to-r from-pink-600 to-amber-500 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-pink-400 text-[10px] font-semibold truncate' ?>">◎ IG</a>
+      <a href="/geo-audit" class="<?= $isGeoPage ? 'text-center px-1.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-emerald-400 text-[10px] font-semibold truncate' ?>">GEO AI</a>
+      <a href="/pricing" class="<?= $isPricingPage ? 'text-center px-1.5 py-1.5 rounded-lg bg-indigo-600 text-white text-[10px] font-semibold truncate shadow-sm' : 'dg-nav-pill text-center px-1.5 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800/80 text-slate-300 text-[10px] font-medium truncate' ?>">Pricing</a>
     </nav>
 
     <div id="mobile-tools-drawer" class="hidden lg:hidden border-t border-slate-800 bg-[#0b101d] px-3 py-3 space-y-3">
@@ -539,6 +561,11 @@ html, body {
             <a href="<?= $href ?>" class="dg-nav-pill px-2.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 hover:text-white text-xs font-medium truncate"><?= htmlspecialchars($tool['label'], ENT_QUOTES, 'UTF-8') ?></a>
           <?php endforeach; ?>
         </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1.5 pt-1 border-t border-slate-800/70">
+        <a href="/top-websites" class="dg-nav-pill px-2.5 py-2 rounded-lg bg-slate-900/90 border border-slate-800 text-slate-200 text-xs font-medium truncate text-center">Top Websites</a>
+        <a href="/geo-audit" class="dg-nav-pill px-2.5 py-2 rounded-lg bg-slate-900/90 border border-emerald-500/40 text-emerald-300 text-xs font-semibold truncate text-center">GEO Audit (AI)</a>
       </div>
 
       <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-800/70">
