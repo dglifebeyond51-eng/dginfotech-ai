@@ -189,9 +189,11 @@ $gErr = curl_error($gch);
 curl_close($gch);
 
 if (!is_string($gRaw) || $gRaw === '' || $gCode >= 400) {
+    $gErrData = is_string($gRaw) ? json_decode($gRaw, true) : null;
+    $gDetail = $gErrData['error']['message'] ?? $gErr ?: 'Check your API key and quota in Google AI Studio.';
     geoJson([
         'ok' => false,
-        'error' => 'Gemini API error (HTTP ' . $gCode . ($gErr ? ': ' . $gErr : '') . '). Check your API key and quota in Google AI Studio.'
+        'error' => 'Gemini API error (HTTP ' . $gCode . '): ' . $gDetail
     ], 502);
 }
 
