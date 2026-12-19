@@ -224,16 +224,20 @@ require_once __DIR__ . '/header.php';
   }
   @media (min-width: 960px) {
     .dg-adm-shell {
-      grid-template-columns: 248px minmax(0, 1fr) !important;
-      align-items: start !important;
+      display: block !important;
     }
     .dg-adm-aside {
-      position: -webkit-sticky !important;
-      position: sticky !important;
+      position: fixed !important;
       top: 112px !important;
-      align-self: start !important;
+      left: 0 !important;
+      width: 248px !important;
       height: calc(100vh - 112px) !important;
       overflow-y: auto !important;
+      z-index: 30 !important;
+    }
+    .dg-adm-content {
+      margin-left: 248px !important;
+      width: calc(100% - 248px) !important;
     }
   }
   .dg-adm-brand {
