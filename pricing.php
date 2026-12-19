@@ -4,6 +4,11 @@ if (session_status() === PHP_SESSION_NONE) {
     @session_start();
 }
 
+if (file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
+$supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.ai';
+
 $pdo = null;
 if (file_exists(__DIR__ . '/db.php')) {
     require_once __DIR__ . '/db.php';
@@ -146,8 +151,9 @@ require_once __DIR__ . '/header.php';
     </div>
   </div>
 
-  <div class="text-center text-xs text-slate-500">
-    Start testing immediately with our live <a href="/geo-audit" class="text-indigo-400 hover:underline font-semibold">AI GEO Audit tool &rarr;</a>
+  <div class="text-center space-y-1.5 text-xs text-slate-500">
+    <p>Start testing immediately with our live <a href="/geo-audit" class="text-indigo-400 hover:underline font-semibold">AI GEO Audit tool &rarr;</a></p>
+    <p>Billing questions or custom enterprise plans? Email <a href="mailto:<?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?>" class="text-indigo-400 hover:underline font-semibold"><?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?></a></p>
   </div>
 </section>
 

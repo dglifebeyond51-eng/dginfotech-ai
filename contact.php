@@ -1,5 +1,10 @@
 <?php
 // contact.php — Contact form & direct support details for dginfotech.ai
+if (file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
+$supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.ai';
+
 $pageTitle = 'Contact Us | dginfotech.ai';
 $pageDescription = 'Contact the dginfotech.ai team for support, creator directory inquiries, partnerships, or privacy requests.';
 
@@ -19,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($honeypot !== '') {
         $formSuccess = 'Thank you! Your message has been received.';
-    } elseif ($senderName === '' or $senderEmail === '' or $messageBody === '') {
+    } elseif ($senderName === '' || $senderEmail === '' || $messageBody === '') {
         $formError = 'Please fill in your name, email address, and message.';
     } elseif (!filter_var($senderEmail, FILTER_VALIDATE_EMAIL)) {
         $formError = 'Please enter a valid email address.';
@@ -38,10 +43,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ];
         @file_put_contents($logDir . '/contact_inquiries.jsonl', json_encode($entry, JSON_UNESCAPED_UNICODE) . PHP_EOL, FILE_APPEND | LOCK_EX);
 
-        $to = 'dglifebeyond51@gmail.com';
+        $to = $supportEmail;
         $mailSubject = '[dginfotech.ai Contact] ' . preg_replace('/[\r\n]+/', ' ', $subject);
         $mailText = "Name: {$senderName}\nEmail: {$senderEmail}\nSubject: {$subject}\n\nMessage:\n{$messageBody}\n";
-        $headers = "From: noreply@dginfotech.ai\r\nReply-To: " . preg_replace('/[\r\n]+/', '', $senderEmail) . "\r\nContent-Type: text/plain; charset=UTF-8\r\n";
+        $headers = "From: {$supportEmail}\r\nReply-To: " . preg_replace('/[\r\n]+/', '', $senderEmail) . "\r\nContent-Type: text/plain; charset=UTF-8\r\n";
         @mail($to, $mailSubject, $mailText, $headers);
 
         $formSuccess = 'Thank you, ' . htmlspecialchars($senderName, ENT_QUOTES, 'UTF-8') . '! Your message has been submitted. Our team typically responds within 1–2 business days.';
@@ -66,7 +71,7 @@ require_once __DIR__ . '/header.php';
       <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4">
         <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Direct Support Email</p>
         <p class="text-sm sm:text-base font-bold text-indigo-400 mt-1">
-          <a href="mailto:dglifebeyond51@gmail.com" class="hover:underline">dglifebeyond51@gmail.com</a>
+          <a href="mailto:<?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?>" class="hover:underline"><?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?></a>
         </p>
       </div>
       <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-4">

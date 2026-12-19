@@ -1,5 +1,10 @@
 <?php
 // terms.php — Terms of Service & Analytics Disclaimer for dginfotech.ai
+if (file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
+$supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.ai';
+
 $pageTitle = 'Terms of Service | dginfotech.ai';
 $pageDescription = 'Terms of Service and earnings estimation disclaimers for dginfotech.ai YouTube and digital intelligence tools.';
 require_once __DIR__ . '/header.php';
@@ -53,7 +58,7 @@ require_once __DIR__ . '/header.php';
     <div class="space-y-2">
       <h2 class="text-lg sm:text-xl font-bold text-white">5. Limitation of Liability &amp; Contact</h2>
       <p>
-        dginfotech.ai is provided on an "as is" and "as available" basis without warranties of any kind. To the fullest extent permitted by law, dginfotech.ai shall not be liable for any indirect, incidental, or consequential damages arising from your use of the platform. Questions regarding these terms may be sent to <a href="mailto:support@dginfotech.ai" class="text-indigo-400 hover:underline">support@dginfotech.ai</a>.
+        dginfotech.ai is provided on an "as is" and "as available" basis without warranties of any kind. To the fullest extent permitted by law, dginfotech.ai shall not be liable for any indirect, incidental, or consequential damages arising from your use of the platform. Questions regarding these terms may be sent to <a href="mailto:<?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?>" class="text-indigo-400 hover:underline"><?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?></a>.
       </p>
     </div>
   </div>

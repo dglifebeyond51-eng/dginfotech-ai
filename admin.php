@@ -230,6 +230,9 @@ require_once __DIR__ . '/header.php';
     </div>
 
     <div class="flex flex-wrap items-center gap-2.5">
+      <a href="/admin-subscriptions.php" class="px-4 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold transition">
+        Subscriptions &amp; Usage
+      </a>
       <a href="#ai-bug-inbox" class="px-4 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-300 text-xs sm:text-sm font-semibold transition">
         AI Bug Inbox (<?= count(array_filter($capturedBugs, static fn($b): bool => (($b['status'] ?? 'open') === 'open'))) ?> open)
       </a>

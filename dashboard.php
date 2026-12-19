@@ -75,6 +75,14 @@ require_once __DIR__ . '/header.php';
         <p class="text-xs sm:text-sm text-slate-400 mt-1"><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
+        <?php if (($user['role'] ?? 'user') === 'admin'): ?>
+          <a href="/admin" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-semibold transition">
+            Admin Panel
+          </a>
+          <a href="/admin-subscriptions.php" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold transition">
+            Subscriptions &amp; Usage
+          </a>
+        <?php endif; ?>
         <a href="/compare" class="dg-nav-pill px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition">
           Compare Channels
         </a>

@@ -1,5 +1,10 @@
 <?php
 // privacy-policy.php — Privacy Policy (Google OAuth, YouTube API Services & AdSense compliant)
+if (file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
+$supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.ai';
+
 $pageTitle = 'Privacy Policy | dginfotech.ai';
 $pageDescription = 'Privacy Policy for dginfotech.ai covering Google OAuth authentication, YouTube API Services usage, cookies, local storage, and advertising disclosures.';
 require_once __DIR__ . '/header.php';
@@ -59,7 +64,7 @@ require_once __DIR__ . '/header.php';
     <div class="space-y-2">
       <h2 class="text-lg sm:text-xl font-bold text-white">5. Your Privacy Rights &amp; Contact</h2>
       <p>
-        You may request access to, correction of, or deletion of your account data at any time by contacting us at <a href="mailto:support@dginfotech.ai" class="text-indigo-400 hover:underline">support@dginfotech.ai</a> or through our <a href="/contact" class="text-indigo-400 hover:underline">Contact page</a>.
+        You may request access to, correction of, or deletion of your account data at any time by contacting us at <a href="mailto:<?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?>" class="text-indigo-400 hover:underline"><?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?></a> or through our <a href="/contact" class="text-indigo-400 hover:underline">Contact page</a>.
       </p>
     </div>
   </div>
