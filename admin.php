@@ -218,13 +218,19 @@ require_once __DIR__ . '/header.php';
 
   /* Sidebar */
   .dg-adm-aside {
-    background: var(--adm-surface) !important;
-    border-right: 1px solid var(--adm-border) !important;
-    padding: 16px 12px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    gap: 20px !important;
+@media (min-width: 960px) {
+    .dg-adm-shell {
+      grid-template-columns: 248px minmax(0, 1fr) !important;
+      align-items: start !important;
+    }
+    .dg-adm-aside {
+      position: sticky !important;
+      top: 112px !important; /* Clears the sticky site header */
+      align-self: start !important;
+      height: calc(100vh - 112px) !important;
+      overflow-y: auto !important;
+    }
+  }
   }
   @media (min-width: 960px) {
     .dg-adm-aside {
