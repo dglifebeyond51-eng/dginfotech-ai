@@ -1,10 +1,8 @@
 <?php
-// pricing.php — Subscription Plans & Monthly AI Credit Tiers for dginfotech.ai
+// pricing.php — Global AI Search Visibility (GEO) Plans & Metered Credit Tiers (USA, UK, UAE, KSA)
 if (session_status() === PHP_SESSION_NONE) {
     @session_start();
 }
-
-require_once __DIR__ . '/plan-guard.php';
 
 $pdo = null;
 if (file_exists(__DIR__ . '/db.php')) {
@@ -15,31 +13,42 @@ if (file_exists(__DIR__ . '/db.php')) {
 }
 
 $currentUserId = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
-$entitlements  = dgGetEntitlements($pdo, $currentUserId);
-$catalog       = dgPlanCatalog();
-
-$pageTitle = 'Pricing & Plans — dginfotech.ai';
-if (file_exists(__DIR__ . '/header.php')) {
-    require_once __DIR__ . '/header.php';
+$entitlements = [
+    'plan_name'         => 'Free',
+    'credits_remaining' => 3,
+    'credits_limit'     => 3,
+];
+if (file_exists(__DIR__ . '/plan-guard.php')) {
+    require_once __DIR__ . '/plan-guard.php';
+    if (function_exists('dgGetEntitlements')) {
+        $entitlements = dgGetEntitlements($pdo, $currentUserId);
+    }
 }
+
+$pageTitle = 'Pricing & AI Credit Plans — dginfotech.ai';
+$pageDescription = 'Simple hybrid subscription + AI credit pricing for digital agencies and brands across the USA, UK, UAE, and Saudi Arabia.';
+require_once __DIR__ . '/header.php';
 ?>
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
   <div class="text-center space-y-3 max-w-3xl mx-auto">
+    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+      Hybrid Subscription + Metered AI Credits
+    </span>
     <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
-      dginfotech.ai Pricing and Plans
+      dginfotech.ai Pricing &amp; Plans
     </h1>
     <p class="text-sm sm:text-base text-slate-400">
-      Choose the plan and monthly AI credit tier that fits your channel workflow. Current plan:
-      <span class="font-bold text-indigo-400"><?= htmlspecialchars($entitlements['plan_name']) ?></span>
-      (<?= number_format($entitlements['credits_remaining']) ?> / <?= number_format($entitlements['credits_limit']) ?> credits left).
+      Every credit runs 1 full AI GEO Audit, JSON-LD Schema, 3 Page Rewrites, and a Client Pitch Email.
+      Current plan: <span class="font-bold text-indigo-400"><?= htmlspecialchars($entitlements['plan_name']) ?></span>
+      (<?= number_format((int)$entitlements['credits_remaining']) ?> / <?= number_format((int)$entitlements['credits_limit']) ?> credits left).
     </p>
 
     <!-- Billing Cycle & Currency Controls -->
     <div class="pt-3 flex flex-wrap items-center justify-center gap-4">
       <div class="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800">
-        <button type="button" id="dg-cycle-yearly" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white cursor-pointer">
-          Billed Yearly <span class="ml-1 text-[11px] text-emerald-300">(Save ~33%)</span>
+        <button type="button" id="dg-cycle-annual" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white cursor-pointer">
+          Annual <span class="ml-1 text-[11px] text-emerald-300">(Save ~20%)</span>
         </button>
         <button type="button" id="dg-cycle-monthly" class="px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white cursor-pointer">
           Monthly
@@ -47,237 +56,159 @@ if (file_exists(__DIR__ . '/header.php')) {
       </div>
 
       <div class="inline-flex items-center p-1 rounded-xl bg-slate-900 border border-slate-800">
-        <button type="button" id="dg-curr-inr" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white cursor-pointer">INR (₹)</button>
-        <button type="button" id="dg-curr-usd" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">USD ($)</button>
+        <button type="button" data-curr="USD" class="dg-curr-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white cursor-pointer">USD ($)</button>
+        <button type="button" data-curr="GBP" class="dg-curr-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">GBP (£)</button>
+        <button type="button" data-curr="AED" class="dg-curr-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer">AED</button>
       </div>
     </div>
   </div>
 
-  <!-- 3-Column Plan Grid -->
+  <!-- 3-Column Agency Plan Grid -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-    <!-- FREE PLAN -->
+    <!-- STARTER -->
     <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-xl">
       <div class="space-y-4">
         <div class="flex items-baseline justify-between gap-2">
-          <h2 class="text-2xl font-extrabold text-white">Free</h2>
-          <span class="text-2xl font-black text-white" data-free-price>₹0</span>
-        </div>
-        <p class="text-xs sm:text-sm text-slate-400">Test drive core YouTube channel intelligence tools.</p>
-
-        <a href="<?= $currentUserId ? '/' : '/login' ?>" class="w-full inline-flex items-center justify-center py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition">
-          <?= $currentUserId ? 'Continue on Free Plan' : 'Sign Up for Free' ?>
-        </a>
-        <p class="text-[11px] text-center text-slate-500">Core tools included. Upgrade anytime.</p>
-
-        <ul class="space-y-2.5 pt-2 text-xs sm:text-sm text-slate-300 border-t border-slate-800/80">
-          <li>&#10003; 150 AI Credits every month</li>
-          <li>&#10003; Live channel audit &amp; basic outlier score</li>
-          <li>&#10003; Up to 5 channel audits per day</li>
-          <li>&#10003; 1 tracked channel slot</li>
-        </ul>
-      </div>
-    </div>
-
-    <!-- BOOST PLAN -->
-    <div class="rounded-3xl bg-slate-900/90 border-2 border-indigo-500/70 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-2xl relative">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">Most Popular</span>
-        </div>
-        <div class="flex items-baseline justify-between gap-2">
-          <h2 class="text-2xl font-extrabold text-white">Boost</h2>
+          <h2 class="text-2xl font-extrabold text-white">Starter</h2>
           <div class="text-right">
-            <span id="boost-price-display" class="text-2xl font-black text-white">₹399</span>
+            <span id="price-starter" class="text-3xl font-black text-white">$24</span>
             <span class="text-xs text-slate-400">/mo</span>
           </div>
         </div>
-        <p class="text-xs sm:text-sm text-slate-400">Create smarter, grow faster with full historical ledgers.</p>
+        <p class="text-xs sm:text-sm text-slate-400">For solo consultants and growing brands testing AI Search Visibility.</p>
 
-        <!-- Selectable Boost Credit Tiers -->
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <?php foreach ($catalog['boost']['credit_tiers'] as $idx => $cTier): ?>
-            <button type="button"
-                    data-plan="boost"
-                    data-credits="<?= (int)$cTier ?>"
-                    class="dg-tier-btn py-2 px-2 rounded-xl text-xs font-bold border cursor-pointer transition <?= $idx === 0 ? 'bg-indigo-600/20 border-indigo-500 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-600' ?>">
-              <?= number_format((int)$cTier) ?> Credits
-            </button>
-          <?php endforeach; ?>
-        </div>
-
-        <button type="button" id="dg-subscribe-boost" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition shadow cursor-pointer">
-          Subscribe to Boost
+        <button type="button" data-checkout="starter" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold transition cursor-pointer">
+          Get Starter
         </button>
-        <p id="boost-billing-note" class="text-[11px] text-center text-slate-400">Billed ₹4,788 per year. Auto-resets credits monthly.</p>
+        <p id="note-starter" class="text-[11px] text-center text-slate-500">Billed $288/year. 30 credits reset monthly.</p>
 
-        <ul class="space-y-2.5 pt-2 text-xs sm:text-sm text-slate-300 border-t border-slate-800/80">
-          <li>&#10003; <span id="boost-feature-credits">2,000</span> AI Credits monthly</li>
-          <li>&#10003; Full 30-day daily &amp; 12-month history ledger</li>
-          <li>&#10003; Long-form vs. Shorts format &amp; RPM breakdown</li>
-          <li>&#10003; Up to 100 audits/day &amp; 5 tracked channels</li>
+        <ul class="space-y-2.5 pt-3 text-xs sm:text-sm text-slate-300 border-t border-slate-800/80">
+          <li>&#10003; <strong>30 AI GEO Audits</strong> / month</li>
+          <li>&#10003; Copy-paste JSON-LD schema generator</li>
+          <li>&#10003; 3 entity-rich page rewrites per audit</li>
+          <li>&#10003; 1 workspace seat</li>
         </ul>
       </div>
     </div>
 
-    <!-- MAX PLAN -->
+    <!-- PRO -->
+    <div class="rounded-3xl bg-slate-900/90 border-2 border-indigo-500/70 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-2xl">
+      <div class="space-y-4">
+        <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">Most Popular</span>
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-2xl font-extrabold text-white">Pro</h2>
+          <div class="text-right">
+            <span id="price-pro" class="text-3xl font-black text-white">$64</span>
+            <span class="text-xs text-slate-400">/mo</span>
+          </div>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400">For SEO freelancers and boutique agencies delivering weekly client fixes.</p>
+
+        <button type="button" data-checkout="pro" class="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold transition shadow cursor-pointer">
+          Get Pro
+        </button>
+        <p id="note-pro" class="text-[11px] text-center text-slate-400">Billed $768/year. 120 credits reset monthly.</p>
+
+        <ul class="space-y-2.5 pt-3 text-xs sm:text-sm text-slate-300 border-t border-slate-800/80">
+          <li>&#10003; <strong>120 AI GEO Audits</strong> / month</li>
+          <li>&#10003; Everything in Starter included</li>
+          <li>&#10003; Auto-drafted Client Pitch Email per audit</li>
+          <li>&#10003; 3 team seats &amp; saved audit history</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- AGENCY -->
     <div class="rounded-3xl bg-slate-900/90 border-2 border-amber-400/70 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-2xl">
       <div class="space-y-4">
-        <div class="flex items-center justify-between gap-2">
-          <span class="px-3 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">&#9889; Most Powerful</span>
-        </div>
+        <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">Best Value for Agencies</span>
         <div class="flex items-baseline justify-between gap-2">
-          <h2 class="text-2xl font-extrabold text-white">MAX</h2>
+          <h2 class="text-2xl font-extrabold text-white">Agency</h2>
           <div class="text-right">
-            <span id="max-price-display" class="text-2xl font-black text-white">₹1,799</span>
+            <span id="price-agency" class="text-3xl font-black text-white">$119</span>
             <span class="text-xs text-slate-400">/mo</span>
           </div>
         </div>
-        <p class="text-xs sm:text-sm text-slate-400">More credits, higher daily limits &amp; full data exports.</p>
+        <p class="text-xs sm:text-sm text-slate-400">For agencies in USA, UK, UAE &amp; KSA running high-volume client audits.</p>
 
-        <!-- Selectable MAX Credit Tiers -->
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <?php foreach ($catalog['max']['credit_tiers'] as $idx => $cTier): ?>
-            <button type="button"
-                    data-plan="max"
-                    data-credits="<?= (int)$cTier ?>"
-                    class="dg-tier-btn py-2 px-2 rounded-xl text-xs font-bold border cursor-pointer transition <?= $idx === 0 ? 'bg-amber-400/20 border-amber-400 text-white' : 'bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-600' ?>">
-              <?= number_format((int)$cTier) ?> Credits
-            </button>
-          <?php endforeach; ?>
-        </div>
-
-        <button type="button" id="dg-subscribe-max" class="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold transition shadow cursor-pointer">
-          Subscribe to MAX
+        <button type="button" data-checkout="agency" class="w-full py-3 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-extrabold transition shadow cursor-pointer">
+          Get Agency
         </button>
-        <p id="max-billing-note" class="text-[11px] text-center text-slate-400">Billed ₹21,588 per year. Auto-resets credits monthly.</p>
+        <p id="note-agency" class="text-[11px] text-center text-slate-400">Billed $1,428/year. 350 credits reset monthly.</p>
 
-        <ul class="space-y-2.5 pt-2 text-xs sm:text-sm text-slate-300 border-t border-slate-800/80">
-          <li>&#10003; <span id="max-feature-credits">6,000</span> AI Credits monthly</li>
-          <li>&#10003; Everything in Boost included</li>
-          <li>&#10003; Bulk CSV export &amp; up to 25 tracked channels</li>
-          <li>&#10003; Up to 500 audits/day priority processing</li>
+        <ul class="space-y-2.5 pt-3 text-xs sm:text-sm text-slate-300 border-t border-slate-800/80">
+          <li>&#10003; <strong>350 AI GEO Audits</strong> / month</li>
+          <li>&#10003; Everything in Pro included</li>
+          <li>&#10003; 10 team seats &amp; priority processing</li>
+          <li>&#10003; Optional credit top-up packs anytime</li>
         </ul>
       </div>
     </div>
+  </div>
+
+  <div class="text-center text-xs text-slate-500">
+    Start testing immediately with our live <a href="/geo-audit" class="text-indigo-400 hover:underline font-semibold">AI GEO Audit tool &rarr;</a>
   </div>
 </section>
 
 <script>
 (function () {
-  var state = {
-    cycle: 'yearly',
-    currency: 'INR',
-    selected: {
-      boost: 2000,
-      max: 6000
-    }
+  var state = { cycle: 'annual', currency: 'USD' };
+  var rates = {
+    USD: { sym: '$',    starter: [29, 24],  pro: [79, 64],   agency: [149, 119] },
+    GBP: { sym: '£',    starter: [23, 19],  pro: [62, 50],   agency: [118, 94] },
+    AED: { sym: 'AED ', starter: [106, 88], pro: [290, 235], agency: [547, 437] }
   };
+  var credits = { starter: 30, pro: 120, agency: 350 };
 
-  var baseRates = {
-    boost: { inr_yearly: 399, inr_monthly: 599, usd_yearly: 9, usd_monthly: 15, tiers: [2000, 2500, 3000] },
-    max:   { inr_yearly: 1799, inr_monthly: 2499, usd_yearly: 39, usd_monthly: 59, tiers: [6000, 8000, 10000] }
-  };
-
-  function sym() { return state.currency === 'USD' ? '$' : '₹'; }
-
-  function calcPlan(planKey) {
-    var r = baseRates[planKey];
-    var tierVal = state.selected[planKey];
-    var idx = Math.max(0, r.tiers.indexOf(tierVal));
-    var mult = 1 + (idx * 0.18);
-    var baseMo = (state.cycle === 'yearly')
-      ? (state.currency === 'USD' ? r.usd_yearly : r.inr_yearly)
-      : (state.currency === 'USD' ? r.usd_monthly : r.inr_monthly);
-    var moPrice = Math.round(baseMo * mult);
-    var total = (state.cycle === 'yearly') ? (moPrice * 12) : moPrice;
-    return { moPrice: moPrice, total: total, credits: tierVal };
-  }
-
-  function refreshPricingUi() {
-    document.querySelectorAll('[data-free-price]').forEach(function (el) {
-      el.textContent = sym() + '0';
-    });
-
-    ['boost', 'max'].forEach(function (planKey) {
-      var info = calcPlan(planKey);
-      var priceEl = document.getElementById(planKey + '-price-display');
-      var noteEl  = document.getElementById(planKey + '-billing-note');
-      var featEl  = document.getElementById(planKey + '-feature-credits');
-
-      if (priceEl) priceEl.textContent = sym() + info.moPrice.toLocaleString('en-US');
-      if (featEl)  featEl.textContent  = info.credits.toLocaleString('en-US');
+  function render() {
+    var r = rates[state.currency];
+    var idx = state.cycle === 'annual' ? 1 : 0;
+    ['starter', 'pro', 'agency'].forEach(function (plan) {
+      var mo = r[plan][idx];
+      var priceEl = document.getElementById('price-' + plan);
+      var noteEl = document.getElementById('note-' + plan);
+      if (priceEl) priceEl.textContent = r.sym + mo;
       if (noteEl) {
-        noteEl.textContent = (state.cycle === 'yearly')
-          ? ('Billed ' + sym() + info.total.toLocaleString('en-US') + ' per year. Auto-resets credits monthly.')
-          : ('Billed ' + sym() + info.total.toLocaleString('en-US') + ' per month. Cancel anytime.');
+        noteEl.textContent = state.cycle === 'annual'
+          ? ('Billed ' + r.sym + (mo * 12).toLocaleString('en-US') + '/year. ' + credits[plan] + ' credits reset monthly.')
+          : ('Billed ' + r.sym + mo + '/month. Cancel anytime.');
       }
     });
 
-    var btnYearly  = document.getElementById('dg-cycle-yearly');
-    var btnMonthly = document.getElementById('dg-cycle-monthly');
-    if (btnYearly && btnMonthly) {
-      btnYearly.className  = state.cycle === 'yearly'
+    var bAnn = document.getElementById('dg-cycle-annual');
+    var bMon = document.getElementById('dg-cycle-monthly');
+    if (bAnn && bMon) {
+      bAnn.className = state.cycle === 'annual'
         ? 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white cursor-pointer'
         : 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white cursor-pointer';
-      btnMonthly.className = state.cycle === 'monthly'
+      bMon.className = state.cycle === 'monthly'
         ? 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-indigo-600 text-white cursor-pointer'
         : 'px-4 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-400 hover:text-white cursor-pointer';
     }
 
-    var btnInr = document.getElementById('dg-curr-inr');
-    var btnUsd = document.getElementById('dg-curr-usd');
-    if (btnInr && btnUsd) {
-      btnInr.className = state.currency === 'INR'
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white cursor-pointer'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer';
-      btnUsd.className = state.currency === 'USD'
-        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white cursor-pointer'
-        : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer';
-    }
-
-    document.querySelectorAll('.dg-tier-btn').forEach(function (b) {
-      var p = b.getAttribute('data-plan');
-      var c = Number(b.getAttribute('data-credits'));
-      var active = (state.selected[p] === c);
-      if (p === 'boost') {
-        b.className = active
-          ? 'dg-tier-btn py-2 px-2 rounded-xl text-xs font-bold border bg-indigo-600/20 border-indigo-500 text-white cursor-pointer transition'
-          : 'dg-tier-btn py-2 px-2 rounded-xl text-xs font-bold border bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-600 cursor-pointer transition';
-      } else {
-        b.className = active
-          ? 'dg-tier-btn py-2 px-2 rounded-xl text-xs font-bold border bg-amber-400/20 border-amber-400 text-white cursor-pointer transition'
-          : 'dg-tier-btn py-2 px-2 rounded-xl text-xs font-bold border bg-slate-950/70 border-slate-800 text-slate-300 hover:border-slate-600 cursor-pointer transition';
-      }
+    document.querySelectorAll('.dg-curr-btn').forEach(function (btn) {
+      var active = btn.getAttribute('data-curr') === state.currency;
+      btn.className = active
+        ? 'dg-curr-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 text-white cursor-pointer'
+        : 'dg-curr-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-400 hover:text-white cursor-pointer';
     });
   }
 
-  document.getElementById('dg-cycle-yearly').addEventListener('click', function () { state.cycle = 'yearly'; refreshPricingUi(); });
-  document.getElementById('dg-cycle-monthly').addEventListener('click', function () { state.cycle = 'monthly'; refreshPricingUi(); });
-  document.getElementById('dg-curr-inr').addEventListener('click', function () { state.currency = 'INR'; refreshPricingUi(); });
-  document.getElementById('dg-curr-usd').addEventListener('click', function () { state.currency = 'USD'; refreshPricingUi(); });
-
-  document.querySelectorAll('.dg-tier-btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var p = btn.getAttribute('data-plan');
-      var c = Number(btn.getAttribute('data-credits'));
-      state.selected[p] = c;
-      refreshPricingUi();
+  document.getElementById('dg-cycle-annual').addEventListener('click', function () { state.cycle = 'annual'; render(); });
+  document.getElementById('dg-cycle-monthly').addEventListener('click', function () { state.cycle = 'monthly'; render(); });
+  document.querySelectorAll('.dg-curr-btn').forEach(function (b) {
+    b.addEventListener('click', function () { state.currency = b.getAttribute('data-curr'); render(); });
+  });
+  document.querySelectorAll('[data-checkout]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var plan = b.getAttribute('data-checkout').toUpperCase();
+      alert('Selected ' + plan + ' (' + state.cycle + ', ' + state.currency + '). Paste your Lemon Squeezy or Paddle checkout link here to accept live global payments.');
     });
   });
 
-  function startCheckout(planKey) {
-    var info = calcPlan(planKey);
-    alert('Selected ' + planKey.toUpperCase() + ' (' + info.credits.toLocaleString() + ' credits, ' + state.cycle + ', ' + sym() + info.total.toLocaleString() + ' total). Connect /create-order.php with Razorpay/Stripe keys to open live checkout.');
-  }
-
-  document.getElementById('dg-subscribe-boost').addEventListener('click', function () { startCheckout('boost'); });
-  document.getElementById('dg-subscribe-max').addEventListener('click', function () { startCheckout('max'); });
-
-  refreshPricingUi();
+  render();
 })();
 </script>
 
-<?php
-if (file_exists(__DIR__ . '/footer.php')) {
-    require_once __DIR__ . '/footer.php';
-}
+<?php require_once __DIR__ . '/footer.php'; ?>
