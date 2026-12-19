@@ -1,5 +1,5 @@
 <?php
-// admin.php — Dodo-Style Split Admin AI Command Center (Left Sidebar + Tabbed Right Workspace)
+// admin.php — Refined Dodo/Stripe-Style Split Admin AI Command Center
 require_once __DIR__ . '/activity-logger.php';
 if (file_exists(__DIR__ . '/config.php')) {
     require_once __DIR__ . '/config.php';
@@ -8,6 +8,7 @@ if (file_exists(__DIR__ . '/config.php')) {
 $adminUser    = requireAdmin();
 $pdo          = getDB();
 $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.ai';
+$isLiveMode   = defined('DODO_MODE') && strtolower((string)DODO_MODE) === 'live';
 
 $flashMsg     = '';
 $adminDbError = '';
@@ -39,9 +40,7 @@ try {
                 $list = json_decode((string)@file_get_contents($bugStoreFile), true);
                 if (is_array($list)) {
                     foreach ($list as &$item) {
-                        if (($item['id'] ?? '') === $bId) {
-                            $item['status'] = 'resolved';
-                        }
+                        if (($item['id'] ?? '') === $bId) $item['status'] = 'resolved';
                     }
                     unset($item);
                     @file_put_contents($bugStoreFile, json_encode($list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
@@ -65,20 +64,14 @@ try {
 
 if (file_exists($bugStoreFile)) {
     $rawBugs = json_decode((string)@file_get_contents($bugStoreFile), true);
-    if (is_array($rawBugs)) {
-        $capturedBugs = $rawBugs;
-    }
+    if (is_array($rawBugs)) $capturedBugs = $rawBugs;
 }
 $openBugCount = count(array_filter($capturedBugs, static fn($b): bool => (($b['status'] ?? 'open') === 'open')));
 
-// Active sidebar tab
 $allowedTabs = ['overview', 'bugs', 'queries', 'guests', 'users', 'activity'];
 $activeTab   = strtolower(trim((string)($_GET['tab'] ?? 'overview')));
-if (!in_array($activeTab, $allowedTabs, true)) {
-    $activeTab = 'overview';
-}
+if (!in_array($activeTab, $allowedTabs, true)) $activeTab = 'overview';
 
-// Auto-switch to activity tab if a filter is present
 $filterVisitor = trim((string)($_GET['visitor'] ?? $_GET['user'] ?? ''));
 $filterScope   = trim((string)($_GET['scope'] ?? ''));
 $filterType    = trim((string)($_GET['type'] ?? ''));
@@ -87,18 +80,10 @@ if (!isset($_GET['tab']) && ($filterVisitor !== '' || $filterScope !== '' || $fi
     $activeTab = 'activity';
 }
 
-// KPI & Data defaults
-$totalUsers         = 0;
-$uniqueGuestsToday  = 0;
-$uniqueGuestsTotal  = 0;
-$botHitsToday       = 0;
-$errorsToday        = 0;
-$activeSubsCount    = 0;
-$guestProfiles      = [];
-$usersReport        = [];
-$topLocations       = [];
-$pageQueryBreakdown = [];
-$activityLogs       = [];
+$totalUsers = 0; $uniqueGuestsToday = 0; $uniqueGuestsTotal = 0;
+$botHitsToday = 0; $errorsToday = 0; $activeSubsCount = 0;
+$guestProfiles = []; $usersReport = []; $topLocations = [];
+$pageQueryBreakdown = []; $activityLogs = [];
 
 try {
     $totalUsers        = (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
@@ -114,112 +99,67 @@ try {
     }
 
     $guestProfiles = $pdo->query("
-        SELECT
-            visitor_uid,
-            MAX(city_name) AS city_name,
-            MAX(region_name) AS region_name,
-            MAX(country_name) AS country_name,
-            MAX(country_code) AS country_code,
-            MAX(isp_name) AS isp_name,
-            MAX(device_info) AS device_info,
-            MAX(ip_address) AS ip_address,
-            COUNT(*) AS event_count,
-            SUM(CASE WHEN action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check') OR action_detail LIKE 'Queried:%' THEN 1 ELSE 0 END) AS audit_count,
-            MAX(created_at) AS last_seen_at
+        SELECT visitor_uid, MAX(city_name) AS city_name, MAX(region_name) AS region_name,
+               MAX(country_name) AS country_name, MAX(country_code) AS country_code,
+               MAX(isp_name) AS isp_name, MAX(device_info) AS device_info, MAX(ip_address) AS ip_address,
+               COUNT(*) AS event_count,
+               SUM(CASE WHEN action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check') OR action_detail LIKE 'Queried:%' THEN 1 ELSE 0 END) AS audit_count,
+               MAX(created_at) AS last_seen_at
         FROM user_activity_logs
         WHERE visitor_type = 'guest' AND visitor_uid != ''
-        GROUP BY visitor_uid
-        ORDER BY last_seen_at DESC
-        LIMIT 60
+        GROUP BY visitor_uid ORDER BY last_seen_at DESC LIMIT 60
     ")->fetchAll(PDO::FETCH_ASSOC);
 
     $pageQueryBreakdown = $pdo->query("
-        SELECT
-            page_path,
-            action_detail,
-            COUNT(*) AS query_count,
-            COUNT(DISTINCT COALESCE(NULLIF(user_email, ''), visitor_uid)) AS unique_users,
-            MAX(created_at) AS last_queried_at
+        SELECT page_path, action_detail, COUNT(*) AS query_count,
+               COUNT(DISTINCT COALESCE(NULLIF(user_email, ''), visitor_uid)) AS unique_users,
+               MAX(created_at) AS last_queried_at
         FROM user_activity_logs
         WHERE visitor_type <> 'bot'
-          AND (
-              action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check')
-              OR action_detail LIKE 'Queried:%'
-          )
+          AND (action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check') OR action_detail LIKE 'Queried:%')
           AND action_detail <> ''
-        GROUP BY page_path, action_detail
-        ORDER BY last_queried_at DESC
-        LIMIT 50
+        GROUP BY page_path, action_detail ORDER BY last_queried_at DESC LIMIT 50
     ")->fetchAll(PDO::FETCH_ASSOC);
 
     $usersReport = $pdo->query("
-        SELECT
-            u.id,
-            u.full_name,
-            u.email,
-            u.role,
-            u.last_login_at,
-            u.created_at,
-            COUNT(l.id) AS total_actions,
-            SUM(CASE WHEN l.action_type LIKE 'login_%' OR l.action_type LIKE 'signup_%' THEN 1 ELSE 0 END) AS login_count,
-            MAX(CONCAT_WS(', ', NULLIF(l.city_name, ''), NULLIF(l.country_name, ''))) AS last_location
-        FROM users u
-        LEFT JOIN user_activity_logs l ON l.user_id = u.id
-        GROUP BY u.id
-        ORDER BY COALESCE(u.last_login_at, u.created_at) DESC
-        LIMIT 100
+        SELECT u.id, u.full_name, u.email, u.role, u.last_login_at, u.created_at,
+               COUNT(l.id) AS total_actions,
+               SUM(CASE WHEN l.action_type LIKE 'login_%' OR l.action_type LIKE 'signup_%' THEN 1 ELSE 0 END) AS login_count,
+               MAX(CONCAT_WS(', ', NULLIF(l.city_name, ''), NULLIF(l.country_name, ''))) AS last_location
+        FROM users u LEFT JOIN user_activity_logs l ON l.user_id = u.id
+        GROUP BY u.id ORDER BY COALESCE(u.last_login_at, u.created_at) DESC LIMIT 100
     ")->fetchAll(PDO::FETCH_ASSOC);
 
     $topLocations = $pdo->query("
-        SELECT
-            COALESCE(NULLIF(city_name, ''), 'Unknown City') AS city_name,
-            COALESCE(NULLIF(region_name, ''), '') AS region_name,
-            COALESCE(NULLIF(country_name, ''), 'Unknown') AS country_name,
-            COALESCE(NULLIF(country_code, ''), 'UN') AS country_code,
-            COUNT(DISTINCT visitor_uid) AS unique_visitors,
-            COUNT(*) AS total_hits
-        FROM user_activity_logs
-        WHERE visitor_type <> 'bot'
+        SELECT COALESCE(NULLIF(city_name, ''), 'Unknown City') AS city_name,
+               COALESCE(NULLIF(region_name, ''), '') AS region_name,
+               COALESCE(NULLIF(country_name, ''), 'Unknown') AS country_name,
+               COALESCE(NULLIF(country_code, ''), 'UN') AS country_code,
+               COUNT(DISTINCT visitor_uid) AS unique_visitors, COUNT(*) AS total_hits
+        FROM user_activity_logs WHERE visitor_type <> 'bot'
         GROUP BY city_name, region_name, country_name, country_code
-        ORDER BY unique_visitors DESC, total_hits DESC
-        LIMIT 8
+        ORDER BY unique_visitors DESC, total_hits DESC LIMIT 8
     ")->fetchAll(PDO::FETCH_ASSOC);
 
-    $whereClauses = [];
-    $params = [];
+    $whereClauses = []; $params = [];
     if ($filterVisitor !== '') {
         $whereClauses[] = '(visitor_uid LIKE ? OR user_email LIKE ? OR user_name LIKE ? OR city_name LIKE ? OR country_name LIKE ? OR action_detail LIKE ? OR page_path LIKE ?)';
         $likeVal = '%' . $filterVisitor . '%';
         for ($i = 0; $i < 7; $i++) $params[] = $likeVal;
     }
-    if ($filterPage !== '') {
-        $whereClauses[] = 'page_path = ?';
-        $params[] = $filterPage;
-    }
-    if ($filterScope === 'guest') {
-        $whereClauses[] = "visitor_type = 'guest'";
-    } elseif ($filterScope === 'member') {
-        $whereClauses[] = "visitor_type IN ('member', 'admin')";
-    } elseif ($filterScope === 'bot') {
-        $whereClauses[] = "visitor_type = 'bot'";
-    } elseif ($filterScope === 'errors') {
-        $whereClauses[] = "(action_type LIKE '%error%' OR action_type LIKE 'http_%' OR action_type IN ('horizontal_overflow', 'tight_line_height', 'broken_image', 'promise_rejection'))";
-    }
-    if ($filterType !== '') {
-        $whereClauses[] = 'action_type = ?';
-        $params[] = $filterType;
-    }
+    if ($filterPage !== '') { $whereClauses[] = 'page_path = ?'; $params[] = $filterPage; }
+    if ($filterScope === 'guest') { $whereClauses[] = "visitor_type = 'guest'"; }
+    elseif ($filterScope === 'member') { $whereClauses[] = "visitor_type IN ('member', 'admin')"; }
+    elseif ($filterScope === 'bot') { $whereClauses[] = "visitor_type = 'bot'"; }
+    elseif ($filterScope === 'errors') { $whereClauses[] = "(action_type LIKE '%error%' OR action_type LIKE 'http_%' OR action_type IN ('horizontal_overflow', 'tight_line_height', 'broken_image', 'promise_rejection'))"; }
+    if ($filterType !== '') { $whereClauses[] = 'action_type = ?'; $params[] = $filterType; }
     $whereSql = $whereClauses ? ('WHERE ' . implode(' AND ', $whereClauses)) : '';
 
     $logStmt = $pdo->prepare("
         SELECT id, visitor_uid, visitor_type, user_id, user_email, user_name,
-               action_type, page_path, action_detail,
-               country_code, country_name, region_name, city_name, isp_name,
-               device_info, referrer_url, ip_address, context_json, created_at
-        FROM user_activity_logs
-        {$whereSql}
-        ORDER BY id DESC
-        LIMIT 250
+               action_type, page_path, action_detail, country_code, country_name,
+               region_name, city_name, isp_name, device_info, ip_address, context_json, created_at
+        FROM user_activity_logs {$whereSql} ORDER BY id DESC LIMIT 250
     ");
     $logStmt->execute($params);
     $activityLogs = $logStmt->fetchAll(PDO::FETCH_ASSOC);
@@ -227,410 +167,590 @@ try {
     $adminDbError = $adminDbError !== '' ? ($adminDbError . ' | ' . $e->getMessage()) : $e->getMessage();
 }
 
-function dgAdminNavClass(bool $active): string {
-    return $active
-        ? 'flex items-center justify-between gap-2 w-full px-3.5 py-2.5 rounded-xl bg-indigo-600 text-white text-xs sm:text-sm font-bold shadow-sm transition'
-        : 'flex items-center justify-between gap-2 w-full px-3.5 py-2.5 rounded-xl text-slate-300 hover:bg-slate-800/80 hover:text-white text-xs sm:text-sm font-semibold transition';
-}
-
 $pageTitle = 'Admin AI Command Center | dginfotech.ai';
-$pageDescription = 'Split-layout admin panel for subscriptions, AI bug telemetry, visitor intelligence, and user management.';
+$pageDescription = 'Sleek split-layout admin panel for subscriptions, AI bug telemetry, and visitor intelligence.';
 require_once __DIR__ . '/header.php';
 ?>
 
-<style>
-  .dg-admin-shell {
+<style id="dg-dodo-admin-ui">
+  /* Clean flat design inspired by Dodo Payments / Stripe / Linear */
+  :root {
+    --adm-bg: #0b0f19;
+    --adm-surface: #0f1623;
+    --adm-border: rgba(148, 163, 184, 0.14);
+    --adm-text: #f1f5f9;
+    --adm-muted: #94a3b8;
+    --adm-hover: rgba(148, 163, 184, 0.08);
+    --adm-active-bg: rgba(99, 102, 241, 0.14);
+    --adm-active-text: #818cf8;
+  }
+  html.light, html.light-theme, html[data-theme="light"] {
+    --adm-bg: #f8fafc;
+    --adm-surface: #ffffff;
+    --adm-border: #e5e7eb;
+    --adm-text: #111827;
+    --adm-muted: #6b7280;
+    --adm-hover: #f3f4f6;
+    --adm-active-bg: #f3f4f6;
+    --adm-active-text: #111827;
+  }
+
+  /* Override global footer.php rounded card padding/width forcing */
+  main > section.dg-admin-root {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .dg-adm-shell {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
-    gap: 1.5rem !important;
-    align-items: start !important;
-    width: 100% !important;
+    min-height: calc(100vh - 110px) !important;
+    background: var(--adm-bg) !important;
+    color: var(--adm-text) !important;
   }
   @media (min-width: 960px) {
-    .dg-admin-shell {
-      grid-template-columns: 260px minmax(0, 1fr) !important;
+    .dg-adm-shell {
+      grid-template-columns: 248px minmax(0, 1fr) !important;
     }
-    .dg-admin-sidebar {
+  }
+
+  /* Sidebar */
+  .dg-adm-aside {
+    background: var(--adm-surface) !important;
+    border-right: 1px solid var(--adm-border) !important;
+    padding: 16px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+  }
+  @media (min-width: 960px) {
+    .dg-adm-aside {
       position: sticky !important;
-      top: 5rem !important;
-      width: 260px !important;
-      max-width: 260px !important;
+      top: 0 !important;
+      height: calc(100vh - 64px) !important;
+      overflow-y: auto !important;
     }
   }
-  .dg-admin-main {
-    min-width: 0 !important;
-    width: 100% !important;
+  .dg-adm-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    padding: 6px 10px 14px !important;
+    border-bottom: 1px solid var(--adm-border) !important;
   }
+  .dg-adm-avatar {
+    width: 28px !important; height: 28px !important;
+    border-radius: 7px !important;
+    background: #111827 !important; color: #ffffff !important;
+    font-size: 11px !important; font-weight: 800 !important;
+    display: flex !important; align-items: center !important; justify-content: center !important;
+    flex-shrink: 0 !important;
+  }
+  .dg-adm-group-label {
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: var(--adm-muted) !important;
+    padding: 12px 10px 4px !important;
+  }
+  .dg-adm-link {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    padding: 7px 10px !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    color: var(--adm-muted) !important;
+    text-decoration: none !important;
+    transition: background 0.12s ease, color 0.12s ease !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .dg-adm-link:hover {
+    background: var(--adm-hover) !important;
+    color: var(--adm-text) !important;
+    transform: none !important;
+  }
+  .dg-adm-link.is-active {
+    background: var(--adm-active-bg) !important;
+    color: var(--adm-active-text) !important;
+    font-weight: 600 !important;
+  }
+  .dg-adm-link-left {
+    display: flex !important; align-items: center !important; gap: 9px !important; min-width: 0 !important;
+  }
+  .dg-adm-link svg { width: 15px !important; height: 15px !important; flex-shrink: 0 !important; opacity: 0.8 !important; }
+  .dg-adm-badge {
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    padding: 1px 7px !important;
+    border-radius: 999px !important;
+    background: var(--adm-hover) !important;
+    color: var(--adm-muted) !important;
+  }
+  .dg-adm-badge-alert {
+    background: rgba(244, 63, 94, 0.14) !important;
+    color: #e11d48 !important;
+  }
+  .dg-adm-badge-ok {
+    background: rgba(16, 185, 129, 0.14) !important;
+    color: #059669 !important;
+  }
+
+  /* Test / Live Toggle */
+  .dg-adm-mode {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 4px !important;
+    padding: 3px !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--adm-border) !important;
+    background: var(--adm-bg) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    text-align: center !important;
+  }
+  .dg-adm-mode span {
+    padding: 4px 6px !important;
+    border-radius: 6px !important;
+    color: var(--adm-muted) !important;
+  }
+  .dg-adm-mode span.on {
+    background: #fef3c7 !important;
+    color: #92400e !important;
+  }
+  .dg-adm-mode span.on-live {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+  }
+
+  /* Right Workspace */
+  .dg-adm-content {
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  .dg-adm-topbar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 12px 24px !important;
+    background: var(--adm-surface) !important;
+    border-bottom: 1px solid var(--adm-border) !important;
+  }
+  .dg-adm-search {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    border: 1px solid var(--adm-border) !important;
+    border-radius: 8px !important;
+    padding: 5px 10px !important;
+    background: var(--adm-bg) !important;
+    width: 100% !important;
+    max-width: 300px !important;
+  }
+  .dg-adm-search input {
+    border: none !important;
+    background: transparent !important;
+    outline: none !important;
+    font-size: 13px !important;
+    color: var(--adm-text) !important;
+    width: 100% !important;
+    padding: 0 !important;
+  }
+  .dg-adm-kbd {
+    font-size: 10px !important;
+    font-family: monospace !important;
+    padding: 1px 5px !important;
+    border-radius: 4px !important;
+    border: 1px solid var(--adm-border) !important;
+    color: var(--adm-muted) !important;
+  }
+  .dg-adm-body {
+    padding: 24px !important;
+    max-width: 1200px !important;
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 20px !important;
+  }
+
+  /* Flat Hairline Cards */
+  .dg-adm-card {
+    background: var(--adm-surface) !important;
+    border: 1px solid var(--adm-border) !important;
+    border-radius: 12px !important;
+    padding: 20px !important;
+    box-shadow: none !important;
+  }
+  .dg-adm-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
+    gap: 12px !important;
+  }
+  .dg-adm-kpi {
+    background: var(--adm-surface) !important;
+    border: 1px solid var(--adm-border) !important;
+    border-radius: 12px !important;
+    padding: 16px 18px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+    transition: border-color 0.15s ease !important;
+  }
+  .dg-adm-kpi:hover {
+    border-color: rgba(99, 102, 241, 0.45) !important;
+  }
+  .dg-adm-kpi-label {
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    color: var(--adm-muted) !important;
+  }
+  .dg-adm-kpi-val {
+    font-size: 26px !important;
+    font-weight: 700 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--adm-text) !important;
+    line-height: 1.1 !important;
+  }
+  .dg-adm-kpi-sub {
+    font-size: 11px !important;
+    color: var(--adm-muted) !important;
+    text-decoration: none !important;
+  }
+  .dg-adm-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    padding: 6px 12px !important;
+    border-radius: 7px !important;
+    border: 1px solid var(--adm-border) !important;
+    background: var(--adm-surface) !important;
+    color: var(--adm-text) !important;
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+    box-shadow: none !important;
+  }
+  .dg-adm-btn:hover { background: var(--adm-hover) !important; }
+  .dg-adm-btn-dark {
+    background: #111827 !important;
+    color: #ffffff !important;
+    border-color: #111827 !important;
+  }
+  .dg-adm-btn-dark:hover { background: #1f2937 !important; }
+
+  .dg-adm-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    font-size: 13px !important;
+  }
+  .dg-adm-table th {
+    text-align: left !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    color: var(--adm-muted) !important;
+    padding: 10px 12px !important;
+    border-bottom: 1px solid var(--adm-border) !important;
+    background: transparent !important;
+  }
+  .dg-adm-table td {
+    padding: 11px 12px !important;
+    border-bottom: 1px solid var(--adm-border) !important;
+    color: var(--adm-text) !important;
+    vertical-align: middle !important;
+  }
+  .dg-adm-table tr:last-child td { border-bottom: none !important; }
 </style>
 
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
-  <div class="dg-admin-shell">
+<section class="dg-admin-root">
+  <div class="dg-adm-shell">
 
-    <!-- LEFT SIDEBAR (Dodo-Style Navigation) -->
-    <aside class="dg-admin-sidebar rounded-3xl bg-slate-900/90 border border-slate-800 p-4 shadow-xl space-y-5">
-      <div class="px-2 pb-3 border-b border-slate-800/80">
-        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-1.5">
-          Admin AI Panel
-        </span>
-        <p class="text-sm font-extrabold text-white truncate"><?= htmlspecialchars($adminUser['full_name'], ENT_QUOTES, 'UTF-8') ?></p>
-        <p class="text-[11px] text-slate-400 truncate"><?= htmlspecialchars($adminUser['email'], ENT_QUOTES, 'UTF-8') ?></p>
+    <!-- LEFT SIDEBAR -->
+    <aside class="dg-adm-aside">
+      <div>
+        <div class="dg-adm-brand">
+          <div class="dg-adm-avatar">DG</div>
+          <div style="min-width:0;">
+            <div style="font-size:13px;font-weight:700;color:var(--adm-text);line-height:1.2;">dginfotech.ai</div>
+            <div style="font-size:11px;color:var(--adm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($adminUser['email'], ENT_QUOTES, 'UTF-8') ?></div>
+          </div>
+        </div>
+
+        <nav>
+          <div class="dg-adm-group-label">Workspace</div>
+          <a href="/admin?tab=overview" class="dg-adm-link <?= $activeTab === 'overview' ? 'is-active' : '' ?>">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+              Overview
+            </span>
+          </a>
+          <a href="/admin-subscriptions.php" class="dg-adm-link">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+              Subscriptions
+            </span>
+            <span class="dg-adm-badge <?= $activeSubsCount > 0 ? 'dg-adm-badge-ok' : '' ?>"><?= number_format($activeSubsCount) ?></span>
+          </a>
+          <a href="/admin?tab=bugs" class="dg-adm-link <?= $activeTab === 'bugs' ? 'is-active' : '' ?>">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              AI Bug Inbox
+            </span>
+            <span class="dg-adm-badge <?= $openBugCount > 0 ? 'dg-adm-badge-alert' : '' ?>"><?= $openBugCount ?></span>
+          </a>
+
+          <div class="dg-adm-group-label">Intelligence</div>
+          <a href="/admin?tab=queries" class="dg-adm-link <?= $activeTab === 'queries' ? 'is-active' : '' ?>">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              Channel Queries
+            </span>
+            <span class="dg-adm-badge"><?= count($pageQueryBreakdown) ?></span>
+          </a>
+          <a href="/admin?tab=guests" class="dg-adm-link <?= $activeTab === 'guests' ? 'is-active' : '' ?>">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+              Human Guests
+            </span>
+            <span class="dg-adm-badge"><?= number_format($uniqueGuestsToday) ?></span>
+          </a>
+          <a href="/admin?tab=users" class="dg-adm-link <?= $activeTab === 'users' ? 'is-active' : '' ?>">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
+              Members
+            </span>
+            <span class="dg-adm-badge"><?= number_format($totalUsers) ?></span>
+          </a>
+          <a href="/admin?tab=activity" class="dg-adm-link <?= $activeTab === 'activity' ? 'is-active' : '' ?>">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Activity Log
+            </span>
+            <span class="dg-adm-badge"><?= number_format($botHitsToday) ?></span>
+          </a>
+        </nav>
       </div>
 
-      <nav class="space-y-1">
-        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Workspace</p>
-        <a href="/admin?tab=overview" class="<?= dgAdminNavClass($activeTab === 'overview') ?>">
-          <span>Overview</span>
-        </a>
-        <a href="/admin-subscriptions.php" class="<?= dgAdminNavClass(false) ?>">
-          <span>Subscriptions &amp; Usage</span>
-          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold"><?= number_format($activeSubsCount) ?></span>
-        </a>
-        <a href="/admin?tab=bugs" class="<?= dgAdminNavClass($activeTab === 'bugs') ?>">
-          <span>AI Bug Inbox</span>
-          <span class="px-2 py-0.5 rounded-full <?= $openBugCount > 0 ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-400' ?> text-[10px] font-bold"><?= $openBugCount ?></span>
-        </a>
-
-        <p class="px-3 pt-4 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Intelligence</p>
-        <a href="/admin?tab=queries" class="<?= dgAdminNavClass($activeTab === 'queries') ?>">
-          <span>Channel Queries</span>
-          <span class="text-[10px] opacity-75"><?= count($pageQueryBreakdown) ?></span>
-        </a>
-        <a href="/admin?tab=guests" class="<?= dgAdminNavClass($activeTab === 'guests') ?>">
-          <span>Human Guests</span>
-          <span class="text-[10px] opacity-75"><?= number_format($uniqueGuestsToday) ?></span>
-        </a>
-        <a href="/admin?tab=users" class="<?= dgAdminNavClass($activeTab === 'users') ?>">
-          <span>Registered Users</span>
-          <span class="text-[10px] opacity-75"><?= number_format($totalUsers) ?></span>
-        </a>
-        <a href="/admin?tab=activity" class="<?= dgAdminNavClass($activeTab === 'activity') ?>">
-          <span>Live Activity Log</span>
-          <span class="text-[10px] opacity-75"><?= number_format($botHitsToday) ?> bots</span>
-        </a>
-      </nav>
-
-      <div class="pt-3 border-t border-slate-800/80 space-y-2">
-        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Maintenance</p>
-        <a href="/admin?tab=<?= urlencode($activeTab) ?>" class="block w-full text-center px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">
-          Refresh Feed
-        </a>
-        <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" onsubmit="return confirm('Purge all crawler & bot logs?');">
-          <input type="hidden" name="admin_action" value="purge_bot_logs">
-          <button type="submit" class="w-full px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer">
-            Purge Bots
-          </button>
-        </form>
-        <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" onsubmit="return confirm('Delete activity logs older than 30 days?');">
-          <input type="hidden" name="admin_action" value="purge_old_logs">
-          <button type="submit" class="w-full px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition cursor-pointer">
-            Purge &gt;30d Logs
-          </button>
-        </form>
-        <p class="px-2 pt-2 text-[10px] text-slate-500 text-center">
-          Support: <a href="mailto:<?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?>" class="text-indigo-400 hover:underline"><?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?></a>
-        </p>
+      <div style="display:flex;flex-direction:column;gap:10px;padding-top:12px;border-top:1px solid var(--adm-border);">
+        <div class="dg-adm-mode">
+          <span class="<?= !$isLiveMode ? 'on' : '' ?>">Test mode</span>
+          <span class="<?= $isLiveMode ? 'on-live' : '' ?>">Live mode</span>
+        </div>
+        <div style="font-size:11px;color:var(--adm-muted);text-align:center;">
+          <a href="mailto:<?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?>" style="color:var(--adm-muted);text-decoration:none;"><?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?></a>
+        </div>
       </div>
     </aside>
 
-    <!-- RIGHT MAIN WORKSPACE -->
-    <div class="dg-admin-main space-y-6">
-      <?php if ($flashMsg !== ''): ?>
-        <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 px-4 py-3 text-sm text-emerald-300 font-medium">
-          <?= htmlspecialchars($flashMsg, ENT_QUOTES, 'UTF-8') ?>
-        </div>
-      <?php endif; ?>
+    <!-- RIGHT WORKSPACE -->
+    <div class="dg-adm-content">
+      <!-- Top Utility Bar -->
+      <div class="dg-adm-topbar">
+        <form method="GET" action="/admin" class="dg-adm-search">
+          <input type="hidden" name="tab" value="activity">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--adm-muted);flex-shrink:0;"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input id="dg-adm-search-input" type="text" name="visitor" value="<?= htmlspecialchars($filterVisitor, ENT_QUOTES, 'UTF-8') ?>" placeholder="Search guests, emails, @handles...">
+          <span class="dg-adm-kbd">/</span>
+        </form>
 
-      <?php if ($adminDbError !== ''): ?>
-        <div class="rounded-2xl bg-rose-500/15 border border-rose-500/40 px-4 py-3 text-sm text-rose-300 font-mono">
-          Admin Notice: <?= htmlspecialchars($adminDbError, ENT_QUOTES, 'UTF-8') ?>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <a href="/admin?tab=<?= urlencode($activeTab) ?>" class="dg-adm-btn">Refresh</a>
+          <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" onsubmit="return confirm('Purge all crawler & bot logs?');" style="margin:0;">
+            <input type="hidden" name="admin_action" value="purge_bot_logs">
+            <button type="submit" class="dg-adm-btn">Purge Bots</button>
+          </form>
+          <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" onsubmit="return confirm('Delete activity logs older than 30 days?');" style="margin:0;">
+            <input type="hidden" name="admin_action" value="purge_old_logs">
+            <button type="submit" class="dg-adm-btn">Purge &gt;30d</button>
+          </form>
         </div>
-      <?php endif; ?>
+      </div>
 
-      <?php if ($activeTab === 'overview'): ?>
-        <!-- OVERVIEW TAB -->
-        <div class="space-y-6">
+      <!-- Main Body -->
+      <div class="dg-adm-body">
+        <?php if ($flashMsg !== ''): ?>
+          <div style="padding:10px 14px;border-radius:10px;border:1px solid rgba(16,185,129,0.35);background:rgba(16,185,129,0.08);color:#059669;font-size:13px;font-weight:500;">
+            <?= htmlspecialchars($flashMsg, ENT_QUOTES, 'UTF-8') ?>
+          </div>
+        <?php endif; ?>
+        <?php if ($adminDbError !== ''): ?>
+          <div style="padding:10px 14px;border-radius:10px;border:1px solid rgba(244,63,94,0.35);background:rgba(244,63,94,0.08);color:#e11d48;font-size:12px;font-family:monospace;">
+            <?= htmlspecialchars($adminDbError, ENT_QUOTES, 'UTF-8') ?>
+          </div>
+        <?php endif; ?>
+
+        <?php if ($activeTab === 'overview'): ?>
           <div>
-            <h1 class="text-2xl sm:text-3xl font-extrabold text-white">Overview</h1>
-            <p class="text-xs sm:text-sm text-slate-400 mt-1">Real-time health of dginfotech.ai across traffic, subscriptions, and AI telemetry.</p>
+            <h1 style="font-size:22px;font-weight:700;margin:0;color:var(--adm-text);letter-spacing:-0.02em;">Overview</h1>
+            <p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Live telemetry across subscriptions, traffic, and automated bug monitoring.</p>
           </div>
 
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
-            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Active Subscriptions</p>
-              <p class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1"><?= number_format($activeSubsCount) ?></p>
-              <a href="/admin-subscriptions.php" class="text-xs text-indigo-400 hover:underline mt-1 inline-block">Manage CRM &rarr;</a>
-            </div>
-            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Human Guests Today</p>
-              <p class="text-2xl sm:text-3xl font-extrabold text-cyan-400 mt-1"><?= number_format($uniqueGuestsToday) ?></p>
-              <p class="text-xs text-slate-400 mt-1"><?= number_format($uniqueGuestsTotal) ?> all-time</p>
-            </div>
-            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Registered Members</p>
-              <p class="text-2xl sm:text-3xl font-extrabold text-indigo-400 mt-1"><?= number_format($totalUsers) ?></p>
-              <a href="/admin?tab=users" class="text-xs text-indigo-400 hover:underline mt-1 inline-block">View members &rarr;</a>
-            </div>
-            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Open AI Bugs</p>
-              <p class="text-2xl sm:text-3xl font-extrabold <?= $openBugCount > 0 ? 'text-rose-400' : 'text-emerald-400' ?> mt-1"><?= $openBugCount ?></p>
-              <a href="/admin?tab=bugs" class="text-xs text-indigo-400 hover:underline mt-1 inline-block">Open inbox &rarr;</a>
-            </div>
-            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Crawlers &amp; Bots Today</p>
-              <p class="text-2xl sm:text-3xl font-extrabold text-purple-400 mt-1"><?= number_format($botHitsToday) ?></p>
-              <a href="/admin?tab=activity&scope=bot" class="text-xs text-indigo-400 hover:underline mt-1 inline-block">Inspect bots &rarr;</a>
-            </div>
-            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-5">
-              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Errors Today</p>
-              <p class="text-2xl sm:text-3xl font-extrabold <?= $errorsToday > 0 ? 'text-rose-400' : 'text-emerald-400' ?> mt-1"><?= number_format($errorsToday) ?></p>
-              <a href="/admin?tab=activity&scope=errors" class="text-xs text-indigo-400 hover:underline mt-1 inline-block">Inspect errors &rarr;</a>
-            </div>
+          <div class="dg-adm-kpi-grid">
+            <a href="/admin-subscriptions.php" class="dg-adm-kpi" style="text-decoration:none;">
+              <span class="dg-adm-kpi-label">Active Subscriptions</span>
+              <span class="dg-adm-kpi-val" style="color:#059669;"><?= number_format($activeSubsCount) ?></span>
+              <span class="dg-adm-kpi-sub">Manage CRM &rarr;</span>
+            </a>
+            <a href="/admin?tab=guests" class="dg-adm-kpi" style="text-decoration:none;">
+              <span class="dg-adm-kpi-label">Human Guests Today</span>
+              <span class="dg-adm-kpi-val"><?= number_format($uniqueGuestsToday) ?></span>
+              <span class="dg-adm-kpi-sub"><?= number_format($uniqueGuestsTotal) ?> all-time</span>
+            </a>
+            <a href="/admin?tab=users" class="dg-adm-kpi" style="text-decoration:none;">
+              <span class="dg-adm-kpi-label">Registered Members</span>
+              <span class="dg-adm-kpi-val"><?= number_format($totalUsers) ?></span>
+              <span class="dg-adm-kpi-sub">View accounts &rarr;</span>
+            </a>
+            <a href="/admin?tab=bugs" class="dg-adm-kpi" style="text-decoration:none;">
+              <span class="dg-adm-kpi-label">Open AI Bugs</span>
+              <span class="dg-adm-kpi-val" style="color:<?= $openBugCount > 0 ? '#e11d48' : '#059669' ?>;"><?= $openBugCount ?></span>
+              <span class="dg-adm-kpi-sub">Open inbox &rarr;</span>
+            </a>
+            <a href="/admin?tab=activity&scope=bot" class="dg-adm-kpi" style="text-decoration:none;">
+              <span class="dg-adm-kpi-label">Crawlers &amp; Bots Today</span>
+              <span class="dg-adm-kpi-val"><?= number_format($botHitsToday) ?></span>
+              <span class="dg-adm-kpi-sub">Inspect bots &rarr;</span>
+            </a>
+            <a href="/admin?tab=activity&scope=errors" class="dg-adm-kpi" style="text-decoration:none;">
+              <span class="dg-adm-kpi-label">Errors Today</span>
+              <span class="dg-adm-kpi-val" style="color:<?= $errorsToday > 0 ? '#e11d48' : '#059669' ?>;"><?= number_format($errorsToday) ?></span>
+              <span class="dg-adm-kpi-sub">View stream &rarr;</span>
+            </a>
           </div>
 
-          <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl">
-            <h2 class="text-lg font-bold text-white mb-3">Human Visitor Locations (City &amp; Country)</h2>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="dg-adm-card">
+            <div style="font-size:14px;font-weight:600;margin-bottom:14px;color:var(--adm-text);">Human Visitor Locations</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;">
               <?php foreach ($topLocations as $loc):
                 $placeLabel = trim($loc['city_name'] . ($loc['region_name'] !== '' ? ', ' . $loc['region_name'] : ''));
               ?>
-                <a href="/admin?tab=activity&visitor=<?= urlencode((string)$loc['city_name']) ?>" class="rounded-2xl bg-slate-950/80 border border-slate-800 hover:border-indigo-500/40 p-4 transition block">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-indigo-400"><?= htmlspecialchars($loc['country_name'], ENT_QUOTES, 'UTF-8') ?></span>
-                    <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px] font-mono text-slate-300"><?= htmlspecialchars($loc['country_code'], ENT_QUOTES, 'UTF-8') ?></span>
+                <a href="/admin?tab=activity&visitor=<?= urlencode((string)$loc['city_name']) ?>" style="padding:12px;border:1px solid var(--adm-border);border-radius:10px;text-decoration:none;display:block;background:var(--adm-bg);">
+                  <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--adm-muted);">
+                    <span><?= htmlspecialchars($loc['country_name'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <span style="font-family:monospace;"><?= htmlspecialchars($loc['country_code'], ENT_QUOTES, 'UTF-8') ?></span>
                   </div>
-                  <p class="text-base font-extrabold text-white mt-1 truncate"><?= htmlspecialchars($placeLabel, ENT_QUOTES, 'UTF-8') ?></p>
-                  <p class="text-xs text-slate-400 mt-1">
-                    <strong class="text-slate-200"><?= number_format((int)$loc['unique_visitors']) ?></strong> unique &bull; <?= number_format((int)$loc['total_hits']) ?> hits
-                  </p>
+                  <div style="font-size:14px;font-weight:600;color:var(--adm-text);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($placeLabel, ENT_QUOTES, 'UTF-8') ?></div>
+                  <div style="font-size:11px;color:var(--adm-muted);margin-top:2px;"><?= number_format((int)$loc['unique_visitors']) ?> unique &bull; <?= number_format((int)$loc['total_hits']) ?> hits</div>
                 </a>
               <?php endforeach; ?>
             </div>
           </div>
-        </div>
 
-      <?php elseif ($activeTab === 'bugs'): ?>
-        <!-- AI BUG INBOX TAB -->
-        <div class="rounded-3xl bg-slate-900/80 border border-rose-500/30 p-6 shadow-xl space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
+        <?php elseif ($activeTab === 'bugs'): ?>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
             <div>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-white">AI Bug Inbox &amp; Fix Generator</h1>
-              <p class="text-xs text-slate-400">Automatically captures layout overflows, tight heading line-heights, broken images, and JS errors.</p>
+              <h1 style="font-size:22px;font-weight:700;margin:0;">AI Bug Inbox</h1>
+              <p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Auto-captured layout overflows, broken images, and runtime errors.</p>
             </div>
             <form method="POST" action="/admin?tab=bugs">
               <input type="hidden" name="admin_action" value="clear_resolved_bugs">
-              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition cursor-pointer">
-                Clear Resolved
-              </button>
+              <button type="submit" class="dg-adm-btn">Clear Resolved</button>
             </form>
           </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-2.5 pr-3">Bug &amp; Type</th>
-                  <th class="py-2.5 px-3">Page / Lang / Theme</th>
-                  <th class="py-2.5 px-3">Issue Detail</th>
-                  <th class="py-2.5 px-3">Hits</th>
-                  <th class="py-2.5 pl-3 text-right">AI Fix &amp; Status</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/70">
+          <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
+            <table class="dg-adm-table">
+              <thead><tr><th>Type</th><th>Page / Env</th><th>Detail</th><th>Hits</th><th style="text-align:right;">Action</th></tr></thead>
+              <tbody>
                 <?php if (empty($capturedBugs)): ?>
-                  <tr><td colspan="5" class="py-8 text-center text-slate-400">No display or runtime bugs captured yet.</td></tr>
-                <?php else: ?>
-                  <?php foreach ($capturedBugs as $bug):
-                    $bId = (string)($bug['id'] ?? '');
-                    $bStatus = (string)($bug['status'] ?? 'open');
-                    $bFixJson = htmlspecialchars(json_encode($bug['ai_fix'] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: 'null', ENT_QUOTES, 'UTF-8');
-                  ?>
-                    <tr class="hover:bg-slate-800/30 transition">
-                      <td class="py-3 pr-3 whitespace-nowrap">
-                        <span class="px-2 py-0.5 rounded bg-rose-500/15 border border-rose-500/30 text-rose-300 font-mono text-xs font-bold">
-                          <?= htmlspecialchars((string)($bug['type'] ?? 'display_bug'), ENT_QUOTES, 'UTF-8') ?>
-                        </span>
-                        <div class="text-[11px] font-mono text-slate-400 mt-1"><?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?></div>
-                      </td>
-                      <td class="py-3 px-3 text-xs">
-                        <div class="font-mono font-bold text-indigo-300"><?= htmlspecialchars((string)($bug['page'] ?? '/'), ENT_QUOTES, 'UTF-8') ?></div>
-                        <div class="text-slate-400 mt-0.5">Lang: <strong><?= htmlspecialchars((string)($bug['lang'] ?? 'en'), ENT_QUOTES, 'UTF-8') ?></strong> &bull; <?= htmlspecialchars((string)($bug['theme'] ?? 'dark'), ENT_QUOTES, 'UTF-8') ?></div>
-                      </td>
-                      <td class="py-3 px-3 text-xs text-slate-200 max-w-md"><?= htmlspecialchars((string)($bug['message'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
-                      <td class="py-3 px-3 font-bold text-amber-300 whitespace-nowrap"><?= (int)($bug['hits'] ?? 1) ?>x</td>
-                      <td class="py-3 pl-3 text-right whitespace-nowrap space-x-1.5">
-                        <button type="button" data-bug-id="<?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?>" data-existing-fix="<?= $bFixJson ?>" onclick="generateOrViewAiFix(this)" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer">
-                          <?= !empty($bug['ai_fix']) ? 'View AI Fix' : 'Generate AI Fix' ?>
-                        </button>
-                        <?php if ($bStatus !== 'resolved'): ?>
-                          <form method="POST" action="/admin?tab=bugs" class="inline">
-                            <input type="hidden" name="admin_action" value="resolve_bug">
-                            <input type="hidden" name="bug_id" value="<?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?>">
-                            <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-300 text-xs font-medium cursor-pointer">Resolve</button>
-                          </form>
-                        <?php else: ?>
-                          <span class="px-2 py-1 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold">Resolved</span>
-                        <?php endif; ?>
-                      </td>
-                    </tr>
-                  <?php endforeach; ?>
-                <?php endif; ?>
+                  <tr><td colspan="5" style="text-align:center;color:var(--adm-muted);padding:32px;">No bugs captured yet.</td></tr>
+                <?php else: foreach ($capturedBugs as $bug):
+                  $bId = (string)($bug['id'] ?? '');
+                  $bStatus = (string)($bug['status'] ?? 'open');
+                  $bFixJson = htmlspecialchars(json_encode($bug['ai_fix'] ?? null, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: 'null', ENT_QUOTES, 'UTF-8');
+                ?>
+                  <tr>
+                    <td><span class="dg-adm-badge dg-adm-badge-alert"><?= htmlspecialchars((string)($bug['type'] ?? 'bug'), ENT_QUOTES, 'UTF-8') ?></span></td>
+                    <td><div style="font-family:monospace;font-size:12px;"><?= htmlspecialchars((string)($bug['page'] ?? '/'), ENT_QUOTES, 'UTF-8') ?></div><div style="font-size:11px;color:var(--adm-muted);"><?= htmlspecialchars((string)($bug['lang'] ?? 'en'), ENT_QUOTES, 'UTF-8') ?> &bull; <?= htmlspecialchars((string)($bug['theme'] ?? 'dark'), ENT_QUOTES, 'UTF-8') ?></div></td>
+                    <td style="max-width:340px;font-size:12px;"><?= htmlspecialchars((string)($bug['message'] ?? ''), ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= (int)($bug['hits'] ?? 1) ?>x</td>
+                    <td style="text-align:right;white-space:nowrap;">
+                      <button type="button" data-bug-id="<?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?>" data-existing-fix="<?= $bFixJson ?>" onclick="generateOrViewAiFix(this)" class="dg-adm-btn dg-adm-btn-dark"><?= !empty($bug['ai_fix']) ? 'View Fix' : 'AI Fix' ?></button>
+                      <?php if ($bStatus !== 'resolved'): ?>
+                        <form method="POST" action="/admin?tab=bugs" style="display:inline;"><input type="hidden" name="admin_action" value="resolve_bug"><input type="hidden" name="bug_id" value="<?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="dg-adm-btn">Resolve</button></form>
+                      <?php else: ?><span class="dg-adm-badge dg-adm-badge-ok">Resolved</span><?php endif; ?>
+                    </td>
+                  </tr>
+                <?php endforeach; endif; ?>
               </tbody>
             </table>
           </div>
-        </div>
 
-      <?php elseif ($activeTab === 'queries'): ?>
-        <!-- CHANNEL QUERIES TAB -->
-        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl space-y-4">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Channel &amp; Tool Queries</h1>
-            <p class="text-xs text-slate-400">Tracks every <code>@handle</code>, comparison pair, and domain queried across the platform.</p>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-3 pr-3">Page / Tool Route</th>
-                  <th class="py-3 px-3">Queried Detail</th>
-                  <th class="py-3 px-3">Queries</th>
-                  <th class="py-3 px-3">Unique Users</th>
-                  <th class="py-3 px-3">Last Queried</th>
-                  <th class="py-3 pl-3 text-right">Inspect</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/70">
+        <?php elseif ($activeTab === 'queries'): ?>
+          <div><h1 style="font-size:22px;font-weight:700;margin:0;">Channel &amp; Tool Queries</h1><p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Every @handle, comparison pair, and domain queried.</p></div>
+          <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
+            <table class="dg-adm-table">
+              <thead><tr><th>Route</th><th>Query</th><th>Count</th><th>Users</th><th>Last Seen</th><th style="text-align:right;">Logs</th></tr></thead>
+              <tbody>
                 <?php if (empty($pageQueryBreakdown)): ?>
-                  <tr><td colspan="6" class="py-8 text-center text-slate-400">No channel or tool queries recorded yet.</td></tr>
-                <?php else: ?>
-                  <?php foreach ($pageQueryBreakdown as $pq): ?>
-                    <tr class="hover:bg-slate-800/30 transition">
-                      <td class="py-3 pr-3 whitespace-nowrap">
-                        <a href="/admin?tab=activity&page=<?= urlencode((string)$pq['page_path']) ?>" class="px-2.5 py-1 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 font-mono text-xs font-bold">
-                          <?= htmlspecialchars((string)$pq['page_path'], ENT_QUOTES, 'UTF-8') ?>
-                        </a>
-                      </td>
-                      <td class="py-3 px-3 font-semibold text-white"><?= htmlspecialchars((string)$pq['action_detail'], ENT_QUOTES, 'UTF-8') ?></td>
-                      <td class="py-3 px-3 font-bold text-emerald-400"><?= number_format((int)$pq['query_count']) ?></td>
-                      <td class="py-3 px-3 text-slate-300"><?= number_format((int)$pq['unique_users']) ?></td>
-                      <td class="py-3 px-3 text-xs text-slate-300 font-mono whitespace-nowrap"><?= htmlspecialchars((string)$pq['last_queried_at'], ENT_QUOTES, 'UTF-8') ?></td>
-                      <td class="py-3 pl-3 text-right whitespace-nowrap">
-                        <a href="/admin?tab=activity&visitor=<?= urlencode((string)$pq['action_detail']) ?>" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">View Logs</a>
-                      </td>
-                    </tr>
-                  <?php endforeach; ?>
-                <?php endif; ?>
+                  <tr><td colspan="6" style="text-align:center;color:var(--adm-muted);padding:32px;">No queries recorded yet.</td></tr>
+                <?php else: foreach ($pageQueryBreakdown as $pq): ?>
+                  <tr>
+                    <td><span style="font-family:monospace;font-size:12px;"><?= htmlspecialchars((string)$pq['page_path'], ENT_QUOTES, 'UTF-8') ?></span></td>
+                    <td style="font-weight:600;"><?= htmlspecialchars((string)$pq['action_detail'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= number_format((int)$pq['query_count']) ?></td>
+                    <td><?= number_format((int)$pq['unique_users']) ?></td>
+                    <td style="font-size:12px;color:var(--adm-muted);font-family:monospace;"><?= htmlspecialchars((string)$pq['last_queried_at'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="text-align:right;"><a href="/admin?tab=activity&visitor=<?= urlencode((string)$pq['action_detail']) ?>" class="dg-adm-btn">View</a></td>
+                  </tr>
+                <?php endforeach; endif; ?>
               </tbody>
             </table>
           </div>
-        </div>
 
-      <?php elseif ($activeTab === 'guests'): ?>
-        <!-- HUMAN GUESTS TAB -->
-        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl space-y-4">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Human Guest Visitors</h1>
-            <p class="text-xs text-slate-400">Unique <code>GUEST-XXXXXXXX</code> profiles with bots filtered out.</p>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-3 pr-3">Guest ID</th>
-                  <th class="py-3 px-3">Location &amp; ISP</th>
-                  <th class="py-3 px-3">Device</th>
-                  <th class="py-3 px-3">Events</th>
-                  <th class="py-3 px-3">Last Active</th>
-                  <th class="py-3 pl-3 text-right">Journey</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/70">
+        <?php elseif ($activeTab === 'guests'): ?>
+          <div><h1 style="font-size:22px;font-weight:700;margin:0;">Human Guests</h1><p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Unique visitor profiles with bots excluded.</p></div>
+          <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
+            <table class="dg-adm-table">
+              <thead><tr><th>Guest ID</th><th>Location</th><th>Device</th><th>Events</th><th>Last Active</th><th style="text-align:right;">Journey</th></tr></thead>
+              <tbody>
                 <?php if (empty($guestProfiles)): ?>
-                  <tr><td colspan="6" class="py-8 text-center text-slate-400">No human guest visits recorded yet.</td></tr>
-                <?php else: ?>
-                  <?php foreach ($guestProfiles as $g):
-                    $geoLine = trim(implode(', ', array_filter([$g['city_name'], $g['region_name'], $g['country_name']])));
-                  ?>
-                    <tr class="hover:bg-slate-800/30 transition">
-                      <td class="py-3 pr-3 whitespace-nowrap">
-                        <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 font-mono text-xs font-bold">
-                          <?= htmlspecialchars((string)$g['visitor_uid'], ENT_QUOTES, 'UTF-8') ?>
-                        </span>
-                        <div class="text-[11px] font-mono text-slate-400 mt-1"><?= htmlspecialchars((string)$g['ip_address'], ENT_QUOTES, 'UTF-8') ?></div>
-                      </td>
-                      <td class="py-3 px-3">
-                        <div class="font-semibold text-white"><?= htmlspecialchars($geoLine !== '' ? $geoLine : 'Unknown', ENT_QUOTES, 'UTF-8') ?></div>
-                        <?php if (!empty($g['isp_name'])): ?>
-                          <div class="text-[11px] text-slate-400 truncate max-w-[210px]"><?= htmlspecialchars((string)$g['isp_name'], ENT_QUOTES, 'UTF-8') ?></div>
-                        <?php endif; ?>
-                      </td>
-                      <td class="py-3 px-3 text-xs text-slate-300"><?= htmlspecialchars((string)$g['device_info'], ENT_QUOTES, 'UTF-8') ?></td>
-                      <td class="py-3 px-3 whitespace-nowrap">
-                        <span class="font-bold text-indigo-400"><?= (int)$g['event_count'] ?></span>
-                        <?php if ((int)$g['audit_count'] > 0): ?>
-                          <span class="ml-1.5 px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-semibold"><?= (int)$g['audit_count'] ?> q</span>
-                        <?php endif; ?>
-                      </td>
-                      <td class="py-3 px-3 text-xs text-slate-300 font-mono whitespace-nowrap"><?= htmlspecialchars((string)$g['last_seen_at'], ENT_QUOTES, 'UTF-8') ?></td>
-                      <td class="py-3 pl-3 text-right whitespace-nowrap">
-                        <a href="/admin?tab=activity&visitor=<?= urlencode((string)$g['visitor_uid']) ?>" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Inspect</a>
-                      </td>
-                    </tr>
-                  <?php endforeach; ?>
-                <?php endif; ?>
+                  <tr><td colspan="6" style="text-align:center;color:var(--adm-muted);padding:32px;">No guests recorded yet.</td></tr>
+                <?php else: foreach ($guestProfiles as $g):
+                  $geoLine = trim(implode(', ', array_filter([$g['city_name'], $g['country_name']])));
+                ?>
+                  <tr>
+                    <td><div style="font-family:monospace;font-size:12px;font-weight:600;"><?= htmlspecialchars((string)$g['visitor_uid'], ENT_QUOTES, 'UTF-8') ?></div><div style="font-size:11px;color:var(--adm-muted);font-family:monospace;"><?= htmlspecialchars((string)$g['ip_address'], ENT_QUOTES, 'UTF-8') ?></div></td>
+                    <td><?= htmlspecialchars($geoLine ?: 'Unknown', ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="font-size:12px;color:var(--adm-muted);"><?= htmlspecialchars((string)$g['device_info'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= (int)$g['event_count'] ?></td>
+                    <td style="font-size:12px;color:var(--adm-muted);font-family:monospace;"><?= htmlspecialchars((string)$g['last_seen_at'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="text-align:right;"><a href="/admin?tab=activity&visitor=<?= urlencode((string)$g['visitor_uid']) ?>" class="dg-adm-btn">Inspect</a></td>
+                  </tr>
+                <?php endforeach; endif; ?>
               </tbody>
             </table>
           </div>
-        </div>
 
-      <?php elseif ($activeTab === 'users'): ?>
-        <!-- REGISTERED USERS TAB -->
-        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl space-y-4">
-          <div>
-            <h1 class="text-xl sm:text-2xl font-extrabold text-white">Registered Users &amp; Roles</h1>
-            <p class="text-xs text-slate-400">Authenticated accounts, login counts, and admin permissions.</p>
-          </div>
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs sm:text-sm">
-              <thead>
-                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-3 pr-4">User</th>
-                  <th class="py-3 px-3">Role</th>
-                  <th class="py-3 px-3">Logins</th>
-                  <th class="py-3 px-3">Actions</th>
-                  <th class="py-3 px-3">Last Location</th>
-                  <th class="py-3 px-3">Last Login</th>
-                  <th class="py-3 pl-3 text-right">Manage</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/70">
+        <?php elseif ($activeTab === 'users'): ?>
+          <div><h1 style="font-size:22px;font-weight:700;margin:0;">Registered Members</h1><p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Manage accounts, logins, and admin permissions.</p></div>
+          <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
+            <table class="dg-adm-table">
+              <thead><tr><th>User</th><th>Role</th><th>Logins</th><th>Actions</th><th>Last Login</th><th style="text-align:right;">Manage</th></tr></thead>
+              <tbody>
                 <?php foreach ($usersReport as $uRow): ?>
-                  <tr class="hover:bg-slate-800/30 transition">
-                    <td class="py-3 pr-4">
-                      <div class="font-bold text-white"><?= htmlspecialchars($uRow['full_name'], ENT_QUOTES, 'UTF-8') ?></div>
-                      <div class="text-xs text-slate-400"><?= htmlspecialchars($uRow['email'], ENT_QUOTES, 'UTF-8') ?></div>
-                    </td>
-                    <td class="py-3 px-3">
-                      <?php if (($uRow['role'] ?? 'user') === 'admin'): ?>
-                        <span class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-bold">ADMIN</span>
-                      <?php else: ?>
-                        <span class="px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 text-xs font-medium">Member</span>
-                      <?php endif; ?>
-                    </td>
-                    <td class="py-3 px-3 font-semibold text-slate-200"><?= (int)$uRow['login_count'] ?></td>
-                    <td class="py-3 px-3 font-semibold text-indigo-400"><?= (int)$uRow['total_actions'] ?></td>
-                    <td class="py-3 px-3 text-xs text-slate-300"><?= htmlspecialchars((string)($uRow['last_location'] ?: '—'), ENT_QUOTES, 'UTF-8') ?></td>
-                    <td class="py-3 px-3 text-xs text-slate-300 font-mono whitespace-nowrap"><?= htmlspecialchars((string)($uRow['last_login_at'] ?: $uRow['created_at']), ENT_QUOTES, 'UTF-8') ?></td>
-                    <td class="py-3 pl-3 text-right whitespace-nowrap space-x-2">
-                      <a href="/admin?tab=activity&visitor=<?= urlencode((string)$uRow['email']) ?>" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Activity</a>
+                  <tr>
+                    <td><div style="font-weight:600;"><?= htmlspecialchars($uRow['full_name'], ENT_QUOTES, 'UTF-8') ?></div><div style="font-size:12px;color:var(--adm-muted);"><?= htmlspecialchars($uRow['email'], ENT_QUOTES, 'UTF-8') ?></div></td>
+                    <td><span class="dg-adm-badge <?= ($uRow['role'] ?? 'user') === 'admin' ? 'dg-adm-badge-ok' : '' ?>"><?= strtoupper(htmlspecialchars($uRow['role'] ?? 'user', ENT_QUOTES, 'UTF-8')) ?></span></td>
+                    <td><?= (int)$uRow['login_count'] ?></td>
+                    <td><?= (int)$uRow['total_actions'] ?></td>
+                    <td style="font-size:12px;color:var(--adm-muted);font-family:monospace;"><?= htmlspecialchars((string)($uRow['last_login_at'] ?: $uRow['created_at']), ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="text-align:right;white-space:nowrap;">
+                      <a href="/admin?tab=activity&visitor=<?= urlencode((string)$uRow['email']) ?>" class="dg-adm-btn">Activity</a>
                       <?php if ((int)$uRow['id'] !== (int)$adminUser['id']): ?>
-                        <form method="POST" action="/admin?tab=users" class="inline">
-                          <input type="hidden" name="admin_action" value="toggle_role">
-                          <input type="hidden" name="target_user_id" value="<?= (int)$uRow['id'] ?>">
-                          <input type="hidden" name="new_role" value="<?= ($uRow['role'] ?? 'user') === 'admin' ? 'user' : 'admin' ?>">
-                          <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium cursor-pointer">
-                            <?= ($uRow['role'] ?? 'user') === 'admin' ? 'Demote' : 'Make Admin' ?>
-                          </button>
-                        </form>
+                        <form method="POST" action="/admin?tab=users" style="display:inline;"><input type="hidden" name="admin_action" value="toggle_role"><input type="hidden" name="target_user_id" value="<?= (int)$uRow['id'] ?>"><input type="hidden" name="new_role" value="<?= ($uRow['role'] ?? 'user') === 'admin' ? 'user' : 'admin' ?>"><button type="submit" class="dg-adm-btn"><?= ($uRow['role'] ?? 'user') === 'admin' ? 'Demote' : 'Make Admin' ?></button></form>
                       <?php endif; ?>
                     </td>
                   </tr>
@@ -638,120 +758,87 @@ require_once __DIR__ . '/header.php';
               </tbody>
             </table>
           </div>
-        </div>
 
-      <?php else: ?>
-        <!-- LIVE ACTIVITY LOG TAB -->
-        <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 shadow-xl space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-white">Live Activity Stream</h1>
-              <p class="text-xs text-slate-400">Latest 250 visitor, query, error, and bot events.</p>
-            </div>
-            <form method="GET" action="/admin" class="flex flex-wrap items-center gap-2">
+        <?php else: ?>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div><h1 style="font-size:22px;font-weight:700;margin:0;">Activity Log</h1><p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Latest 250 visitor, query, error, and bot events.</p></div>
+            <form method="GET" action="/admin" style="display:flex;gap:8px;flex-wrap:wrap;">
               <input type="hidden" name="tab" value="activity">
-              <input type="text" name="visitor" value="<?= htmlspecialchars($filterVisitor, ENT_QUOTES, 'UTF-8') ?>" placeholder="Guest ID, city, email..." class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none focus:border-indigo-500">
-              <select name="scope" class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white outline-none focus:border-indigo-500">
+              <input type="hidden" name="visitor" value="<?= htmlspecialchars($filterVisitor, ENT_QUOTES, 'UTF-8') ?>">
+              <select name="scope" class="dg-adm-btn" style="padding-right:24px;">
                 <option value="">All Traffic</option>
                 <option value="guest" <?= $filterScope === 'guest' ? 'selected' : '' ?>>Human Guests</option>
                 <option value="member" <?= $filterScope === 'member' ? 'selected' : '' ?>>Members</option>
                 <option value="bot" <?= $filterScope === 'bot' ? 'selected' : '' ?>>Bots</option>
                 <option value="errors" <?= $filterScope === 'errors' ? 'selected' : '' ?>>Errors</option>
               </select>
-              <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer">Filter</button>
+              <button type="submit" class="dg-adm-btn dg-adm-btn-dark">Apply</button>
               <?php if ($filterVisitor !== '' || $filterScope !== '' || $filterType !== '' || $filterPage !== ''): ?>
-                <a href="/admin?tab=activity" class="px-3 py-1.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-medium">Reset</a>
+                <a href="/admin?tab=activity" class="dg-adm-btn">Reset</a>
               <?php endif; ?>
             </form>
           </div>
-
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
-                  <th class="py-2.5 pr-3">Time</th>
-                  <th class="py-2.5 px-3">Visitor</th>
-                  <th class="py-2.5 px-3">Location &amp; Device</th>
-                  <th class="py-2.5 px-3">Action</th>
-                  <th class="py-2.5 px-3">Detail</th>
-                  <th class="py-2.5 pl-3 text-right">JSON</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-800/70">
+          <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
+            <table class="dg-adm-table">
+              <thead><tr><th>Time</th><th>Visitor</th><th>Action</th><th>Detail</th><th style="text-align:right;">JSON</th></tr></thead>
+              <tbody>
                 <?php if (empty($activityLogs)): ?>
-                  <tr><td colspan="6" class="py-8 text-center text-slate-400">No matching activity records found.</td></tr>
-                <?php else: ?>
-                  <?php foreach ($activityLogs as $log):
-                    $vType   = (string)($log['visitor_type'] ?? 'guest');
-                    $actType = (string)$log['action_type'];
-                    $isErr   = (strpos($actType, 'error') !== false || strpos($actType, 'http_') === 0 || in_array($actType, ['horizontal_overflow', 'tight_line_height', 'broken_image', 'promise_rejection'], true));
-                    $locText = trim(implode(', ', array_filter([$log['city_name'] ?? '', $log['country_code'] ?? ''])));
-                  ?>
-                    <tr class="hover:bg-slate-800/30 transition">
-                      <td class="py-2.5 pr-3 whitespace-nowrap text-slate-400 font-mono"><?= htmlspecialchars((string)$log['created_at'], ENT_QUOTES, 'UTF-8') ?></td>
-                      <td class="py-2.5 px-3 whitespace-nowrap">
-                        <?php if ($vType === 'bot'): ?>
-                          <span class="px-2 py-0.5 rounded bg-purple-500/15 text-purple-300 font-mono font-bold"><?= htmlspecialchars((string)($log['visitor_uid'] ?: 'BOT'), ENT_QUOTES, 'UTF-8') ?></span>
-                        <?php elseif ($vType === 'guest'): ?>
-                          <a href="/admin?tab=activity&visitor=<?= urlencode((string)$log['visitor_uid']) ?>" class="px-2 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-mono font-bold"><?= htmlspecialchars((string)($log['visitor_uid'] ?: 'GUEST'), ENT_QUOTES, 'UTF-8') ?></a>
-                        <?php else: ?>
-                          <span class="font-bold text-white"><?= htmlspecialchars((string)$log['user_name'], ENT_QUOTES, 'UTF-8') ?></span>
-                        <?php endif; ?>
-                      </td>
-                      <td class="py-2.5 px-3">
-                        <div class="font-semibold text-slate-200"><?= htmlspecialchars($locText ?: 'Unknown', ENT_QUOTES, 'UTF-8') ?></div>
-                        <div class="text-[11px] text-slate-400"><?= htmlspecialchars((string)($log['device_info'] ?? ''), ENT_QUOTES, 'UTF-8') ?></div>
-                      </td>
-                      <td class="py-2.5 px-3 whitespace-nowrap">
-                        <span class="px-2 py-0.5 rounded-md <?= $isErr ? 'bg-rose-500/20 text-rose-300' : 'bg-indigo-500/15 text-indigo-300' ?> font-semibold"><?= htmlspecialchars($actType, ENT_QUOTES, 'UTF-8') ?></span>
-                        <div class="text-[11px] font-mono text-slate-400 mt-0.5"><?= htmlspecialchars((string)$log['page_path'], ENT_QUOTES, 'UTF-8') ?></div>
-                      </td>
-                      <td class="py-2.5 px-3 <?= $isErr ? 'text-rose-300' : 'text-slate-200' ?> max-w-xs truncate" title="<?= htmlspecialchars((string)$log['action_detail'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string)$log['action_detail'], ENT_QUOTES, 'UTF-8') ?></td>
-                      <td class="py-2.5 pl-3 text-right whitespace-nowrap">
-                        <?php if (!empty($log['context_json'])): ?>
-                          <button type="button" data-json-record="<?= htmlspecialchars((string)$log['context_json'], ENT_QUOTES, 'UTF-8') ?>" onclick="openJsonModal(this)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 font-mono text-[11px] font-semibold cursor-pointer">JSON</button>
-                        <?php else: ?>
-                          <span class="text-slate-500">—</span>
-                        <?php endif; ?>
-                      </td>
-                    </tr>
-                  <?php endforeach; ?>
-                <?php endif; ?>
+                  <tr><td colspan="5" style="text-align:center;color:var(--adm-muted);padding:32px;">No matching events found.</td></tr>
+                <?php else: foreach ($activityLogs as $log):
+                  $vType = (string)($log['visitor_type'] ?? 'guest');
+                  $actType = (string)$log['action_type'];
+                  $isErr = (strpos($actType, 'error') !== false || strpos($actType, 'http_') === 0);
+                ?>
+                  <tr>
+                    <td style="font-size:12px;color:var(--adm-muted);font-family:monospace;white-space:nowrap;"><?= htmlspecialchars((string)$log['created_at'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="font-size:12px;font-family:monospace;"><?= $vType === 'member' || $vType === 'admin' ? htmlspecialchars((string)$log['user_name'], ENT_QUOTES, 'UTF-8') : htmlspecialchars((string)($log['visitor_uid'] ?: strtoupper($vType)), ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><span class="dg-adm-badge <?= $isErr ? 'dg-adm-badge-alert' : '' ?>"><?= htmlspecialchars($actType, ENT_QUOTES, 'UTF-8') ?></span></td>
+                    <td style="max-width:340px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="<?= htmlspecialchars((string)$log['action_detail'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string)$log['action_detail'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="text-align:right;">
+                      <?php if (!empty($log['context_json'])): ?>
+                        <button type="button" data-json-record="<?= htmlspecialchars((string)$log['context_json'], ENT_QUOTES, 'UTF-8') ?>" onclick="openJsonModal(this)" class="dg-adm-btn" style="font-family:monospace;font-size:11px;">JSON</button>
+                      <?php else: ?>—<?php endif; ?>
+                    </td>
+                  </tr>
+                <?php endforeach; endif; ?>
               </tbody>
             </table>
           </div>
-        </div>
-      <?php endif; ?>
+        <?php endif; ?>
+      </div>
     </div>
   </div>
 </section>
 
 <!-- Modals -->
 <div id="json-inspect-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) this.classList.add('hidden');">
-  <div class="max-w-xl w-full rounded-2xl bg-slate-900 border border-slate-700 p-5 shadow-2xl space-y-3">
-    <div class="flex items-center justify-between">
-      <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-400">Structured Telemetry JSON</h3>
-      <button type="button" onclick="document.getElementById('json-inspect-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">Close</button>
+  <div class="max-w-xl w-full rounded-xl bg-slate-900 border border-slate-700 p-5 shadow-2xl space-y-3">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400">Telemetry JSON</h3>
+      <button type="button" onclick="document.getElementById('json-inspect-modal').classList.add('hidden')" class="dg-adm-btn">Close</button>
     </div>
-    <pre id="json-inspect-body" class="rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-96"></pre>
+    <pre id="json-inspect-body" class="rounded-lg bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-96"></pre>
   </div>
 </div>
 
 <div id="ai-fix-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) this.classList.add('hidden');">
-  <div class="max-w-2xl w-full rounded-2xl bg-slate-900 border border-indigo-500/40 p-5 shadow-2xl space-y-3">
-    <div class="flex items-center justify-between gap-2">
-      <div>
-        <h3 class="text-sm font-bold uppercase tracking-wider text-indigo-400">AI Suggested Fix</h3>
-        <p id="ai-fix-meta" class="text-xs text-slate-300 mt-0.5"></p>
-      </div>
-      <button type="button" onclick="document.getElementById('ai-fix-modal').classList.add('hidden')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 text-xs font-bold cursor-pointer">Close</button>
+  <div class="max-w-2xl w-full rounded-xl bg-slate-900 border border-indigo-500/40 p-5 shadow-2xl space-y-3">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div><h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400">AI Suggested Fix</h3><p id="ai-fix-meta" class="text-xs text-slate-300 mt-0.5"></p></div>
+      <button type="button" onclick="document.getElementById('ai-fix-modal').classList.add('hidden')" class="dg-adm-btn">Close</button>
     </div>
     <p id="ai-fix-summary" class="text-xs sm:text-sm text-slate-200"></p>
-    <pre id="ai-fix-code" class="rounded-xl bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-80"></pre>
+    <pre id="ai-fix-code" class="rounded-lg bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-80"></pre>
   </div>
 </div>
 
 <script>
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      var s = document.getElementById('dg-adm-search-input');
+      if (s) { e.preventDefault(); s.focus(); }
+    }
+  });
   function openJsonModal(btn) {
     var raw = btn.getAttribute('data-json-record') || '{}';
     try { raw = JSON.stringify(JSON.parse(raw), null, 2); } catch (e) {}
@@ -778,7 +865,7 @@ require_once __DIR__ . '/header.php';
     })
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        btn.disabled = false; btn.textContent = 'View AI Fix';
+        btn.disabled = false; btn.textContent = 'View Fix';
         if (d && d.ok && d.ai_fix) { btn.setAttribute('data-existing-fix', JSON.stringify(d.ai_fix)); showAiFixModal(bugId, d.ai_fix); }
         else alert((d && d.error) ? d.error : 'Could not generate fix.');
       })
