@@ -209,34 +209,30 @@ require_once __DIR__ . '/header.php';
     min-height: calc(100vh - 110px) !important;
     background: var(--adm-bg) !important;
     color: var(--adm-text) !important;
-  }
-  @media (min-width: 960px) {
-    .dg-adm-shell {
-      grid-template-columns: 248px minmax(0, 1fr) !important;
-    }
+    align-items: start !important;
   }
 
   /* Sidebar */
   .dg-adm-aside {
-@media (min-width: 960px) {
+    background: var(--adm-surface) !important;
+    border-right: 1px solid var(--adm-border) !important;
+    padding: 16px 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 20px !important;
+  }
+  @media (min-width: 960px) {
     .dg-adm-shell {
       grid-template-columns: 248px minmax(0, 1fr) !important;
       align-items: start !important;
     }
     .dg-adm-aside {
+      position: -webkit-sticky !important;
       position: sticky !important;
-      top: 112px !important; /* Clears the sticky site header */
+      top: 112px !important;
       align-self: start !important;
       height: calc(100vh - 112px) !important;
-      overflow-y: auto !important;
-    }
-  }
-  }
-  @media (min-width: 960px) {
-    .dg-adm-aside {
-      position: sticky !important;
-      top: 0 !important;
-      height: calc(100vh - 64px) !important;
       overflow-y: auto !important;
     }
   }
