@@ -238,11 +238,36 @@ $pageDescription = 'Split-layout admin panel for subscriptions, AI bug telemetry
 require_once __DIR__ . '/header.php';
 ?>
 
+<style>
+  .dg-admin-shell {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 1.5rem !important;
+    align-items: start !important;
+    width: 100% !important;
+  }
+  @media (min-width: 960px) {
+    .dg-admin-shell {
+      grid-template-columns: 260px minmax(0, 1fr) !important;
+    }
+    .dg-admin-sidebar {
+      position: sticky !important;
+      top: 5rem !important;
+      width: 260px !important;
+      max-width: 260px !important;
+    }
+  }
+  .dg-admin-main {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+</style>
+
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
-  <div class="flex flex-col lg:flex-row gap-6 items-start">
+  <div class="dg-admin-shell">
 
     <!-- LEFT SIDEBAR (Dodo-Style Navigation) -->
-    <aside class="w-full lg:w-64 shrink-0 lg:sticky lg:top-20 rounded-3xl bg-slate-900/90 border border-slate-800 p-4 shadow-xl space-y-5">
+    <aside class="dg-admin-sidebar rounded-3xl bg-slate-900/90 border border-slate-800 p-4 shadow-xl space-y-5">
       <div class="px-2 pb-3 border-b border-slate-800/80">
         <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[10px] font-bold uppercase tracking-wider mb-1.5">
           Admin AI Panel
@@ -308,7 +333,7 @@ require_once __DIR__ . '/header.php';
     </aside>
 
     <!-- RIGHT MAIN WORKSPACE -->
-    <div class="flex-1 min-w-0 w-full space-y-6">
+    <div class="dg-admin-main space-y-6">
       <?php if ($flashMsg !== ''): ?>
         <div class="rounded-2xl bg-emerald-500/15 border border-emerald-500/40 px-4 py-3 text-sm text-emerald-300 font-medium">
           <?= htmlspecialchars($flashMsg, ENT_QUOTES, 'UTF-8') ?>
