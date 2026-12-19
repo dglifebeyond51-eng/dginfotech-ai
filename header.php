@@ -823,7 +823,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         window.fetch = function (input, init) {
           var urlStr = typeof input === 'string' ? input : (input && input.url ? input.url : '');
           return origFetch(input, init).then(function (resp) {
-            if (urlStr.indexOf('action=log_bug') === -1) {
+            if (urlStr.indexOf('action=log_bug') === -1 && (urlStr.indexOf('/api.php') !== -1 || urlStr.indexOf(window.location.hostname) !== -1 || urlStr.charAt(0) === '/')) {
               if (!resp.ok) {
                 sendBugReport({
                   type: 'api_error',
