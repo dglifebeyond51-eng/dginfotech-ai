@@ -113,6 +113,8 @@ if (preg_match('#<meta[^>]+name=["\']description["\'][^>]+content=["\'](.*?)["\'
 }
 
 $hasJsonLd = (stripos($html, 'application/ld+json') !== false);
+$hasJsonLdLabel = $hasJsonLd ? 'Yes' : 'No';
+
 $headings = [];
 if (preg_match_all('#<(h[1-3])[^>]*>(.*?)</\1>#is', $html, $hm, PREG_SET_ORDER)) {
     foreach (array_slice($hm, 0, 18) as $hMatch) {
@@ -122,6 +124,7 @@ if (preg_match_all('#<(h[1-3])[^>]*>(.*?)</\1>#is', $html, $hm, PREG_SET_ORDER))
         }
     }
 }
+$implodeHeadings = !empty($headings) ? implode("\n", $headings) : 'No H1-H3 headings detected.';
 
 $cleanHtml = preg_replace('#<(script|style|noscript|svg|iframe)[^>]*>.*?</\1>#is', ' ', $html);
 $bodyText = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags((string)$cleanHtml), ENT_QUOTES, 'UTF-8')));
@@ -135,7 +138,7 @@ Analyze this webpage snapshot:
 URL: {$finalUrl}
 Title: {$title}
 Meta Description: {$metaDesc}
-Has Existing JSON-LD Schema: {$hasJsonLd}
+Has Existing JSON-LD Schema: {$hasJsonLdLabel}
 Headings:
 {$implodeHeadings}
 
@@ -159,9 +162,6 @@ Return ONLY valid JSON (no markdown code fences) with this exact schema:
   "client_pitch": "<short 3-sentence email pitch an agency can send to the site owner using these exact findings>"
 }
 PROMPT;
-
-$implodeHeadings = !empty($headings) ? implode("\n", $headings) : 'No H1-H3 headings detected.';
-$prompt = str_replace('{$implodeHeadings}', $implodeHeadings, $prompt);
 
 $geminiEndpoint = 'https://generativelanguage.googleapis.com/v1beta/models/' . urlencode($model) . ':generateContent?key=' . urlencode($apiKey);
 $reqPayload = [
