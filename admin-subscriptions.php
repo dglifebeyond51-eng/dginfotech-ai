@@ -119,6 +119,10 @@ require_once __DIR__ . '/header.php';
       margin-left: 248px !important;
       width: calc(100% - 248px) !important;
     }
+    #dg-global-footer {
+      margin-left: 248px !important;
+      width: calc(100% - 248px) !important;
+    }
   }
 
   .dg-adm-brand {
