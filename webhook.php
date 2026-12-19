@@ -27,9 +27,9 @@ if (empty($secret)) {
 }
 
 // Strip 'whsec_' prefix and base64-decode secret key
-$secretKey = base64_decode(preg_replace('/^whsec_/', '', $secret));
+$secretKey     = base64_decode(preg_replace('/^whsec_/', '', $secret));
 $signedContent = "{$msgId}.{$timestamp}.{$payload}";
-$expectedSig = base64_encode(hash_hmac('sha256', $signedContent, $secretKey, true));
+$expectedSig   = base64_encode(hash_hmac('sha256', $signedContent, $secretKey, true));
 
 // Header can contain multiple space-separated signatures like "v1,abc... v1,def..."
 $verified = false;
@@ -48,7 +48,7 @@ if (!$verified) {
 }
 
 // 3. Parse event JSON
-$event = json_decode($payload, true);
+$event     = json_decode($payload, true);
 $eventType = $event['type'] ?? '';
 $data      = $event['data'] ?? [];
 
@@ -74,6 +74,21 @@ try {
         $pdo = $conn;
     }
 
+    // Look up the user by email in your `users` table
+    $uStmt = $pdo->prepare("SELECT id, credits_balance FROM users WHERE email = ? LIMIT 1");
+    $uStmt->execute([$email]);
+    $user = $uStmt->fetch(PDO::FETCH_ASSOC);
+
+    if (!$user) {
+        error_log("Dodo webhook: No user found for email {$email}");
+        http_response_code(200);
+        echo json_encode(['status' => 'ignored', 'reason' => 'user not found: ' . $email]);
+        exit;
+    }
+
+    $userId      = (int)$user['id'];
+    $prevBalance = (int)($user['credits_balance'] ?? 0);
+
     if (in_array($eventType, ['payment.succeeded', 'subscription.active', 'subscription.renewed'], true)) {
         if (!isset($plans[$productId])) {
             http_response_code(200);
@@ -81,33 +96,44 @@ try {
             exit;
         }
 
-        $planInfo = $plans[$productId];
+        $planInfo   = $plans[$productId];
+        $delta      = (int)$planInfo['credits'];
+        $newBalance = $prevBalance + $delta;
+        $note       = "Dodo {$planInfo['plan']} ({$eventType}) | msg:{$msgId}";
 
-        // Log the credit grant in credit_transactions
+        // 1. Insert into your exact credit_transactions schema
         $stmt = $pdo->prepare(
-            "INSERT INTO credit_transactions (user_email, plan_name, credits_delta, event_type, reference_id, created_at)
+            "INSERT INTO credit_transactions (user_id, action_key, credits_delta, balance_after, note, created_at)
              VALUES (?, ?, ?, ?, ?, NOW())"
         );
         $stmt->execute([
-            $email,
-            $planInfo['plan'],
-            $planInfo['credits'],
-            $eventType,
-            $msgId
+            $userId,
+            'dodo_' . $planInfo['plan'],
+            $delta,
+            $newBalance,
+            $note
         ]);
+
+        // 2. Update the user's credits balance
+        $up = $pdo->prepare("UPDATE users SET credits_balance = ? WHERE id = ?");
+        $up->execute([$newBalance, $userId]);
 
     } elseif ($eventType === 'subscription.cancelled') {
         $stmt = $pdo->prepare(
-            "INSERT INTO credit_transactions (user_email, plan_name, credits_delta, event_type, reference_id, created_at)
-             VALUES (?, 'free', 0, ?, ?, NOW())"
+            "INSERT INTO credit_transactions (user_id, action_key, credits_delta, balance_after, note, created_at)
+             VALUES (?, 'dodo_cancelled', 0, ?, ?, NOW())"
         );
-        $stmt->execute([$email, $eventType, $msgId]);
+        $stmt->execute([
+            $userId,
+            $prevBalance,
+            "Dodo subscription.cancelled | msg:{$msgId}"
+        ]);
     }
 
     http_response_code(200);
-    echo json_encode(['status' => 'ok', 'event' => $eventType]);
+    echo json_encode(['status' => 'ok', 'event' => $eventType, 'user_id' => $userId]);
 } catch (Throwable $e) {
     error_log('Dodo webhook error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['error' => 'Database error']);
+    echo json_encode(['error' => 'Database error: ' . $e->getMessage()]);
 }
