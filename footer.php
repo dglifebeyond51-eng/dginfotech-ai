@@ -1,4 +1,11 @@
 <?php
+// footer.php — Balanced 4-Column Dual-Theme Global Footer
+if (!defined('SUPPORT_EMAIL') && file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
+$supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.ai';
+?>
+<?php
 // footer.php — Balanced 4-Column Dual-Theme Global Footer (Single-Line Links, Crisp Light/Dark Borders), CLS-Safe Ad Slot Containers, Fixed Rounded FAQ Card Box, Compact Centered Channel Header Buttons, Phase 3 Retention Suite (<=100 Char Titles & <=500 Char Tags), Per-Page Query Tracking, Format Filter on Outlier Videos, 2x2 Grids & Unified FAQ System
 ?>
   </main>
