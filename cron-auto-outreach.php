@@ -134,7 +134,7 @@ function sendHostingerSmtp(string $to, string $subject, string $body, string $fr
         "To: <{$to}>",
         "Subject: {$subject}",
         "MIME-Version: 1.0",
-        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Type: text/html; charset=UTF-8",
         "Content-Transfer-Encoding: 8bit",
     ]);
 
@@ -165,18 +165,29 @@ foreach ($leads as $lead) {
     $topGap   = $audit['gap'];
     $auditUrl = 'https://dginfotech.ai/geo-audit?url=' . urlencode($domain);
 
-    $subject = "Quick AI search (GEO) audit for {$company} — Score: {$score}/100";
-    $body    = "Hi {$company} team,\n\n"
-             . "I ran an automated AI Search (GEO) visibility check on {$domain} across ChatGPT, Perplexity, and Google AI Overviews.\n\n"
-             . "• Estimated AI Readiness Score: {$score}/100\n"
-             . "• Top Opportunity Found: {$topGap}\n\n"
-             . "You can view the live audit report and copy-paste JSON-LD schema fixes here:\n"
-             . "{$auditUrl}\n\n"
-             . "If you run an agency or manage multiple client sites, Pro ($79/mo) unlocks white-label PDF exports with your own logo and unlimited audits.\n\n"
-             . "Best,\n"
-             . "Deepak Ghule\n"
-             . "dginfotech.ai | {$fromEmail}\n\n"
-             . "(Reply \"no\" to opt out of future audits.)";
+    $subject     = "Quick AI search (GEO) audit for {$company} — Score: {$score}/100";
+    $safeCompany = htmlspecialchars($company, ENT_QUOTES, 'UTF-8');
+    $safeDomain  = htmlspecialchars($domain, ENT_QUOTES, 'UTF-8');
+    $safeGap     = htmlspecialchars($topGap, ENT_QUOTES, 'UTF-8');
+    $safeUrl     = htmlspecialchars($auditUrl, ENT_QUOTES, 'UTF-8');
+    $logoUrl     = 'https://dginfotech.ai/assets/logo.png';
+
+    $body = "<div style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0f172a; line-height: 1.6; max-width: 600px;\">"
+          . "<p>Hi {$safeCompany} team,</p>"
+          . "<p>We ran an automated AI Search (GEO) visibility check on <strong>{$safeDomain}</strong> across ChatGPT, Perplexity, and Google AI Overviews.</p>"
+          . "<ul style=\"padding-left: 18px;\">"
+          . "<li><strong>Estimated AI Readiness Score:</strong> {$score}/100</li>"
+          . "<li><strong>Top Opportunity Found:</strong> {$safeGap}</li>"
+          . "</ul>"
+          . "<p>You can view the live audit report and copy-paste JSON-LD schema fixes here:<br>"
+          . "<a href=\"{$safeUrl}\" style=\"color: #4f46e5; font-weight: 600;\">{$safeUrl}</a></p>"
+          . "<p>If you run an agency or manage multiple client sites, Pro ($79/mo) unlocks white-label PDF exports with your own logo and unlimited audits.</p>"
+          . "<p style=\"margin-top: 24px;\">Best,<br><strong>Team dginfotech.ai</strong><br>"
+          . "<a href=\"https://dginfotech.ai\" style=\"color: #4f46e5; text-decoration: none;\">dginfotech.ai</a> | "
+          . "<a href=\"mailto:{$fromEmail}\" style=\"color: #4f46e5; text-decoration: none;\">{$fromEmail}</a></p>"
+          . "<p style=\"margin-top: 12px;\"><a href=\"https://dginfotech.ai\"><img src=\"{$logoUrl}\" alt=\"dginfotech.ai\" style=\"height: 36px; width: auto; border: 0;\"></a></p>"
+          . "<p style=\"font-size: 11px; color: #64748b; margin-top: 18px;\">(Reply &ldquo;no&rdquo; to opt out of future audits.)</p>"
+          . "</div>";
 
     $smtpDebug = [];
     $sent = sendHostingerSmtp($toEmail, $subject, $body, $fromEmail, 'DGInfotech AI', $smtpDebug);

@@ -3,6 +3,7 @@
 $pageTitle = 'AI Search Visibility (GEO) Audit & Fix Engine | dginfotech.ai';
 $pageDescription = 'Audit any website for ChatGPT, Gemini, Perplexity & Google AI Overview readiness. Get an instant GEO score, copy-paste JSON-LD schema, AI rewrites, and a client pitch email.';
 require_once __DIR__ . '/header.php';
+$initialUrl = trim((string)($_GET['url'] ?? ''));
 ?>
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
@@ -40,6 +41,7 @@ require_once __DIR__ . '/header.php';
       <input
         type="text"
         id="geo-url-input"
+        value="<?= htmlspecialchars($initialUrl, ENT_QUOTES, 'UTF-8') ?>"
         placeholder="https://example.com"
         required
         class="flex-1 rounded-2xl bg-slate-950 border border-slate-700/80 px-5 py-4 text-sm sm:text-base text-white placeholder-slate-500 outline-none focus:border-indigo-500 transition"
@@ -126,7 +128,6 @@ require_once __DIR__ . '/header.php';
     }).join('');
 
     resultsEl.innerHTML =
-      // Top Score Card
       '<div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-4">' +
         '<div class="flex flex-wrap items-center justify-between gap-4">' +
           '<div class="space-y-1">' +
@@ -142,19 +143,16 @@ require_once __DIR__ . '/header.php';
         (res.credits_remaining != null ? '<p class="text-xs text-slate-400">1 credit used &bull; <strong>' + res.credits_remaining + '</strong> credits remaining &bull; Model: ' + esc(res.model) + '</p>' : '') +
       '</div>' +
 
-      // Top Citation Gaps
       '<div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-4">' +
         '<h3 class="text-lg font-extrabold text-white">Top AI Citation Gaps</h3>' +
         '<div style="display:flex;flex-direction:column;gap:10px;">' + (gapsHtml || '<p class="text-sm text-slate-400">No major gaps detected.</p>') + '</div>' +
       '</div>' +
 
-      // Page Rewrites
       '<div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-4">' +
         '<h3 class="text-lg font-extrabold text-white">3 Ready-to-Paste AI Page Rewrites</h3>' +
         '<div class="grid grid-cols-1 gap-3">' + rewritesHtml + '</div>' +
       '</div>' +
 
-      // JSON-LD Schema
       '<div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">' +
         '<div class="flex flex-wrap items-center justify-between gap-2">' +
           '<h3 class="text-lg font-extrabold text-white">Copy-Paste JSON-LD Schema</h3>' +
@@ -163,7 +161,6 @@ require_once __DIR__ . '/header.php';
         '<pre id="geo-schema-code" class="rounded-2xl bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap">' + esc(a.json_ld_schema || '') + '</pre>' +
       '</div>' +
 
-      // Client Pitch Email
       '<div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">' +
         '<div class="flex flex-wrap items-center justify-between gap-2">' +
           '<h3 class="text-lg font-extrabold text-white">Agency Client Pitch Email</h3>' +
@@ -189,6 +186,7 @@ require_once __DIR__ . '/header.php';
   async function runAudit(urlVal) {
     var clean = String(urlVal || '').trim();
     if (!clean) return;
+    if (!/^https?:\/\//i.test(clean)) clean = 'https://' + clean;
     input.value = clean;
     errBox.classList.add('hidden');
     errBox.textContent = '';
@@ -224,6 +222,13 @@ require_once __DIR__ . '/header.php';
   document.querySelectorAll('[data-geo-try]').forEach(function (b) {
     b.addEventListener('click', function () { runAudit(b.getAttribute('data-geo-try')); });
   });
+
+  // Auto-run if ?url= is passed in the link (e.g. from automated outreach emails)
+  var params = new URLSearchParams(window.location.search);
+  var autoUrl = (params.get('url') || '').trim();
+  if (autoUrl) {
+    setTimeout(function () { runAudit(autoUrl); }, 250);
+  }
 })();
 </script>
 
