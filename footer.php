@@ -2095,6 +2095,13 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
             csvBtn.innerHTML = '&#11015; Export CSV';
             csvBtn.onclick = function () { exportChannelAuditCsv(lastAuditData); };
 
+            var kitLink = document.createElement('a');
+            kitLink.id = 'dg-media-kit-btn';
+            kitLink.href = '/kit.php?handle=' + encodeURIComponent(payload.channel.handle || payload.channel.id || '');
+            kitLink.className = 'dg-nav-pill inline-flex items-center justify-center h-10 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition cursor-pointer';
+            kitLink.innerHTML = 'Media Kit &rarr;';
+
+            bar.insertBefore(kitLink, bar.firstChild);
             bar.insertBefore(csvBtn, bar.firstChild);
             bar.insertBefore(watchBtn, bar.firstChild);
           } else {
