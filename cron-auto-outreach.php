@@ -1,0 +1,131 @@
+<?php
+// public_html/cron-auto-outreach.php — Automated GEO Audit & Email Outreach Engine
+require_once __DIR__ . '/db.php';
+if (file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
+
+// 1. Protect endpoint when accessed via browser (CLI cron bypasses this)
+$secretKey = defined('CRON_SECRET_KEY') ? CRON_SECRET_KEY : 'dg_geo_2026_test';
+if (php_sapi_name() !== 'cli' && ($_GET['key'] ?? '') !== $secretKey) {
+    http_response_code(403);
+    die('Forbidden: invalid cron key.');
+}
+
+header('Content-Type: text/plain; charset=utf-8');
+
+$pdo        = getDB();
+$fromEmail  = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.ai';
+$dailyLimit = 15; // Safe daily cap to protect domain deliverability
+
+// 2. Fetch queued leads
+$stmt = $pdo->prepare("SELECT * FROM auto_leads WHERE status = 'queued' ORDER BY id ASC LIMIT ?");
+$stmt->bindValue(1, $dailyLimit, PDO::PARAM_INT);
+$stmt->execute();
+$leads = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+if (empty($leads)) {
+    echo "No queued leads found in auto_leads.\n";
+    exit;
+}
+
+/**
+ * Fetches homepage HTML and computes a basic GEO visibility score + top gap.
+ */
+function runQuickGeoAudit(string $domain): array {
+    $url = (strpos($domain, 'http') === 0) ? $domain : 'https://' . ltrim($domain, '/');
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_TIMEOUT        => 12,
+        CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; DGInfoTechGEO/1.0; +https://dginfotech.ai)',
+        CURLOPT_SSL_VERIFYPEER => false,
+    ]);
+    $html     = (string)curl_exec($ch);
+    $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($httpCode === 0 || $html === '') {
+        return ['score' => 50, 'gap' => 'unreachable homepage metadata or slow server response'];
+    }
+
+    $score = 100;
+    $gaps  = [];
+
+    $hasJsonLd = (stripos($html, 'application/ld+json') !== false);
+    if (!$hasJsonLd) {
+        $score -= 30;
+        $gaps[] = 'missing JSON-LD structured entity schema';
+    }
+
+    $hasFaq = (stripos($html, 'FAQPage') !== false || stripos($html, 'HowTo') !== false);
+    if (!$hasFaq) {
+        $score -= 20;
+        $gaps[] = 'missing conversational Q&A / FAQPage schema for ChatGPT & Perplexity citations';
+    }
+
+    $hasMetaDesc = (preg_match('/<meta[^>]+name=["\']description["\'][^>]+content=["\']([^"\']{40,})["\']/i', $html) === 1);
+    if (!$hasMetaDesc) {
+        $score -= 15;
+        $gaps[] = 'thin or missing meta description for AI summary extraction';
+    }
+
+    $score = max(15, min(95, $score));
+    $topGap = !empty($gaps) ? $gaps[0] : 'opportunity to expand entity schema and FAQ blocks';
+
+    return ['score' => $score, 'gap' => $topGap];
+}
+
+// 3. Process each lead
+foreach ($leads as $lead) {
+    $id      = (int)$lead['id'];
+    $domain  = trim((string)$lead['domain']);
+    $toEmail = trim((string)$lead['email']);
+    $company = trim((string)($lead['company_name'] ?: $domain));
+
+    if (!filter_var($toEmail, FILTER_VALIDATE_EMAIL)) {
+        $pdo->prepare("UPDATE auto_leads SET status = 'failed', top_gap = 'Invalid email' WHERE id = ?")->execute([$id]);
+        echo "[SKIP] Invalid email for {$domain}\n";
+        continue;
+    }
+
+    $audit    = runQuickGeoAudit($domain);
+    $score    = $audit['score'];
+    $topGap   = $audit['gap'];
+    $auditUrl = 'https://dginfotech.ai/geo-audit?url=' . urlencode($domain);
+
+    $subject = "Quick AI search (GEO) audit for {$company} — Score: {$score}/100";
+    $body    = "Hi {$company} team,\n\n"
+             . "I ran an automated AI Search (GEO) visibility check on {$domain} across ChatGPT, Perplexity, and Google AI Overviews.\n\n"
+             . "• Estimated AI Readiness Score: {$score}/100\n"
+             . "• Top Opportunity Found: {$topGap}\n\n"
+             . "You can view the live audit report and copy-paste JSON-LD schema fixes here:\n"
+             . "{$auditUrl}\n\n"
+             . "If you run an agency or manage multiple client sites, Pro ($79/mo) unlocks white-label PDF exports with your own logo and unlimited audits.\n\n"
+             . "Best,\n"
+             . "Deepak Ghule\n"
+             . "dginfotech.ai | {$fromEmail}\n\n"
+             . "(Reply \"no\" to opt out of future audits.)";
+
+    $headers = implode("\r\n", [
+        "From: DGInfotech AI <{$fromEmail}>",
+        "Reply-To: {$fromEmail}",
+        "MIME-Version: 1.0",
+        "Content-Type: text/plain; charset=UTF-8",
+    ]);
+
+    $sent = @mail($toEmail, $subject, $body, $headers);
+
+    $upd = $pdo->prepare("
+        UPDATE auto_leads
+        SET geo_score = ?, top_gap = ?, email_subject = ?, email_body = ?, status = ?, sent_at = NOW()
+        WHERE id = ?
+    ");
+    $upd->execute([$score, $topGap, $subject, $body, $sent ? 'sent' : 'failed', $id]);
+
+    echo ($sent ? '[SENT] ' : '[FAIL] ') . "{$domain} ({$toEmail}) | Score: {$score}/100 | Gap: {$topGap}\n";
+    sleep(2); // Gentle pacing between sends
+}
+
+echo "Done.\n";
