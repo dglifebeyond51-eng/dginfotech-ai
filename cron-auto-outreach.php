@@ -185,7 +185,7 @@ foreach ($leads as $lead) {
           . "<p style=\"margin-top: 24px;\">Best,<br><strong>Team dginfotech.ai</strong><br>"
           . "<a href=\"https://dginfotech.ai\" style=\"color: #4f46e5; text-decoration: none;\">dginfotech.ai</a> | "
           . "<a href=\"mailto:{$fromEmail}\" style=\"color: #4f46e5; text-decoration: none;\">{$fromEmail}</a></p>"
-          . "<p style=\"margin-top: 12px;\"><a href=\"https://dginfotech.ai\"><img src=\"{$logoUrl}\" alt=\"dginfotech.ai\" style=\"height: 36px; width: auto; border: 0;\"></a></p>"
+          . "<p style=\"margin-top: 12px;\"><a href=\"https://dginfotech.ai\"><img src=\"{$logoUrl}\" alt=\"dginfotech.ai\" width=\"200\" style=\"width: 200px; max-width: 100%; height: auto; border: 0; display: block;\"></a></p>"
           . "<p style=\"font-size: 11px; color: #64748b; margin-top: 18px;\">(Reply &ldquo;no&rdquo; to opt out of future audits.)</p>"
           . "</div>";
 
