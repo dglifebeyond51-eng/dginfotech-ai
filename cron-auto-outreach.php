@@ -77,6 +77,76 @@ function runQuickGeoAudit(string $domain): array {
     return ['score' => $score, 'gap' => $topGap];
 }
 
+/**
+ * Sends email via authenticated Hostinger SMTP (SSL port 465).
+ */
+function sendHostingerSmtp(string $to, string $subject, string $body, string $fromEmail, string $fromName, array &$debug = []): bool {
+    $host = defined('SMTP_HOST') ? SMTP_HOST : 'smtp.hostinger.com';
+    $port = defined('SMTP_PORT') ? (int)SMTP_PORT : 465;
+    $user = defined('SMTP_USER') ? SMTP_USER : $fromEmail;
+    $pass = defined('SMTP_PASS') ? SMTP_PASS : '';
+
+    if ($pass === '') {
+        $debug[] = 'SMTP_PASS is not set in config.php';
+        return false;
+    }
+
+    $ctx = stream_context_create(['ssl' => ['verify_peer' => false, 'verify_peer_name' => false]]);
+    $fp = @stream_socket_client("ssl://{$host}:{$port}", $errno, $errstr, 15, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$fp) {
+        $debug[] = "Connect failed: {$errstr} ({$errno})";
+        return false;
+    }
+
+    $read = function () use ($fp) {
+        $resp = '';
+        while ($line = fgets($fp, 515)) {
+            $resp .= $line;
+            if (substr($line, 3, 1) === ' ') break;
+        }
+        return $resp;
+    };
+    $cmd = function (string $line) use ($fp, $read, &$debug) {
+        fwrite($fp, $line . "\r\n");
+        $r = $read();
+        $debug[] = trim($r);
+        return $r;
+    };
+
+    $debug[] = trim($read());
+    $cmd('EHLO dginfotech.ai');
+    $cmd('AUTH LOGIN');
+    $cmd(base64_encode($user));
+    $authResp = $cmd(base64_encode($pass));
+    if (strpos($authResp, '235') !== 0) {
+        fclose($fp);
+        return false;
+    }
+
+    $cmd("MAIL FROM:<{$fromEmail}>");
+    $cmd("RCPT TO:<{$to}>");
+    $cmd('DATA');
+
+    $headers = implode("\r\n", [
+        "Date: " . date('r'),
+        "From: {$fromName} <{$fromEmail}>",
+        "Reply-To: {$fromEmail}",
+        "To: <{$to}>",
+        "Subject: {$subject}",
+        "MIME-Version: 1.0",
+        "Content-Type: text/plain; charset=UTF-8",
+        "Content-Transfer-Encoding: 8bit",
+    ]);
+
+    fwrite($fp, $headers . "\r\n\r\n" . str_replace("\r\n.", "\r\n..", $body) . "\r\n.\r\n");
+    $dataResp = $read();
+    $debug[] = trim($dataResp);
+    $cmd('QUIT');
+    fclose($fp);
+
+    return (strpos($dataResp, '250') === 0);
+}
+
 // 3. Process each lead
 foreach ($leads as $lead) {
     $id      = (int)$lead['id'];
@@ -108,14 +178,11 @@ foreach ($leads as $lead) {
              . "dginfotech.ai | {$fromEmail}\n\n"
              . "(Reply \"no\" to opt out of future audits.)";
 
-    $headers = implode("\r\n", [
-        "From: DGInfotech AI <{$fromEmail}>",
-        "Reply-To: {$fromEmail}",
-        "MIME-Version: 1.0",
-        "Content-Type: text/plain; charset=UTF-8",
-    ]);
-
-    $sent = @mail($toEmail, $subject, $body, $headers);
+    $smtpDebug = [];
+    $sent = sendHostingerSmtp($toEmail, $subject, $body, $fromEmail, 'DGInfotech AI', $smtpDebug);
+    if (!$sent) {
+        echo "    SMTP Error: " . end($smtpDebug) . "\n";
+    }
 
     $upd = $pdo->prepare("
         UPDATE auto_leads
