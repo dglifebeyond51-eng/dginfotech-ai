@@ -1,5 +1,5 @@
 <?php
-// index.php — Unified Single-Form Hero + Working Interactive Preview Card
+// index.php — Unified Command Bar Hero with Fully Dynamic Context-Aware Preview Card
 require_once __DIR__ . '/header.php';
 $initialQuery = trim((string)($_GET['q'] ?? ''));
 ?>
@@ -75,60 +75,19 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
         <div id="api-status-banner" style="font-size:12px;color:var(--dg-text-subtle);"></div>
       </div>
 
-      <!-- Right: Working Interactive Preview Card -->
+      <!-- Right: FULLY DYNAMIC CONTEXT-AWARE PREVIEW CARD -->
       <div class="dg-crisp-card" style="background:var(--dg-surface-2);border:1.5px solid var(--dg-border);border-radius:20px;padding:1.25rem;display:flex;flex-direction:column;gap:14px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--dg-border-soft);">
           <div>
-            <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#4f46e5;display:block;">Interactive Preview</span>
-            <span style="font-size:15px;font-weight:800;color:var(--dg-text);">Client-Ready Deliverable</span>
+            <span id="pv-eyebrow" style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#4f46e5;display:block;">Interactive Preview</span>
+            <span id="pv-title" style="font-size:15px;font-weight:800;color:var(--dg-text);">Client-Ready Deliverable</span>
           </div>
-          <span style="padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.32);color:#059669;font-size:11px;font-weight:700;">White-Label</span>
+          <span id="pv-badge" style="padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.32);color:#059669;font-size:11px;font-weight:700;white-space:nowrap;">White-Label</span>
         </div>
 
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:12px;background:var(--dg-bg);border:1px solid var(--dg-border-soft);" role="tablist">
-          <button type="button" data-preview-tab="score"  class="dg-prev-tab is-active">01 Score</button>
-          <button type="button" data-preview-tab="schema" class="dg-prev-tab">02 Schema</button>
-          <button type="button" data-preview-tab="pdf"    class="dg-prev-tab">03 PDF</button>
-        </div>
+        <div id="pv-tabs" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:12px;background:var(--dg-bg);border:1px solid var(--dg-border-soft);" role="tablist"></div>
 
-        <div data-preview-panel="score" style="display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--dg-surface);border:1px solid var(--dg-border-soft);">
-            <div>
-              <p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">AI Citation Readiness</p>
-              <p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">ChatGPT, Perplexity &amp; AI Overviews</p>
-            </div>
-            <span style="padding:5px 11px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-size:13px;font-weight:800;">92/100</span>
-          </div>
-          <div>
-            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--dg-text-muted);margin-bottom:5px;">
-              <span>Entity &amp; FAQ Schema</span><span style="color:#059669;">Strong</span>
-            </div>
-            <div style="height:8px;border-radius:999px;background:var(--dg-border-soft);overflow:hidden;">
-              <div style="height:100%;width:92%;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#7c3aed,#10b981);"></div>
-            </div>
-          </div>
-        </div>
-
-        <div data-preview-panel="schema" style="display:none;">
-          <pre style="margin:0;padding:12px;border-radius:12px;background:#0f172a;color:#6ee7b7;font-size:11px;font-family:ui-monospace,monospace;overflow-x:auto;line-height:1.5;">{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [{
-    "@type": "Question",
-    "name": "How fast is the GEO audit?"
-  }]
-}</pre>
-        </div>
-
-        <div data-preview-panel="pdf" style="display:none;">
-          <div style="padding:14px;border-radius:14px;background:rgba(79,70,229,0.08);border:1px solid rgba(79,70,229,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;">
-            <div>
-              <p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">YourAgency_GEO_Audit.pdf</p>
-              <p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">Your logo, colors &amp; email — zero watermark.</p>
-            </div>
-            <span style="padding:4px 10px;border-radius:8px;background:#4f46e5;color:#fff;font-size:11px;font-weight:700;">Ready</span>
-          </div>
-        </div>
+        <div id="pv-body" style="min-height:118px;display:flex;flex-direction:column;justify-content:center;gap:12px;"></div>
       </div>
     </div>
   </div>
@@ -193,22 +152,144 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
 
 <script>
   (function () {
-    // 1. Working Interactive Preview Tabs (pure CSS class toggle)
-    var pTabs = document.querySelectorAll('[data-preview-tab]');
-    var pPanels = document.querySelectorAll('[data-preview-panel]');
-    pTabs.forEach(function (tab) {
-      tab.addEventListener('click', function () {
-        var target = tab.getAttribute('data-preview-tab');
-        pTabs.forEach(function (t) {
-          t.classList.toggle('is-active', t === tab);
-        });
-        pPanels.forEach(function (p) {
-          p.style.display = (p.getAttribute('data-preview-panel') === target) ? (target === 'score' ? 'flex' : 'block') : 'none';
-        });
-      });
-    });
+    // Dynamic Preview Data mapped to each Command Bar mode
+    var PREVIEW_DATA = {
+      geo: {
+        eyebrow: 'Interactive Preview',
+        title: 'Client-Ready Deliverable',
+        badge: 'White-Label',
+        accent: '#4f46e5',
+        tabs: [
+          {
+            label: '01 Score',
+            html:
+              '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--dg-surface);border:1px solid var(--dg-border-soft);">' +
+                '<div><p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">AI Citation Readiness</p><p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">ChatGPT, Perplexity &amp; AI Overviews</p></div>' +
+                '<span style="padding:5px 11px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-size:13px;font-weight:800;">92/100</span>' +
+              '</div>' +
+              '<div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--dg-text-muted);margin-bottom:5px;"><span>Entity &amp; FAQ Schema</span><span style="color:#059669;">Strong</span></div>' +
+              '<div style="height:8px;border-radius:999px;background:var(--dg-border-soft);overflow:hidden;"><div style="height:100%;width:92%;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#7c3aed,#10b981);"></div></div></div>'
+          },
+          {
+            label: '02 Schema',
+            html:
+              '<pre style="margin:0;padding:12px;border-radius:12px;background:#0f172a;color:#6ee7b7;font-size:11px;font-family:ui-monospace,monospace;overflow-x:auto;line-height:1.5;">{\n  "@context": "https://schema.org",\n  "@type": "FAQPage",\n  "mainEntity": [{"@type": "Question"}]\n}</pre>'
+          },
+          {
+            label: '03 PDF',
+            html:
+              '<div style="padding:14px;border-radius:14px;background:rgba(79,70,229,0.08);border:1px solid rgba(79,70,229,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;">' +
+                '<div><p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">YourAgency_GEO_Audit.pdf</p><p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">Your logo, colors &amp; email — zero watermark.</p></div>' +
+                '<span style="padding:4px 10px;border-radius:8px;background:#4f46e5;color:#fff;font-size:11px;font-weight:700;">Ready</span>' +
+              '</div>'
+          }
+        ]
+      },
+      yt: {
+        eyebrow: 'YouTube Data API v3',
+        title: 'Channel & Revenue Audit',
+        badge: 'Live Free',
+        accent: '#dc2626',
+        tabs: [
+          {
+            label: '01 Revenue',
+            html:
+              '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--dg-surface);border:1px solid var(--dg-border-soft);">' +
+                '<div><p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">Blended Monthly AdSense</p><p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">Long-form + Shorts RPM model</p></div>' +
+                '<span style="padding:5px 11px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-size:13px;font-weight:800;">$1,420/mo</span>' +
+              '</div>' +
+              '<div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--dg-text-muted);margin-bottom:5px;"><span>YPP Monetization Health</span><span style="color:#dc2626;">Grade A</span></div>' +
+              '<div style="height:8px;border-radius:999px;background:var(--dg-border-soft);overflow:hidden;"><div style="height:100%;width:84%;border-radius:999px;background:linear-gradient(90deg,#dc2626,#f59e0b);"></div></div></div>'
+          },
+          {
+            label: '02 Outliers',
+            html:
+              '<div style="padding:12px 14px;border-radius:14px;background:var(--dg-surface);border:1px solid var(--dg-border-soft);display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+                '<div><p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">Breakout Video Scanner</p><p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">Compares every upload vs. median views</p></div>' +
+                '<span style="padding:5px 11px;border-radius:999px;background:rgba(220,38,38,0.12);color:#dc2626;font-size:13px;font-weight:800;">5.4x</span>' +
+              '</div>'
+          },
+          {
+            label: '03 SEO',
+            html:
+              '<div style="padding:14px;border-radius:14px;background:rgba(220,38,38,0.06);border:1px solid rgba(220,38,38,0.22);display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+                '<div><p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">Title &amp; Tag Optimizer</p><p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">Auto-capped at &le;100 title &amp; &le;500 tag chars</p></div>' +
+                '<span style="padding:4px 10px;border-radius:8px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;">88/100</span>' +
+              '</div>'
+          }
+        ]
+      },
+      ig: {
+        eyebrow: 'Meta Graph API',
+        title: 'Instagram Reels Signals',
+        badge: 'API Ready',
+        accent: '#db2777',
+        tabs: [
+          {
+            label: '01 ER %',
+            html:
+              '<div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--dg-surface);border:1px solid var(--dg-border-soft);">' +
+                '<div><p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">Engagement Rate</p><p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">(Avg Likes + Comments) &divide; Followers</p></div>' +
+                '<span style="padding:5px 11px;border-radius:999px;background:rgba(219,39,119,0.12);color:#db2777;font-size:13px;font-weight:800;">4.6%</span>' +
+              '</div>' +
+              '<div><div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--dg-text-muted);margin-bottom:5px;"><span>Reels vs. Carousel Mix</span><span style="color:#db2777;">72% Reels</span></div>' +
+              '<div style="height:8px;border-radius:999px;background:var(--dg-border-soft);overflow:hidden;"><div style="height:100%;width:72%;border-radius:999px;background:linear-gradient(90deg,#db2777,#f59e0b);"></div></div></div>'
+          },
+          {
+            label: '02 Deals',
+            html:
+              '<div style="padding:12px 14px;border-radius:14px;background:var(--dg-surface);border:1px solid var(--dg-border-soft);display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+                '<div><p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">Est. Reel Deal Rate</p><p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">Brand sponsorship pricing estimate</p></div>' +
+                '<span style="padding:5px 11px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-size:13px;font-weight:800;">$650–$950</span>' +
+              '</div>'
+          },
+          {
+            label: '03 Hooks',
+            html:
+              '<div style="padding:14px;border-radius:14px;background:rgba(219,39,119,0.06);border:1px solid rgba(219,39,119,0.22);display:flex;justify-content:space-between;align-items:center;gap:10px;">' +
+                '<div><p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">Reel Hook Generator</p><p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">&le;125-char hooks &amp; top niche hashtags</p></div>' +
+                '<span style="padding:4px 10px;border-radius:8px;background:linear-gradient(90deg,#db2777,#f59e0b);color:#fff;font-size:11px;font-weight:700;">Ready</span>' +
+              '</div>'
+          }
+        ]
+      }
+    };
 
-    // 2. Single Unified Command Bar Mode Switcher
+    var pvEyebrow = document.getElementById('pv-eyebrow');
+    var pvTitle   = document.getElementById('pv-title');
+    var pvBadge   = document.getElementById('pv-badge');
+    var pvTabs    = document.getElementById('pv-tabs');
+    var pvBody    = document.getElementById('pv-body');
+
+    function renderPreview(modeKey, tabIndex) {
+      var cfg = PREVIEW_DATA[modeKey] || PREVIEW_DATA.geo;
+      var idx = tabIndex || 0;
+      if (pvEyebrow) { pvEyebrow.textContent = cfg.eyebrow; pvEyebrow.style.color = cfg.accent; }
+      if (pvTitle)   pvTitle.textContent = cfg.title;
+      if (pvBadge)   pvBadge.textContent = cfg.badge;
+
+      if (pvTabs) {
+        pvTabs.innerHTML = cfg.tabs.map(function (t, i) {
+          var isAct = i === idx;
+          var style = isAct
+            ? 'background:' + cfg.accent + ';color:#ffffff;box-shadow:0 4px 10px -2px rgba(15,23,42,0.25);'
+            : 'background:transparent;color:var(--dg-text-subtle);';
+          return '<button type="button" data-pv-idx="' + i + '" style="padding:7px 10px;border-radius:9px;font-size:11px;font-weight:700;border:none;cursor:pointer;transition:all 0.16s ease;' + style + '">' + t.label + '</button>';
+        }).join('');
+
+        pvTabs.querySelectorAll('[data-pv-idx]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            renderPreview(modeKey, Number(b.getAttribute('data-pv-idx')));
+          });
+        });
+      }
+
+      if (pvBody && cfg.tabs[idx]) {
+        pvBody.innerHTML = cfg.tabs[idx].html;
+      }
+    }
+
+    // Unified Command Bar Mode Switcher
     var mode = 'geo';
     var tGeo = document.getElementById('cmd-tab-geo');
     var tYt  = document.getElementById('cmd-tab-yt');
@@ -257,6 +338,9 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
         btnText.textContent = 'Analyze Profile';
         btn.style.background = 'linear-gradient(135deg,#db2777,#f59e0b)';
       }
+
+      // Sync the right-side Interactive Preview Card immediately
+      renderPreview(mode, 0);
     }
 
     if (tGeo) tGeo.addEventListener('click', function () { setMode('geo'); });
