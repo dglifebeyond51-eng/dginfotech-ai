@@ -263,16 +263,16 @@ try {
                 . "<img src=\"{$siteUrl}/track.php?t=open&amp;lid={$id}\" width=\"1\" height=\"1\" alt=\"\" style=\"display:none;\">"
                 . "</div>";
 
-        $fuSent = false;
-        if (function_exists('sendSmtpMail')) {
-            $fuSent = sendSmtpMail($email, $fuSubject, $fuBody);
-        } elseif (function_exists('sendOutreachEmail')) {
-            $fuSent = sendOutreachEmail($email, $fuSubject, $fuBody);
-        }
+        $fuDebug = [];
+        $fuSent  = sendHostingerSmtp($email, $fuSubject, $fuBody, $fromEmail, 'DGInfotech AI', $fuDebug);
 
         if ($fuSent) {
             $pdo->prepare("UPDATE auto_leads SET followup_sent_at = NOW() WHERE id = ?")->execute([$id]);
+            echo "  [FOLLOW-UP SENT] {$domain} -> {$email}\n";
+        } else {
+            echo "  [FOLLOW-UP FAIL] {$domain} -> {$email}: " . (end($fuDebug) ?: 'Unknown SMTP error') . "\n";
         }
+        sleep(2); // Gentle pacing between sends
     }
 } catch (Throwable $e) {
     // Non-fatal follow-up error
