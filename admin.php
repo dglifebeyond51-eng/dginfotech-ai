@@ -1209,7 +1209,7 @@ require_once __DIR__ . '/header.php';
               <p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Auto-captured layout overflows, broken images, and runtime errors.</p>
             </div>
                         <button type="button" onclick="runAdminHealthCheck(this)" class="dg-adm-btn dg-adm-btn-dark">Run Health Check</button>
-            <form method="POST" action="/admin?tab=bugs" >
+            <form method="POST" action="/admin?tab=bugs" onsubmit="return confirm('Are you sure you want to permanently clear all resolved bugs?');">
               <input type="hidden" name="admin_action" value="clear_resolved_bugs">
               <button type="submit" style="background:#4f46e5 !important;color:#ffffff !important;border:1px solid #4338ca !important;padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">Clear Resolved</button>
             </form>
@@ -1562,9 +1562,9 @@ require_once __DIR__ . '/header.php';
       .then(function (d) {
         btn.disabled = false; btn.textContent = 'View Fix';
         if (d && d.ok && d.ai_fix) { btn.setAttribute('data-existing-fix', JSON.stringify(d.ai_fix)); showAiFixModal(bugId, d.ai_fix); }
-        else console.log((d && d.error) ? d.error : 'Could not generate fix.');
+        else alert((d && d.error) ? d.error : 'Could not generate fix.');
       })
-      .catch(function () { btn.disabled = false; btn.textContent = orig; console.log('Network error.'); });
+      .catch(function () { btn.disabled = false; btn.textContent = orig; alert('Network error.'); });
   }
 </script>
 
@@ -1644,9 +1644,9 @@ async function runAdminHealthCheck(btn) {
   btn.disabled = false;
   btn.textContent = orig;
   if (issues === 0) {
-    console.log('All ' + (Array.isArray(routes) ? (Array.isArray(routes) ? (Array.isArray(routes) ? routes.length : 0) : 0) : 0) + ' routes passed: HTTP 200 and zero PHP errors.');
+    alert('All ' + (Array.isArray(routes) ? (Array.isArray(routes) ? (Array.isArray(routes) ? routes.length : 0) : 0) : 0) + ' routes passed: HTTP 200 and zero PHP errors.');
   } else {
-    console.log("Health check complete");
+    alert('Found ' + issues + ' issue(s) and logged them to AI Bug Inbox. Reloading...');
     window.location.reload();
   }
 }
