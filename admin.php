@@ -1211,7 +1211,7 @@ require_once __DIR__ . '/header.php';
                         <button type="button" onclick="runAdminHealthCheck(this)" class="dg-adm-btn dg-adm-btn-dark">Run Health Check</button>
             <form method="POST" action="/admin?tab=bugs" onsubmit="return confirm('Are you sure you want to permanently clear all resolved bugs?');">
               <input type="hidden" name="admin_action" value="clear_resolved_bugs">
-              <button type="submit" class="dg-adm-btn">Clear Resolved</button>
+              <button type="submit" style="background:#4f46e5 !important;color:#ffffff !important;border:1px solid #4338ca !important;padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">Clear Resolved</button>
             </form>
           </div>
           <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
