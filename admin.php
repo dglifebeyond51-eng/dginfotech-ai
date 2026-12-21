@@ -773,7 +773,7 @@ require_once __DIR__ . '/header.php';
             <div><button type="submit" class="dg-adm-btn dg-adm-btn-dark">Add to Queue</button></div>
           </form>
 
-          <form method="GET" action="/admin" class="dg-adm-card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;">
+          <form id="leads-filter-bar" method="GET" action="/admin#leads-filter-bar" class="dg-adm-card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;">
             <input type="hidden" name="tab" value="leads">
             <input type="text" name="lead_q" value="<?= htmlspecialchars($leadFilterSearch ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Filter by domain, email, or company..." class="dg-adm-btn" style="flex:1;min-width:200px;text-align:left;font-weight:400;cursor:text;">
             <select name="lead_status" class="dg-adm-btn" style="padding-right:24px;">
@@ -787,7 +787,7 @@ require_once __DIR__ . '/header.php';
             </select>
             <button type="submit" class="dg-adm-btn dg-adm-btn-dark">Apply Filter</button>
             <?php if (($leadFilterStatus ?? '') !== '' || ($leadFilterSearch ?? '') !== ''): ?>
-              <a href="/admin?tab=leads" class="dg-adm-btn">Reset</a>
+              <a href="/admin?tab=leads#leads-filter-bar" class="dg-adm-btn">Reset</a>
             <?php endif; ?>
           </form>
 
@@ -1072,6 +1072,27 @@ require_once __DIR__ . '/header.php';
       })
       .catch(function () { btn.disabled = false; btn.textContent = orig; alert('Network error.'); });
   }
+</script>
+
+
+<script>
+(function () {
+  var bar = document.getElementById('leads-filter-bar');
+  if (!bar) return;
+  bar.style.scrollMarginTop = '120px';
+
+  var params = new URLSearchParams(window.location.search);
+  if (params.has('lead_status') || params.has('lead_q') || window.location.hash === '#leads-filter-bar') {
+    bar.scrollIntoView({ behavior: 'instant', block: 'start' });
+  }
+
+  var sel = bar.querySelector('select[name="lead_status"]');
+  if (sel) {
+    sel.addEventListener('change', function () {
+      bar.submit();
+    });
+  }
+})();
 </script>
 
 <?php require_once __DIR__ . '/footer.php'; ?>
