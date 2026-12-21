@@ -14,9 +14,23 @@ if (php_sapi_name() !== 'cli' && ($_GET['key'] ?? '') !== $secretKey) {
 
 header('Content-Type: text/plain; charset=utf-8');
 
-$pdo = getDB();
+function ensureDb(PDO &$pdo): void {
+    try {
+        $pdo->query('SELECT 1');
+    } catch (Throwable $e) {
+        if (defined('DB_HOST') && defined('DB_NAME') && defined('DB_USER')) {
+            $pass = defined('DB_PASS') ? DB_PASS : '';
+            $dsn  = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+            $pdo  = new PDO($dsn, DB_USER, $pass, [
+                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]);
+        } else {
+            $pdo = getDB();
+        }
+    }
+}
 
-// Target queries rotated automatically each run (US, UK, UAE, India, Australia)
 $queries = [
     'SEO agency New York contact',
     'web design agency London contact',
@@ -30,18 +44,18 @@ $queries = [
     'digital marketing agency Mumbai contact',
 ];
 
-// Pick 1 query per cron run (rotates daily based on day-of-year)
 $customQuery = trim((string)($_GET['q'] ?? ''));
-$query = $customQuery !== '' ? $customQuery : $queries[(int)date('z') % count($queries)];
+$query       = $customQuery !== '' ? $customQuery : $queries[(int)date('z') % count($queries)];
 $maxToInsert = 20;
 
-$ignoreDomains = [
+$selfDomain = defined('SITE_DOMAIN') ? SITE_DOMAIN : '';
+$ignoreDomains = array_filter([
     'google.com', 'facebook.com', 'instagram.com', 'linkedin.com', 'twitter.com', 'x.com',
     'youtube.com', 'yelp.com', 'clutch.co', 'upcity.com', 'designrush.com', 'goodfirms.co',
     'sortlist.com', 'themanifest.com', 'glassdoor.com', 'indeed.com', 'wikipedia.org',
     'reddit.com', 'quora.com', 'medium.com', 'duckduckgo.com', 'justdial.com', 'sulekha.com',
-    'indiamart.com', 'wix.com', 'squarespace.com', 'wordpress.com', (defined('SITE_DOMAIN') ? SITE_DOMAIN : ''),
-];
+    'indiamart.com', 'wix.com', 'squarespace.com', 'wordpress.com', $selfDomain,
+]);
 
 function fetchUrl(string $url, int $timeout = 10): string {
     $ch = curl_init($url);
@@ -80,10 +94,10 @@ function extractBestEmail(string $html, string $domain): string {
     preg_match_all('/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,10}/', $html, $matches);
     if (empty($matches[0])) return '';
 
-    $badExt = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'css', 'js', 'woff', 'woff2'];
+    $badExt   = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'css', 'js', 'woff', 'woff2'];
     $badLocal = ['noreply', 'no-reply', 'donotreply', 'privacy', 'abuse', 'postmaster', 'mailer-daemon', 'example', 'yourname', 'email'];
     $preferred = [];
-    $fallback = [];
+    $fallback  = [];
 
     foreach (array_unique($matches[0]) as $raw) {
         $email = strtolower(trim($raw, '.,;:()[]{}<>'));
@@ -128,6 +142,7 @@ if (defined('SERPER_API_KEY') && SERPER_API_KEY !== '') {
     ]);
     $json = json_decode((string)curl_exec($ch), true);
     curl_close($ch);
+
     foreach (($json['organic'] ?? []) as $item) {
         $domain = normalizeDomain((string)($item['link'] ?? ''));
         if ($domain && !isIgnoredDomain($domain, $ignoreDomains)) {
@@ -154,34 +169,9 @@ if (defined('SERPER_API_KEY') && SERPER_API_KEY !== '') {
 $domains = array_keys($foundDomains);
 echo "Candidate domains found: " . count($domains) . "\n";
 
-$checkStmt  = $pdo->prepare("SELECT id FROM auto_leads WHERE domain = ? LIMIT 1");
-$insertStmt = $pdo->prepare("
-    INSERT IGNORE INTO auto_leads (domain, email, company_name, status)
-    VALUES (?, ?, ?, 'queued')
-");
-
-function ensureDb(PDO &$pdo): void {
-    try {
-        $pdo->query('SELECT 1');
-    } catch (Throwable $e) {
-        // Bypass static $pdo cache in db.php by opening a fresh PDO if constants exist
-        if (defined('DB_HOST') && defined('DB_NAME') && defined('DB_USER')) {
-            $pass = defined('DB_PASS') ? DB_PASS : '';
-            $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-            $pdo = new PDO($dsn, DB_USER, $pass, [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            ]);
-        } else {
-            $pdo = getDB();
-        }
-    }
-} catch (Throwable $e) {
-        $pdo = getDB();
-    }
-}
-
+$pdo = getDB();
 $inserted = 0;
+
 foreach ($domains as $domain) {
     if ($inserted >= $maxToInsert) break;
 
@@ -193,10 +183,9 @@ foreach ($domains as $domain) {
         continue;
     }
 
-    // Check homepage, then /contact and /about for a public email
     $email = '';
     foreach (["https://{$domain}", "https://{$domain}/contact", "https://{$domain}/contact-us"] as $tryUrl) {
-        $html = fetchUrl($tryUrl, 8);
+        $html  = fetchUrl($tryUrl, 8);
         $email = extractBestEmail($html, $domain);
         if ($email !== '') break;
     }
@@ -207,15 +196,10 @@ foreach ($domains as $domain) {
     }
 
     $company = guessCompanyName($domain);
-    try {
-        ensureDb($pdo);
-        $insertStmt = $pdo->prepare("INSERT IGNORE INTO auto_leads (domain, email, company_name, status) VALUES (?, ?, ?, 'queued')");
-        $insertStmt->execute([$domain, $email, $company]);
-    } catch (Throwable $e) {
-        $pdo = getDB();
-        $insertStmt = $pdo->prepare("INSERT IGNORE INTO auto_leads (domain, email, company_name, status) VALUES (?, ?, ?, 'queued')");
-        $insertStmt->execute([$domain, $email, $company]);
-    }
+    ensureDb($pdo);
+    $insertStmt = $pdo->prepare("INSERT IGNORE INTO auto_leads (domain, email, company_name, status) VALUES (?, ?, ?, 'queued')");
+    $insertStmt->execute([$domain, $email, $company]);
+
     if ($insertStmt->rowCount() > 0) {
         $inserted++;
         echo "[QUEUED] {$domain} -> {$email} ({$company})\n";
