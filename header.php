@@ -405,6 +405,26 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     }
     body { top: 0px !important; }
   </style>
+
+<!-- Unified Global Typography (Inter) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style id="dg-unified-fonts">
+  :root {
+    --dg-font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  html, body, button, input, select, textarea, h1, h2, h3, h4, h5, h6, p, a, span, li, td, th, label {
+    font-family: var(--dg-font-sans) !important;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Keep code/schema blocks monospace */
+  pre, code, .font-mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  }
+</style>
+
 </head>
 <body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased overflow-x-clip selection:bg-indigo-500/30 selection:text-indigo-200">
 
