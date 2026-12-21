@@ -47,6 +47,29 @@ try {
                     $flashMsg = "Marked {$bId} as resolved.";
                 }
             }
+        } elseif ($adminAction === 'requeue_lead' && !empty($_POST['lead_id'])) {
+            $pdo->prepare("UPDATE auto_leads SET status = 'queued' WHERE id = ?")->execute([(int)$_POST['lead_id']]);
+            $flashMsg = 'Lead #' . (int)$_POST['lead_id'] . ' re-queued.';
+        } elseif ($adminAction === 'delete_lead' && !empty($_POST['lead_id'])) {
+            $pdo->prepare("DELETE FROM auto_leads WHERE id = ?")->execute([(int)$_POST['lead_id']]);
+            $flashMsg = 'Lead #' . (int)$_POST['lead_id'] . ' deleted.';
+        } elseif ($adminAction === 'bulk_add_leads') {
+            $raw = trim((string)($_POST['bulk_text'] ?? ''));
+            $lines = preg_split('/\r\n|\r|\n/', $raw);
+            $ins = $pdo->prepare("INSERT IGNORE INTO auto_leads (domain, email, company_name, status) VALUES (?, ?, ?, 'queued')");
+            $count = 0;
+            foreach ($lines as $line) {
+                $parts = array_map('trim', str_getcsv($line));
+                if (count($parts) < 2) continue;
+                $domain = strtolower(preg_replace('#^https?://(www\.)?#i', '', trim($parts[0], " /")));
+                $email  = strtolower(trim($parts[1]));
+                $comp   = trim($parts[2] ?? '') ?: ucwords(str_replace(['-', '_'], ' ', preg_replace('/\..*$/', '', $domain)));
+                if ($domain && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                    $ins->execute([$domain, $email, $comp]);
+                    if ($ins->rowCount() > 0) $count++;
+                }
+            }
+            $flashMsg = "Added {$count} new lead(s) to queue.";
         } elseif ($adminAction === 'clear_resolved_bugs') {
             if (file_exists($bugStoreFile)) {
                 $list = json_decode((string)@file_get_contents($bugStoreFile), true);
@@ -68,7 +91,7 @@ if (file_exists($bugStoreFile)) {
 }
 $openBugCount = count(array_filter($capturedBugs, static fn($b): bool => (($b['status'] ?? 'open') === 'open')));
 
-$allowedTabs = ['overview', 'bugs', 'queries', 'guests', 'users', 'activity'];
+$allowedTabs = ['overview', 'leads', 'bugs', 'queries', 'guests', 'users', 'activity'];
 $activeTab   = strtolower(trim((string)($_GET['tab'] ?? 'overview')));
 if (!in_array($activeTab, $allowedTabs, true)) $activeTab = 'overview';
 
@@ -104,6 +127,19 @@ try {
         $leadsSentCount   = (int)$pdo->query("SELECT COUNT(*) FROM auto_leads WHERE status = 'sent'")->fetchColumn();
     } catch (Throwable $e) {
         $leadsQueuedCount = 0; $leadsSentCount = 0;
+    }
+
+    $autoLeadsList = [];
+    $leadsFailedCount = 0;
+    $leadsRepliedCount = 0;
+    try {
+        $leadsFailedCount  = (int)$pdo->query("SELECT COUNT(*) FROM auto_leads WHERE status = 'failed'")->fetchColumn();
+        $leadsRepliedCount = (int)$pdo->query("SELECT COUNT(*) FROM auto_leads WHERE status = 'replied'")->fetchColumn();
+        if ($activeTab === 'leads') {
+            $autoLeadsList = $pdo->query("SELECT * FROM auto_leads ORDER BY id DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC);
+        }
+    } catch (Throwable $e) {
+        $autoLeadsList = [];
     }
 
     $guestProfiles = $pdo->query("
@@ -522,7 +558,7 @@ require_once __DIR__ . '/header.php';
             </span>
             <span class="dg-adm-badge <?= $activeSubsCount > 0 ? 'dg-adm-badge-ok' : '' ?>"><?= number_format($activeSubsCount) ?></span>
           </a>
-          <a href="/admin-leads.php" class="dg-adm-link">
+          <a href="/admin?tab=leads" class="dg-adm-link <?= $activeTab === 'leads' ? 'is-active' : '' ?>">
             <span class="dg-adm-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 10h16"/><path d="M10 4v16"/></svg>
               Auto Leads
@@ -629,7 +665,7 @@ require_once __DIR__ . '/header.php';
               <span class="dg-adm-kpi-val" style="color:#059669;"><?= number_format($activeSubsCount) ?></span>
               <span class="dg-adm-kpi-sub">Manage CRM &rarr;</span>
             </a>
-            <a href="/admin-leads.php" class="dg-adm-kpi" style="text-decoration:none;">
+            <a href="/admin?tab=leads" class="dg-adm-kpi" style="text-decoration:none;">
               <span class="dg-adm-kpi-label">Auto Leads Queue</span>
               <span class="dg-adm-kpi-val" style="color:#4f46e5;"><?= number_format($leadsQueuedCount) ?></span>
               <span class="dg-adm-kpi-sub"><?= number_format($leadsSentCount) ?> sent &bull; Open CRM &rarr;</span>
@@ -677,6 +713,96 @@ require_once __DIR__ . '/header.php';
                 </a>
               <?php endforeach; ?>
             </div>
+          </div>
+
+        <?php elseif ($activeTab === 'leads'):
+          $cronKey = defined('CRON_SECRET_KEY') ? CRON_SECRET_KEY : 'dg_geo_2026_test';
+        ?>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h1 style="font-size:22px;font-weight:700;margin:0;color:var(--adm-text);letter-spacing:-0.02em;">Auto Leads &amp; Outreach CRM</h1>
+              <p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Harvested agencies, GEO audit scores, detected gaps, and email outreach status.</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="/cron-harvest-leads.php?key=<?= urlencode($cronKey) ?>" target="_blank" class="dg-adm-btn">Run Harvester &rarr;</a>
+              <a href="/cron-auto-outreach.php?key=<?= urlencode($cronKey) ?>" target="_blank" class="dg-adm-btn dg-adm-btn-dark">Run Outreach &rarr;</a>
+            </div>
+          </div>
+
+          <div class="dg-adm-kpi-grid">
+            <div class="dg-adm-kpi">
+              <span class="dg-adm-kpi-label">Queued</span>
+              <span class="dg-adm-kpi-val" style="color:#4f46e5;"><?= number_format($leadsQueuedCount) ?></span>
+            </div>
+            <div class="dg-adm-kpi">
+              <span class="dg-adm-kpi-label">Sent</span>
+              <span class="dg-adm-kpi-val" style="color:#059669;"><?= number_format($leadsSentCount) ?></span>
+            </div>
+            <div class="dg-adm-kpi">
+              <span class="dg-adm-kpi-label">Failed</span>
+              <span class="dg-adm-kpi-val" style="color:#e11d48;"><?= number_format($leadsFailedCount) ?></span>
+            </div>
+            <div class="dg-adm-kpi">
+              <span class="dg-adm-kpi-label">Replied</span>
+              <span class="dg-adm-kpi-val"><?= number_format($leadsRepliedCount) ?></span>
+            </div>
+          </div>
+
+          <form method="POST" action="/admin?tab=leads" class="dg-adm-card" style="display:flex;flex-direction:column;gap:10px;">
+            <input type="hidden" name="admin_action" value="bulk_add_leads">
+            <div style="font-size:13px;font-weight:600;color:var(--adm-text);">Quick Add Leads (one per line: <code style="font-family:monospace;">domain,email,company</code>)</div>
+            <textarea name="bulk_text" rows="3" placeholder="agency1.com,hello@agency1.com,Agency One&#10;agency2.co.uk,info@agency2.co.uk,Agency Two" style="width:100%;border-radius:8px;border:1px solid var(--adm-border);background:var(--adm-bg);color:var(--adm-text);padding:10px;font-size:12px;font-family:monospace;"></textarea>
+            <div><button type="submit" class="dg-adm-btn dg-adm-btn-dark">Add to Queue</button></div>
+          </form>
+
+          <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
+            <table class="dg-adm-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Domain / Company</th>
+                  <th>Email</th>
+                  <th>GEO Score</th>
+                  <th>Top Gap</th>
+                  <th>Status</th>
+                  <th>Sent At</th>
+                  <th style="text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <?php if (empty($autoLeadsList)): ?>
+                  <tr><td colspan="8" style="text-align:center;color:var(--adm-muted);padding:32px;">No leads in auto_leads yet.</td></tr>
+                <?php else: foreach ($autoLeadsList as $lead):
+                  $st = (string)($lead['status'] ?? 'queued');
+                  $stClass = $st === 'sent' ? 'dg-adm-badge-ok' : ($st === 'failed' ? 'dg-adm-badge-alert' : '');
+                ?>
+                  <tr>
+                    <td style="font-family:monospace;font-size:12px;color:var(--adm-muted);"><?= (int)$lead['id'] ?></td>
+                    <td>
+                      <div style="font-weight:600;color:var(--adm-text);"><?= htmlspecialchars((string)$lead['domain'], ENT_QUOTES, 'UTF-8') ?></div>
+                      <div style="font-size:11px;color:var(--adm-muted);"><?= htmlspecialchars((string)($lead['company_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></div>
+                    </td>
+                    <td style="font-size:12px;"><?= htmlspecialchars((string)$lead['email'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="font-weight:700;"><?= $lead['geo_score'] !== null ? ((int)$lead['geo_score'] . '/100') : '—' ?></td>
+                    <td style="max-width:240px;font-size:12px;color:var(--adm-muted);"><?= htmlspecialchars((string)($lead['top_gap'] ?? 'Pending audit'), ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><span class="dg-adm-badge <?= $stClass ?>" style="text-transform:uppercase;"><?= htmlspecialchars($st, ENT_QUOTES, 'UTF-8') ?></span></td>
+                    <td style="font-size:11px;color:var(--adm-muted);font-family:monospace;white-space:nowrap;"><?= htmlspecialchars((string)($lead['sent_at'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="text-align:right;white-space:nowrap;">
+                      <form method="POST" action="/admin?tab=leads" style="display:inline;">
+                        <input type="hidden" name="admin_action" value="requeue_lead">
+                        <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
+                        <button type="submit" class="dg-adm-btn">Re-queue</button>
+                      </form>
+                      <form method="POST" action="/admin?tab=leads" style="display:inline;" onsubmit="return confirm('Delete this lead?');">
+                        <input type="hidden" name="admin_action" value="delete_lead">
+                        <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
+                        <button type="submit" class="dg-adm-btn" style="color:#e11d48;">Delete</button>
+                      </form>
+                    </td>
+                  </tr>
+                <?php endforeach; endif; ?>
+              </tbody>
+            </table>
           </div>
 
         <?php elseif ($activeTab === 'bugs'): ?>
