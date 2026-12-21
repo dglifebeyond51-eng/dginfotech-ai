@@ -995,12 +995,8 @@ require_once __DIR__ . '/header.php';
             </div>
           </div>
 
-          <form method="POST" action="/admin?tab=leads" class="dg-adm-card" style="display:flex;flex-direction:column;gap:10px;">
-            <input type="hidden" name="admin_action" value="bulk_add_leads">
-            <div style="font-size:13px;font-weight:600;color:var(--adm-text);">Quick Add Leads (one per line: <code style="font-family:monospace;">domain,email,company</code>)</div>
-            <textarea name="bulk_text" rows="3" placeholder="agency1.com,hello@agency1.com,Agency One&#10;agency2.co.uk,info@agency2.co.uk,Agency Two" style="width:100%;border-radius:8px;border:1px solid var(--adm-border);background:var(--adm-bg);color:var(--adm-text);padding:10px;font-size:12px;font-family:monospace;"></textarea>
-            
-          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px 0;">
+          
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px 0;padding:10px 14px;border:1px solid rgba(99,102,241,0.18);border-radius:12px;background:rgba(99,102,241,0.03);">
             <button type="button" onclick="runOutreachDryTest(this)" class="dg-adm-btn dg-adm-btn-dark" style="font-size:12px;padding:7px 14px;">Run Outreach Dry-Test</button>
             <span id="dgDryRunStatus" style="font-size:12px;color:#475569;">
               <?php
@@ -1011,7 +1007,7 @@ require_once __DIR__ . '/header.php';
                   } else {
                     echo 'No dry-test recorded yet.';
                   }
-                } catch (Throwable $e) { echo 'Dry-test log initializes on first run.'; }
+                } catch (Throwable $e) { echo 'Click Run Outreach Dry-Test to verify queue & SMTP.'; }
               ?>
             </span>
           </div>
@@ -1023,16 +1019,18 @@ require_once __DIR__ . '/header.php';
             btn.textContent = 'Running...';
             try {
               var r = await fetch('/cron-auto-outreach.php?dry=1', { credentials: 'same-origin' });
-              var d = await r.json();
+              var raw = await r.text();
+              var d = null;
+              try { d = JSON.parse(raw); } catch (je) {}
               if (d && d.ok) {
                 el.textContent = d.summary + ' (' + d.ran_at + ')';
                 el.style.color = d.smtp_ready ? '#059669' : '#d97706';
               } else {
-                el.textContent = 'Dry-test failed: ' + (d.error || r.status);
+                el.textContent = 'Dry-test failed (HTTP ' + r.status + '): ' + (d && d.error ? d.error : raw.slice(0, 140));
                 el.style.color = '#dc2626';
               }
             } catch (e) {
-              el.textContent = 'Error running dry-test.';
+              el.textContent = 'Network error: ' + (e && e.message ? e.message : 'failed');
               el.style.color = '#dc2626';
             }
             btn.disabled = false;
@@ -1040,6 +1038,10 @@ require_once __DIR__ . '/header.php';
           }
           </script>
 
+<form method="POST" action="/admin?tab=leads" class="dg-adm-card" style="display:flex;flex-direction:column;gap:10px;">
+            <input type="hidden" name="admin_action" value="bulk_add_leads">
+            <div style="font-size:13px;font-weight:600;color:var(--adm-text);">Quick Add Leads (one per line: <code style="font-family:monospace;">domain,email,company</code>)</div>
+            <textarea name="bulk_text" rows="3" placeholder="agency1.com,hello@agency1.com,Agency One&#10;agency2.co.uk,info@agency2.co.uk,Agency Two" style="width:100%;border-radius:8px;border:1px solid var(--adm-border);background:var(--adm-bg);color:var(--adm-text);padding:10px;font-size:12px;font-family:monospace;"></textarea>
 <div><button type="submit" class="dg-adm-btn dg-adm-btn-dark">Add to Queue</button></div>
           </form>
 

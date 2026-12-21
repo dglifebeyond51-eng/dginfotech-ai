@@ -1,4 +1,6 @@
 <?php
+if (isset($_GET['dry']) && $_GET['dry'] === '1') { ob_start(); }
+
 // public_html/cron-auto-outreach.php — Automated GEO Audit & Email Outreach Engine
 require_once __DIR__ . '/db.php';
 if (file_exists(__DIR__ . '/config.php')) {
