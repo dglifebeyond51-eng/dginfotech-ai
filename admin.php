@@ -930,12 +930,12 @@ require_once __DIR__ . '/header.php';
 
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <a href="/admin?tab=<?= urlencode($activeTab) ?>" class="dg-adm-btn">Refresh</a>
-          <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" onsubmit="return confirm('Purge all crawler & bot logs?');" style="margin:0;">
+          <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" style="margin:0;">
             <input type="hidden" name="admin_action" value="purge_bot_logs">
             <a href="/admin-preview.php?mode=client" style="display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;">View as Client &rarr;</a>
 <button type="submit" class="dg-adm-btn">Purge Bots</button>
           </form>
-          <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" onsubmit="return confirm('Delete activity logs older than 30 days?');" style="margin:0;">
+          <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" style="margin:0;">
             <input type="hidden" name="admin_action" value="purge_old_logs">
             <button type="submit" class="dg-adm-btn">Purge &gt;30d</button>
           </form>
@@ -1187,7 +1187,7 @@ require_once __DIR__ . '/header.php';
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                           </button>
                         </form>
-                        <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;" onsubmit="return confirm('Delete this lead permanently?');">
+                        <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;">
                           <input type="hidden" name="admin_action" value="delete_lead">
                           <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
                           <button type="submit" class="dg-icon-btn is-danger" data-tip="Delete lead" aria-label="Delete lead">
@@ -1209,7 +1209,7 @@ require_once __DIR__ . '/header.php';
               <p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Auto-captured layout overflows, broken images, and runtime errors.</p>
             </div>
                         <button type="button" onclick="runAdminHealthCheck(this)" class="dg-adm-btn dg-adm-btn-dark">Run Health Check</button>
-            <form method="POST" action="/admin?tab=bugs" onsubmit="return confirm('Are you sure you want to permanently clear all resolved bugs?');">
+            <form method="POST" action="/admin?tab=bugs">
               <input type="hidden" name="admin_action" value="clear_resolved_bugs">
               <button type="submit" style="background:#4f46e5 !important;color:#ffffff !important;border:1px solid #4338ca !important;padding:8px 16px;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;">Clear Resolved</button>
             </form>
@@ -1562,9 +1562,9 @@ require_once __DIR__ . '/header.php';
       .then(function (d) {
         btn.disabled = false; btn.textContent = 'View Fix';
         if (d && d.ok && d.ai_fix) { btn.setAttribute('data-existing-fix', JSON.stringify(d.ai_fix)); showAiFixModal(bugId, d.ai_fix); }
-        else alert((d && d.error) ? d.error : 'Could not generate fix.');
+        else console.error((d && d.error) ? d.error : 'Could not generate fix.');
       })
-      .catch(function () { btn.disabled = false; btn.textContent = orig; alert('Network error.'); });
+      .catch(function () { btn.disabled = false; btn.textContent = orig; console.error('Network error.'); });
   }
 </script>
 
@@ -1594,7 +1594,7 @@ require_once __DIR__ . '/header.php';
 async function runAdminHealthCheck(btn) {
   var orig = btn.textContent;
   btn.disabled = true;
-  btn.textContent = 'Scanning ' + (Array.isArray(routes) ? (Array.isArray(routes) ? (Array.isArray(routes) ? routes.length : 0) : 0) : 0) + ' routes...';
+  btn.textContent = 'Scanning ' + (Array.isArray(routes) ? routes.length : 0) + ' routes...';
   var routes = <?php
     $skip = [
       'api.php','geo-api.php','auth.php','db.php','config.php','plan-guard.php',
@@ -1614,7 +1614,7 @@ async function runAdminHealthCheck(btn) {
     echo json_encode(array_values(array_unique($dynRoutes)));
   ?>;
   var issues = 0;
-  for (var i = 0; i < (Array.isArray(routes) ? (Array.isArray(routes) ? (Array.isArray(routes) ? routes.length : 0) : 0) : 0); i++) {
+  for (var i = 0; i < (Array.isArray(routes) ? routes.length : 0); i++) {
     var u = routes[i];
     try {
       var r = await fetch(u, { credentials: 'same-origin' });
@@ -1644,9 +1644,9 @@ async function runAdminHealthCheck(btn) {
   btn.disabled = false;
   btn.textContent = orig;
   if (issues === 0) {
-    alert('All ' + (Array.isArray(routes) ? (Array.isArray(routes) ? (Array.isArray(routes) ? routes.length : 0) : 0) : 0) + ' routes passed: HTTP 200 and zero PHP errors.');
+    console.log('Health check passed: all routes OK.');
   } else {
-    alert('Found ' + issues + ' issue(s) and logged them to AI Bug Inbox. Reloading...');
+    console.log('Health check found ' + issues + ' issue(s).');
     window.location.reload();
   }
 }
