@@ -1318,14 +1318,25 @@ require_once __DIR__ . '/header.php';
 async function runAdminHealthCheck(btn) {
   var orig = btn.textContent;
   btn.disabled = true;
-  btn.textContent = 'Scanning 20 routes...';
-  var routes = [
-    '/', '/revenue-estimator', '/outliers-seo', '/growth-forecaster',
-    '/top-channels', '/niche-benchmarks', '/top-websites', '/compare',
-    '/directory', '/instagram', '/geo-audit', '/pricing', '/methodology',
-    '/about', '/contact', '/privacy-policy', '/terms', '/login', '/signup',
-    '/api.php?q=@dgbhaktideep'
-  ];
+  btn.textContent = 'Scanning ' + routes.length + ' routes...';
+  var routes = <?php
+    $skip = [
+      'api.php','geo-api.php','auth.php','db.php','config.php','plan-guard.php',
+      'activity-logger.php','track.php','sitemap.php','domain-check.php',
+      'header.php','footer.php','faq-section.php','seo-channel-meta.php',
+      'admin.php','admin-subscriptions.php','admin-leads.php','logout.php',
+      'setup-admin.php','webhook.php'
+    ];
+    $dynRoutes = ['/'];
+    foreach (glob(__DIR__ . '/*.php') ?: [] as $f) {
+      $bn = basename($f);
+      if (in_array($bn, $skip, true) || str_starts_with($bn, 'cron-') || $bn === 'index.php') continue;
+      $dynRoutes[] = '/' . preg_replace('/\.php$/', '', $bn);
+    }
+    $dynRoutes[] = '/api.php?q=@dgbhaktideep';
+    sort($dynRoutes);
+    echo json_encode(array_values(array_unique($dynRoutes)));
+  ?>;
   var issues = 0;
   for (var i = 0; i < routes.length; i++) {
     var u = routes[i];
@@ -1357,7 +1368,7 @@ async function runAdminHealthCheck(btn) {
   btn.disabled = false;
   btn.textContent = orig;
   if (issues === 0) {
-    alert('All 20 routes passed: HTTP 200 and zero PHP errors.');
+    alert('All ' + routes.length + ' routes passed: HTTP 200 and zero PHP errors.');
   } else {
     alert('Found ' + issues + ' issue(s) and logged them to AI Bug Inbox. Reloading...');
     window.location.reload();
