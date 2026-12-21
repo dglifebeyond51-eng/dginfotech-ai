@@ -170,7 +170,7 @@ foreach ($leads as $lead) {
     $safeDomain  = htmlspecialchars($domain, ENT_QUOTES, 'UTF-8');
     $safeGap     = htmlspecialchars($topGap, ENT_QUOTES, 'UTF-8');
     $safeUrl     = htmlspecialchars($auditUrl, ENT_QUOTES, 'UTF-8');
-    $logoUrl     = 'https://dginfotech.ai/assets/logo.png';
+    $logoUrl     = 'https://dginfotech.ai/assets/logo.png?v=2';
 
     $body = "<div style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0f172a; line-height: 1.6; max-width: 600px;\">"
           . "<p>Hi {$safeCompany} team,</p>"
@@ -185,7 +185,7 @@ foreach ($leads as $lead) {
           . "<p style=\"margin-top: 24px;\">Best,<br><strong>Team dginfotech.ai</strong><br>"
           . "<a href=\"https://dginfotech.ai\" style=\"color: #4f46e5; text-decoration: none;\">dginfotech.ai</a> | "
           . "<a href=\"mailto:{$fromEmail}\" style=\"color: #4f46e5; text-decoration: none;\">{$fromEmail}</a></p>"
-          . "<p style=\"margin-top: 12px;\"><a href=\"https://dginfotech.ai\"><img src=\"{$logoUrl}\" alt=\"dginfotech.ai\" width=\"240\" style=\"width: 100%; max-width: 240px; height: auto; border: 0; display: block;\"></a></p>"
+          . "<p style=\"margin-top: 12px;\"><a href=\"https://dginfotech.ai\"><img src=\"{$logoUrl}\" alt=\"dginfotech.ai\" width=\"260\" style=\"width: 100%; max-width: 260px; height: auto; border: 0; display: block; margin-top: 8px;\"></a></p>"
           . "<p style=\"font-size: 11px; color: #64748b; margin-top: 18px;\">(Reply &ldquo;no&rdquo; to opt out of future audits.)</p>"
           . "</div>";
 
