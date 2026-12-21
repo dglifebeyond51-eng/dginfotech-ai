@@ -82,6 +82,7 @@ if (!isset($_GET['tab']) && ($filterVisitor !== '' || $filterScope !== '' || $fi
 
 $totalUsers = 0; $uniqueGuestsToday = 0; $uniqueGuestsTotal = 0;
 $botHitsToday = 0; $errorsToday = 0; $activeSubsCount = 0;
+$leadsQueuedCount = 0; $leadsSentCount = 0;
 $guestProfiles = []; $usersReport = []; $topLocations = [];
 $pageQueryBreakdown = []; $activityLogs = [];
 
@@ -96,6 +97,13 @@ try {
         $activeSubsCount = (int)$pdo->query("SELECT COUNT(*) FROM dodo_subscriptions WHERE status = 'active'")->fetchColumn();
     } catch (Throwable $e) {
         $activeSubsCount = 0;
+    }
+
+    try {
+        $leadsQueuedCount = (int)$pdo->query("SELECT COUNT(*) FROM auto_leads WHERE status = 'queued'")->fetchColumn();
+        $leadsSentCount   = (int)$pdo->query("SELECT COUNT(*) FROM auto_leads WHERE status = 'sent'")->fetchColumn();
+    } catch (Throwable $e) {
+        $leadsQueuedCount = 0; $leadsSentCount = 0;
     }
 
     $guestProfiles = $pdo->query("
@@ -514,6 +522,13 @@ require_once __DIR__ . '/header.php';
             </span>
             <span class="dg-adm-badge <?= $activeSubsCount > 0 ? 'dg-adm-badge-ok' : '' ?>"><?= number_format($activeSubsCount) ?></span>
           </a>
+          <a href="/admin-leads.php" class="dg-adm-link">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 10h16"/><path d="M10 4v16"/></svg>
+              Auto Leads
+            </span>
+            <span class="dg-adm-badge <?= $leadsQueuedCount > 0 ? 'dg-adm-badge-ok' : '' ?>"><?= number_format($leadsQueuedCount) ?></span>
+          </a>
           <a href="/admin?tab=bugs" class="dg-adm-link <?= $activeTab === 'bugs' ? 'is-active' : '' ?>">
             <span class="dg-adm-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
@@ -613,6 +628,11 @@ require_once __DIR__ . '/header.php';
               <span class="dg-adm-kpi-label">Active Subscriptions</span>
               <span class="dg-adm-kpi-val" style="color:#059669;"><?= number_format($activeSubsCount) ?></span>
               <span class="dg-adm-kpi-sub">Manage CRM &rarr;</span>
+            </a>
+            <a href="/admin-leads.php" class="dg-adm-kpi" style="text-decoration:none;">
+              <span class="dg-adm-kpi-label">Auto Leads Queue</span>
+              <span class="dg-adm-kpi-val" style="color:#4f46e5;"><?= number_format($leadsQueuedCount) ?></span>
+              <span class="dg-adm-kpi-sub"><?= number_format($leadsSentCount) ?> sent &bull; Open CRM &rarr;</span>
             </a>
             <a href="/admin?tab=guests" class="dg-adm-kpi" style="text-decoration:none;">
               <span class="dg-adm-kpi-label">Human Guests Today</span>
