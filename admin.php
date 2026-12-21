@@ -765,13 +765,14 @@ require_once __DIR__ . '/header.php';
                   <th>GEO Score</th>
                   <th>Top Gap</th>
                   <th>Status</th>
+                  <th>Engagement</th>
                   <th>Sent At</th>
                   <th style="text-align:right;">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 <?php if (empty($autoLeadsList)): ?>
-                  <tr><td colspan="8" style="text-align:center;color:var(--adm-muted);padding:32px;">No leads in auto_leads yet.</td></tr>
+                  <tr><td colspan="9" style="text-align:center;color:var(--adm-muted);padding:32px;">No leads in auto_leads yet.</td></tr>
                 <?php else: foreach ($autoLeadsList as $lead):
                   $st = (string)($lead['status'] ?? 'queued');
                   $stClass = $st === 'sent' ? 'dg-adm-badge-ok' : ($st === 'failed' ? 'dg-adm-badge-alert' : '');
@@ -786,6 +787,14 @@ require_once __DIR__ . '/header.php';
                     <td style="font-weight:700;"><?= $lead['geo_score'] !== null ? ((int)$lead['geo_score'] . '/100') : '—' ?></td>
                     <td style="max-width:240px;font-size:12px;color:var(--adm-muted);"><?= htmlspecialchars((string)($lead['top_gap'] ?? 'Pending audit'), ENT_QUOTES, 'UTF-8') ?></td>
                     <td><span class="dg-adm-badge <?= $stClass ?>" style="text-transform:uppercase;"><?= htmlspecialchars($st, ENT_QUOTES, 'UTF-8') ?></span></td>
+                    <td style="font-size:11px;white-space:nowrap;">
+                      <?php
+                        $oc = (int)($lead['open_count'] ?? 0);
+                        $cc = (int)($lead['click_count'] ?? 0);
+                      ?>
+                      <div><?= $oc > 0 ? "<span style='color:#059669;font-weight:600;'>Opened {$oc}x</span>" : "<span style='color:var(--adm-muted);'>Not opened</span>" ?></div>
+                      <div><?= $cc > 0 ? "<span style='color:#4f46e5;font-weight:700;'>Clicked {$cc}x</span>" : "<span style='color:var(--adm-muted);'>No clicks</span>" ?></div>
+                    </td>
                     <td style="font-size:11px;color:var(--adm-muted);font-family:monospace;white-space:nowrap;"><?= htmlspecialchars((string)($lead['sent_at'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></td>
                     <td style="text-align:right;white-space:nowrap;">
                       <form method="POST" action="/admin?tab=leads" style="display:inline;">

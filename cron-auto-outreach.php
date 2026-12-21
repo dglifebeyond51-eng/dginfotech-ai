@@ -163,7 +163,7 @@ foreach ($leads as $lead) {
     $audit    = runQuickGeoAudit($domain);
     $score    = $audit['score'];
     $topGap   = $audit['gap'];
-    $auditUrl = 'https://dginfotech.ai/geo-audit?url=' . urlencode($domain);
+    $auditUrl = 'https://dginfotech.ai/track.php?t=click&lid=' . $id . '&url=' . urlencode($domain);
 
     $subject     = "Quick AI search (GEO) audit for {$company} — Score: {$score}/100";
     $safeCompany = htmlspecialchars($company, ENT_QUOTES, 'UTF-8');
@@ -187,6 +187,7 @@ foreach ($leads as $lead) {
           . "<a href=\"mailto:{$fromEmail}\" style=\"color: #4f46e5; text-decoration: none;\">{$fromEmail}</a></p>"
           . "<p style=\"margin-top: 12px;\"><a href=\"https://dginfotech.ai\"><img src=\"{$logoUrl}\" alt=\"dginfotech.ai\" width=\"260\" style=\"width: 100%; max-width: 260px; height: auto; border: 0; display: block; margin-top: 8px;\"></a></p>"
           . "<p style=\"font-size: 11px; color: #64748b; margin-top: 18px;\">(Reply &ldquo;no&rdquo; to opt out of future audits.)</p>"
+          . "<img src=\"https://dginfotech.ai/track.php?t=open&lid={$id}\" width=\"1\" height=\"1\" alt=\"\" style=\"display:none;\">"
           . "</div>";
 
     $smtpDebug = [];
