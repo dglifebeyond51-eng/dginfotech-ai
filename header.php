@@ -526,6 +526,110 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   }
 </style>
 
+
+<style id="dg-global-saas-theme">
+  /* Global Canvas Depth (Light default + Dark mode) */
+  html.light body, html.light-theme body, html[data-theme="light"] body {
+    background-color: #f1f5f9 !important;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 45%),
+      radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.07) 0px, transparent 40%) !important;
+    color: #0f172a !important;
+  }
+  html.dark body {
+    background-color: #060911 !important;
+    background-image:
+      radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.14) 0px, transparent 45%),
+      radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 40%) !important;
+  }
+
+  /* Crisp Outlined Cards Across ALL Pages */
+  html.light main .rounded-3xl,
+  html.light main .rounded-2xl {
+    border-color: #cbd5e1 !important;
+    box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.09), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  }
+  html.dark main .rounded-3xl,
+  html.dark main .rounded-2xl {
+    border-color: rgba(148, 163, 184, 0.16) !important;
+  }
+
+  /* Smooth Hover Lift on Feature / Metric Cards Across ALL Pages */
+  main .dg-rich-card,
+  main .dg-crisp-card,
+  main a.rounded-2xl,
+  main button.rounded-2xl {
+    transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.22s ease,
+                border-color 0.22s ease !important;
+  }
+  main .dg-rich-card:hover,
+  main .dg-crisp-card:hover {
+    transform: translateY(-3px) !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 18px 34px -12px rgba(79, 70, 229, 0.20) !important;
+  }
+
+  /* Dual-Tone Gradient Accent Text */
+  .dg-grad-text {
+    background: linear-gradient(110deg, #4f46e5 0%, #7c3aed 50%, #059669 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  html.dark .dg-grad-text {
+    background: linear-gradient(110deg, #818cf8 0%, #c084fc 50%, #34d399 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* Glowing Primary Buttons Across ALL Pages */
+  main button[type="submit"],
+  main a.bg-indigo-600 {
+    box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.45) !important;
+    transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.18s ease !important;
+  }
+  main button[type="submit"]:hover,
+  main a.bg-indigo-600:hover {
+    transform: translateY(-1px) !important;
+    box-shadow: 0 12px 26px -6px rgba(79, 70, 229, 0.60) !important;
+    filter: brightness(1.04);
+  }
+
+  /* Clean Mode Tabs (Only ONE active at a time) */
+  .dg-mode-tab {
+    padding: 6px 13px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #475569;
+    background: transparent;
+    border: 1px solid transparent;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+  }
+  html.dark .dg-mode-tab { color: #94a3b8; }
+  .dg-mode-tab:hover { background: rgba(99, 102, 241, 0.08); color: #0f172a; }
+  html.dark .dg-mode-tab:hover { background: rgba(148, 163, 184, 0.10); color: #ffffff; }
+  .dg-mode-tab.is-active-geo {
+    background: #4f46e5 !important; color: #ffffff !important;
+    box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.45) !important;
+  }
+  .dg-mode-tab.is-active-yt {
+    background: #dc2626 !important; color: #ffffff !important;
+    box-shadow: 0 4px 12px -2px rgba(220, 38, 38, 0.45) !important;
+  }
+  .dg-mode-tab.is-active-ig {
+    background: linear-gradient(90deg, #db2777, #f59e0b) !important; color: #ffffff !important;
+    box-shadow: 0 4px 12px -2px rgba(219, 39, 119, 0.45) !important;
+  }
+</style>
+
 </head>
 <body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased overflow-x-clip selection:bg-indigo-500/30 selection:text-indigo-200">
 
