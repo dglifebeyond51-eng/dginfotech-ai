@@ -1,3 +1,4 @@
+<div style="margin:0 0 8px 0;"><a href="/admin-preview.php?mode=client" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:12px;font-weight:700;text-decoration:none;">View as Client &rarr;</a></div>
 <?php
 // admin.php — Refined Dodo/Stripe-Style Split Admin AI Command Center
 require_once __DIR__ . '/activity-logger.php';
@@ -931,7 +932,8 @@ require_once __DIR__ . '/header.php';
           <a href="/admin?tab=<?= urlencode($activeTab) ?>" class="dg-adm-btn">Refresh</a>
           <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" onsubmit="return confirm('Purge all crawler & bot logs?');" style="margin:0;">
             <input type="hidden" name="admin_action" value="purge_bot_logs">
-            <button type="submit" class="dg-adm-btn">Purge Bots</button>
+            <a href="/admin-preview.php?mode=client" style="display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;">View as Client &rarr;</a>
+<button type="submit" class="dg-adm-btn">Purge Bots</button>
           </form>
           <form method="POST" action="/admin?tab=<?= urlencode($activeTab) ?>" onsubmit="return confirm('Delete activity logs older than 30 days?');" style="margin:0;">
             <input type="hidden" name="admin_action" value="purge_old_logs">
@@ -1024,8 +1026,7 @@ require_once __DIR__ . '/header.php';
               <p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Harvested agencies, GEO audit scores, detected gaps, and email outreach status.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a href="/cron-harvest-leads.php?key=<a href="/admin-preview.php?mode=client" class="dg-adm-btn" style="font-size:12px;padding:7px 12px;border-radius:10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;text-decoration:none;white-space:nowrap;">View as Client &rarr;</a>
-<?= urlencode($cronKey) ?>" target="_blank" class="dg-adm-btn">Run Harvester &rarr;</a>
+              <a href="/cron-harvest-leads.php?key=<?= urlencode($cronKey) ?>" target="_blank" class="dg-adm-btn">Run Harvester &rarr;</a>
               <a href="/cron-auto-outreach.php?key=<?= urlencode($cronKey) ?>" target="_blank" class="dg-adm-btn dg-adm-btn-dark">Run Outreach &rarr;</a>
             </div>
           </div>
@@ -1264,7 +1265,148 @@ require_once __DIR__ . '/header.php';
           </div>
 
         <?php elseif ($activeTab === 'guests'): ?>
-          <div><h1 style="font-size:22px;font-weight:700;margin:0;">Human Guests</h1><p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Unique visitor profiles with bots excluded.</p></div>
+          <div><h1 style="font-size:22px;font-weight:700;margin:0;">Human Guests</h1><p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Unique visitor profiles with bots excluded.</p>
+
+<div id="dg-guest-pro-bar" style="display:flex;flex-direction:column;gap:10px;margin:12px 0 14px 0;">
+  <div id="dg-guest-kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;">
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;">
+      <div style="font-size:11px;color:#64748b;font-weight:600;">Visible Guests</div>
+      <div id="dg-gk-total" style="font-size:20px;font-weight:800;color:#0f172a;">—</div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;">
+      <div style="font-size:11px;color:#047857;font-weight:600;">High-Intent (3+ events)</div>
+      <div id="dg-gk-hot" style="font-size:20px;font-weight:800;color:#059669;">—</div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;">
+      <div style="font-size:11px;color:#d97706;font-weight:600;">Cloud / Datacenter IPs</div>
+      <div id="dg-gk-cloud" style="font-size:20px;font-weight:800;color:#d97706;">—</div>
+    </div>
+    <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:10px 14px;">
+      <div style="font-size:11px;color:#4f46e5;font-weight:600;">Unique IPs</div>
+      <div id="dg-gk-uniq" style="font-size:20px;font-weight:800;color:#4f46e5;">—</div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button type="button" data-gf="all" class="dg-gf-btn" style="padding:5px 11px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid #4f46e5;background:#4f46e5;color:#fff;cursor:pointer;">All</button>
+      <button type="button" data-gf="hot" class="dg-gf-btn" style="padding:5px 11px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;">High-Intent (3+)</button>
+      <button type="button" data-gf="hide_cloud" class="dg-gf-btn" style="padding:5px 11px;border-radius:8px;font-size:12px;font-weight:600;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;">Hide Cloud / Repeat IPs</button>
+    </div>
+    <button type="button" id="dg-guest-export-csv" style="padding:5px 12px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid #cbd5e1;background:#fff;color:#0f172a;cursor:pointer;">Export CSV &darr;</button>
+  </div>
+</div>
+<script>
+(function(){
+  if (!window.location.search.includes('tab=guests')) return;
+  var bar = document.getElementById('dg-guest-pro-bar');
+  if (!bar) return;
+  var table = bar.nextElementSibling;
+  while (table && table.tagName !== 'TABLE') {
+    var inner = table.querySelector && table.querySelector('table');
+    if (inner) { table = inner; break; }
+    table = table.nextElementSibling;
+  }
+  if (!table) return;
+  var rows = Array.prototype.slice.call(table.querySelectorAll('tbody tr'));
+  var ipCounts = {};
+  rows.forEach(function(tr){
+    var m = (tr.innerText || '').match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
+    if (m) ipCounts[m[0]] = (ipCounts[m[0]] || 0) + 1;
+  });
+
+  var hot = 0, cloud = 0, uniq = Object.keys(ipCounts).length;
+  rows.forEach(function(tr){
+    var txt = tr.innerText || '';
+    var ipM = txt.match(/\b(?:\d{1,3}\.){3}\d{1,3}\b/);
+    var ip = ipM ? ipM[0] : '';
+    var tds = tr.querySelectorAll('td');
+    var evVal = tds[3] ? parseInt((tds[3].innerText || '0').replace(/[^0-9]/g,''), 10) : 0;
+    var isCloud = ip && (ipCounts[ip] > 1 || /^(54\.|52\.|18\.|3\.|34\.|35\.|157\.245\.)/.test(ip));
+    tr.dataset.ev = evVal;
+    tr.dataset.cloud = isCloud ? '1' : '0';
+    tr.dataset.ip = ip;
+    if (evVal >= 3) hot++;
+    if (isCloud) cloud++;
+
+    // Add Intent Badge + Copy IP inside Guest ID cell
+    if (tds[0] && !tds[0].querySelector('.dg-intent-badge')) {
+      var badge = document.createElement('span');
+      badge.className = 'dg-intent-badge';
+      badge.style.cssText = 'display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;font-size:10px;font-weight:700;vertical-align:middle;';
+      if (isCloud) {
+        badge.textContent = 'Cloud/Bot?';
+        badge.style.background = '#fef3c7'; badge.style.color = '#b45309';
+      } else if (evVal >= 10) {
+        badge.textContent = 'Hot';
+        badge.style.background = '#d1fae5'; badge.style.color = '#065f46';
+      } else if (evVal >= 3) {
+        badge.textContent = 'Warm';
+        badge.style.background = '#e0e7ff'; badge.style.color = '#3730a3';
+      } else {
+        badge.textContent = 'Casual';
+        badge.style.background = '#f1f5f9'; badge.style.color = '#64748b';
+      }
+      var firstEl = tds[0].querySelector('div, span') || tds[0];
+      firstEl.appendChild(badge);
+    }
+    if (ip && tds[0] && !tds[0].querySelector('.dg-copy-ip')) {
+      var cb = document.createElement('button');
+      cb.type = 'button';
+      cb.className = 'dg-copy-ip';
+      cb.textContent = 'Copy IP';
+      cb.style.cssText = 'margin-left:6px;font-size:10px;padding:1px 5px;border-radius:5px;border:1px solid #cbd5e1;background:#fff;color:#334155;cursor:pointer;';
+      cb.onclick = function(){ navigator.clipboard && navigator.clipboard.writeText(ip); cb.textContent='Copied!'; setTimeout(function(){cb.textContent='Copy IP';},1200); };
+      tds[0].appendChild(cb);
+    }
+  });
+
+  document.getElementById('dg-gk-total').textContent = rows.length;
+  document.getElementById('dg-gk-hot').textContent = hot;
+  document.getElementById('dg-gk-cloud').textContent = cloud;
+  document.getElementById('dg-gk-uniq').textContent = uniq;
+
+  document.querySelectorAll('.dg-gf-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('.dg-gf-btn').forEach(function(x){
+        x.style.background = '#fff'; x.style.color = '#334155'; x.style.borderColor = '#cbd5e1';
+      });
+      b.style.background = '#4f46e5'; b.style.color = '#fff'; b.style.borderColor = '#4f46e5';
+      var f = b.dataset.gf, vis = 0;
+      rows.forEach(function(tr){
+        var show = true;
+        if (f === 'hot') show = (parseInt(tr.dataset.ev, 10) >= 3);
+        if (f === 'hide_cloud') show = (tr.dataset.cloud !== '1');
+        tr.style.display = show ? '' : 'none';
+        if (show) vis++;
+      });
+      document.getElementById('dg-gk-total').textContent = vis;
+    });
+  });
+
+  var exp = document.getElementById('dg-guest-export-csv');
+  if (exp) exp.addEventListener('click', function(){
+    var lines = ['Guest ID,IP,Location,Device,Events,Last Active,Type'];
+    rows.forEach(function(tr){
+      if (tr.style.display === 'none') return;
+      var tds = tr.querySelectorAll('td');
+      var gid = tds[0] ? tds[0].innerText.split('\n')[0].trim().replace(/,/g,' ') : '';
+      var loc = tds[1] ? tds[1].innerText.replace(/\n/g,' ').trim().replace(/,/g,' ') : '';
+      var dev = tds[2] ? tds[2].innerText.replace(/\n/g,' ').trim().replace(/,/g,' ') : '';
+      var ev  = tr.dataset.ev || '0';
+      var la  = tds[4] ? tds[4].innerText.replace(/\n/g,' ').trim().replace(/,/g,' ') : '';
+      var tp  = tr.dataset.cloud === '1' ? 'Cloud/Bot?' : (parseInt(ev,10) >= 3 ? 'High-Intent' : 'Casual');
+      lines.push([gid, tr.dataset.ip || '', loc, dev, ev, la, tp].join(','));
+    });
+    var blob = new Blob([lines.join('\n')], {type:'text/csv'});
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'human-guests-' + new Date().toISOString().slice(0,10) + '.csv';
+    a.click();
+  });
+})();
+</script>
+
+</div>
           <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
             <table class="dg-adm-table">
               <thead><tr><th>Guest ID</th><th>Location</th><th>Device</th><th>Events</th><th>Last Active</th><th style="text-align:right;">Journey</th></tr></thead>
