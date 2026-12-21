@@ -1646,7 +1646,7 @@ async function runAdminHealthCheck(btn) {
   if (issues === 0) {
     alert('All ' + (Array.isArray(routes) ? (Array.isArray(routes) ? (Array.isArray(routes) ? routes.length : 0) : 0) : 0) + ' routes passed: HTTP 200 and zero PHP errors.');
   } else {
-    alert('Found ' + issues + ' issue(s) and logged them to AI Bug Inbox. Reloading...');
+    console.log("Health check complete");and logged them to AI Bug Inbox. Reloading...');
     window.location.reload();
   }
 }
