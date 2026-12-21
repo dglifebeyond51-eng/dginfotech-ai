@@ -1,53 +1,51 @@
 <?php
-// index.php — Clean Unified Command Bar Hero (Zero Tab Conflicts)
+// index.php — Unified Single-Form Hero + Working Interactive Preview Card
 require_once __DIR__ . '/header.php';
 $initialQuery = trim((string)($_GET['q'] ?? ''));
 ?>
 
-<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12">
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
   <!-- UNIFIED HERO -->
-  <div class="dg-crisp-card relative overflow-hidden rounded-3xl bg-white dark:bg-[#0f172a] border border-slate-300 dark:border-slate-800 p-6 sm:p-10 lg:p-12">
-    <div class="pointer-events-none absolute -top-24 -right-24 w-80 h-80 rounded-full bg-indigo-500/12 blur-3xl"></div>
-    <div class="pointer-events-none absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-emerald-500/10 blur-3xl"></div>
-
-    <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+  <div class="dg-hero-card dg-fade-up">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2rem;align-items:center;">
       <!-- Left: One Headline + Single Command Bar -->
-      <div class="lg:col-span-7 space-y-5">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
-          <span class="dg-pulse-dot w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
-          <span>AI Search (GEO) &amp; Creator Intelligence Platform</span>
+      <div style="display:flex;flex-direction:column;gap:1.1rem;">
+        <div style="display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;background:rgba(79,70,229,0.10);border:1px solid rgba(79,70,229,0.28);font-size:12px;font-weight:700;color:#4f46e5;width:fit-content;">
+          <span class="dg-pulse-dot" style="width:8px;height:8px;border-radius:999px;background:#10b981;display:inline-block;"></span>
+          <span>AI Search (GEO) &amp; Creator Intelligence</span>
         </div>
 
-        <h1 style="font-size: clamp(2.1rem, 3.6vw, 3.1rem); line-height: 1.15; letter-spacing: -0.03em;" class="font-extrabold text-slate-900 dark:text-white">
+        <h1 style="font-size:clamp(2rem,3.4vw,2.9rem);line-height:1.14;letter-spacing:-0.03em;font-weight:900;margin:0;color:var(--dg-text);">
           Audit Any Website or Channel <span class="dg-grad-text">in 60 Seconds.</span>
         </h1>
 
-        <p class="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl leading-relaxed">
-          Generate <strong class="text-slate-900 dark:text-white">white-label AI Search (GEO) PDF audits</strong> for ChatGPT &amp; Perplexity—or switch tabs for free <strong class="text-slate-900 dark:text-white">YouTube &amp; Instagram</strong> analytics.
+        <p style="font-size:15px;line-height:1.6;color:var(--dg-text-muted);margin:0;max-width:560px;">
+          Generate <strong>white-label AI Search (GEO) PDF audits</strong> for ChatGPT &amp; Perplexity — or switch tabs for free <strong>YouTube &amp; Instagram</strong> analytics.
         </p>
 
         <!-- Single Unified Command Bar -->
-        <div class="rounded-2xl bg-slate-50 dark:bg-[#070b14] border border-slate-300 dark:border-slate-700 p-2 space-y-2 shadow-sm">
-          <div class="flex flex-wrap items-center gap-1.5 px-1 pt-0.5" role="tablist" aria-label="Select Audit Mode">
+        <div style="border-radius:16px;background:var(--dg-surface-2);border:1.5px solid var(--dg-border);padding:8px;display:flex;flex-direction:column;gap:8px;box-shadow:0 8px 24px -10px rgba(79,70,229,0.16);">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" role="tablist" aria-label="Select Audit Mode">
             <button type="button" id="cmd-tab-geo" class="dg-mode-tab is-active-geo" role="tab" aria-selected="true">&#127760; GEO Audit</button>
             <button type="button" id="cmd-tab-yt"  class="dg-mode-tab" role="tab" aria-selected="false">&#9654; YouTube</button>
             <button type="button" id="cmd-tab-ig"  class="dg-mode-tab" role="tab" aria-selected="false">&#9678; Instagram</button>
           </div>
 
-          <form id="yt-search-form" method="GET" action="/geo-audit" class="flex flex-col sm:flex-row gap-2">
+          <form id="yt-search-form" method="GET" action="/geo-audit" style="display:flex;flex-wrap:wrap;gap:8px;margin:0;">
             <input
               type="text"
               id="yt-query-input"
               name="url"
               value="<?= htmlspecialchars($initialQuery, ENT_QUOTES, 'UTF-8') ?>"
               placeholder="Paste any website domain (e.g. clientdomain.com)"
-              class="flex-1 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 px-4 py-3.5 text-slate-900 dark:text-white placeholder-slate-400 text-sm sm:text-base outline-none focus:border-indigo-500"
+              style="flex:1;min-width:210px;padding:12px 14px;font-size:14px;"
               required
             >
             <button
               type="submit"
               id="yt-analyze-btn"
-              class="dg-glow-btn px-7 py-3.5 rounded-xl bg-indigo-600 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+              class="dg-glow-btn"
+              style="padding:12px 22px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;"
             >
               <span id="yt-analyze-btn-text">Run Free GEO Audit</span>
               <span aria-hidden="true">&rarr;</span>
@@ -55,78 +53,80 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
           </form>
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div id="cmd-samples-geo" class="flex flex-wrap items-center gap-2 text-slate-500 dark:text-slate-400">
-            <span class="font-semibold text-slate-700 dark:text-slate-300">Try sample:</span>
-            <a href="/geo-audit?url=stripe.com" class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium hover:border-indigo-500 transition">stripe.com</a>
-            <a href="/geo-audit?url=shopify.com" class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium hover:border-indigo-500 transition">shopify.com</a>
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+          <div id="cmd-samples-geo" style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--dg-text-subtle);">
+            <span style="font-weight:700;color:var(--dg-text-muted);">Try:</span>
+            <a href="/geo-audit?url=stripe.com" style="padding:3px 10px;border-radius:999px;background:var(--dg-surface);border:1px solid var(--dg-border);color:var(--dg-text);font-weight:600;">stripe.com</a>
+            <a href="/geo-audit?url=shopify.com" style="padding:3px 10px;border-radius:999px;background:var(--dg-surface);border:1px solid var(--dg-border);color:var(--dg-text);font-weight:600;">shopify.com</a>
           </div>
-          <div id="cmd-samples-yt" style="display:none;" class="flex flex-wrap items-center gap-2 text-slate-500 dark:text-slate-400">
-            <span class="font-semibold text-slate-700 dark:text-slate-300">Try sample:</span>
-            <button type="button" data-quick-query="@dgbhaktideep" class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium hover:border-red-500 transition cursor-pointer">@dgbhaktideep</button>
-            <button type="button" data-quick-query="@MrBeast" class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium hover:border-red-500 transition cursor-pointer">@MrBeast</button>
-            <button type="button" data-quick-query="@dhruvrathee" class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium hover:border-red-500 transition cursor-pointer">@dhruvrathee</button>
+          <div id="cmd-samples-yt" style="display:none;flex-wrap:wrap;align-items:center;gap:6px;color:var(--dg-text-subtle);">
+            <span style="font-weight:700;color:var(--dg-text-muted);">Try:</span>
+            <button type="button" data-quick-query="@dgbhaktideep" style="padding:3px 10px;border-radius:999px;background:var(--dg-surface);border:1px solid var(--dg-border);color:var(--dg-text);font-weight:600;cursor:pointer;">@dgbhaktideep</button>
+            <button type="button" data-quick-query="@MrBeast" style="padding:3px 10px;border-radius:999px;background:var(--dg-surface);border:1px solid var(--dg-border);color:var(--dg-text);font-weight:600;cursor:pointer;">@MrBeast</button>
+            <button type="button" data-quick-query="@dhruvrathee" style="padding:3px 10px;border-radius:999px;background:var(--dg-surface);border:1px solid var(--dg-border);color:var(--dg-text);font-weight:600;cursor:pointer;">@dhruvrathee</button>
           </div>
-          <div id="cmd-samples-ig" style="display:none;" class="flex flex-wrap items-center gap-2 text-slate-500 dark:text-slate-400">
-            <span class="font-semibold text-slate-700 dark:text-slate-300">Try sample:</span>
-            <a href="/instagram/@natgeo" class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium hover:border-pink-500 transition">@natgeo</a>
-            <a href="/instagram/@mrbeast" class="px-3 py-1 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-medium hover:border-pink-500 transition">@mrbeast</a>
+          <div id="cmd-samples-ig" style="display:none;flex-wrap:wrap;align-items:center;gap:6px;color:var(--dg-text-subtle);">
+            <span style="font-weight:700;color:var(--dg-text-muted);">Try:</span>
+            <a href="/instagram/@natgeo" style="padding:3px 10px;border-radius:999px;background:var(--dg-surface);border:1px solid var(--dg-border);color:var(--dg-text);font-weight:600;">@natgeo</a>
+            <a href="/instagram/@mrbeast" style="padding:3px 10px;border-radius:999px;background:var(--dg-surface);border:1px solid var(--dg-border);color:var(--dg-text);font-weight:600;">@mrbeast</a>
           </div>
-          <a href="/pricing" class="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">Agency Plans ($79/mo) &rarr;</a>
+          <a href="/pricing" style="color:#4f46e5;font-weight:700;">Agency Plans ($79/mo) &rarr;</a>
         </div>
-        <div id="api-status-banner" class="text-xs text-slate-500 dark:text-slate-400"></div>
+        <div id="api-status-banner" style="font-size:12px;color:var(--dg-text-subtle);"></div>
       </div>
 
-      <!-- Right: Crisp Interactive Deliverable Preview -->
-      <div class="lg:col-span-5">
-        <div class="dg-crisp-card rounded-2xl bg-slate-50 dark:bg-slate-950/90 border border-slate-300 dark:border-slate-800 p-5 sm:p-6 space-y-4">
-          <div class="flex items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+      <!-- Right: Working Interactive Preview Card -->
+      <div class="dg-crisp-card" style="background:var(--dg-surface-2);border:1.5px solid var(--dg-border);border-radius:20px;padding:1.25rem;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--dg-border-soft);">
+          <div>
+            <span style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#4f46e5;display:block;">Interactive Preview</span>
+            <span style="font-size:15px;font-weight:800;color:var(--dg-text);">Client-Ready Deliverable</span>
+          </div>
+          <span style="padding:4px 10px;border-radius:999px;background:rgba(16,185,129,0.14);border:1px solid rgba(16,185,129,0.32);color:#059669;font-size:11px;font-weight:700;">White-Label</span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;border-radius:12px;background:var(--dg-bg);border:1px solid var(--dg-border-soft);" role="tablist">
+          <button type="button" data-preview-tab="score"  class="dg-prev-tab is-active">01 Score</button>
+          <button type="button" data-preview-tab="schema" class="dg-prev-tab">02 Schema</button>
+          <button type="button" data-preview-tab="pdf"    class="dg-prev-tab">03 PDF</button>
+        </div>
+
+        <div data-preview-panel="score" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:14px;background:var(--dg-surface);border:1px solid var(--dg-border-soft);">
             <div>
-              <span class="text-[10px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 block">Interactive Preview</span>
-              <span class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Client-Ready Deliverable</span>
+              <p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">AI Citation Readiness</p>
+              <p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">ChatGPT, Perplexity &amp; AI Overviews</p>
             </div>
-            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold shrink-0">White-Label</span>
+            <span style="padding:5px 11px;border-radius:999px;background:rgba(16,185,129,0.14);color:#059669;font-size:13px;font-weight:800;">92/100</span>
           </div>
-
-          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300/70 dark:border-slate-800" role="tablist">
-            <button type="button" data-preview-tab="score"  class="dg-prev-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer bg-indigo-600 text-white shadow-sm">01 Score</button>
-            <button type="button" data-preview-tab="schema" class="dg-prev-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-600 dark:text-slate-400">02 Schema</button>
-            <button type="button" data-preview-tab="pdf"    class="dg-prev-tab px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition cursor-pointer text-slate-600 dark:text-slate-400">03 PDF</button>
-          </div>
-
-          <div data-preview-panel="score" class="space-y-3">
-            <div class="flex items-center justify-between rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3.5 shadow-sm">
-              <div>
-                <p class="text-xs font-bold text-slate-900 dark:text-white">AI Citation Readiness</p>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">ChatGPT, Perplexity &amp; AI Overviews</p>
-              </div>
-              <span class="px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-sm font-extrabold">92/100</span>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;color:var(--dg-text-muted);margin-bottom:5px;">
+              <span>Entity &amp; FAQ Schema</span><span style="color:#059669;">Strong</span>
             </div>
-            <div class="space-y-1.5 px-1">
-              <div class="flex justify-between text-[11px] font-semibold text-slate-600 dark:text-slate-400"><span>Entity &amp; FAQ Schema</span><span class="text-emerald-600 dark:text-emerald-400">Strong</span></div>
-              <div class="h-2.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full w-[92%] rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500"></div></div>
+            <div style="height:8px;border-radius:999px;background:var(--dg-border-soft);overflow:hidden;">
+              <div style="height:100%;width:92%;border-radius:999px;background:linear-gradient(90deg,#4f46e5,#7c3aed,#10b981);"></div>
             </div>
           </div>
+        </div>
 
-          <div data-preview-panel="schema" style="display:none;">
-            <pre class="rounded-xl bg-slate-950 border border-slate-800 p-3.5 text-[11px] font-mono text-emerald-300 overflow-x-auto leading-relaxed">{
+        <div data-preview-panel="schema" style="display:none;">
+          <pre style="margin:0;padding:12px;border-radius:12px;background:#0f172a;color:#6ee7b7;font-size:11px;font-family:ui-monospace,monospace;overflow-x:auto;line-height:1.5;">{
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [{
     "@type": "Question",
-    "name": "How fast is the audit?"
+    "name": "How fast is the GEO audit?"
   }]
 }</pre>
-          </div>
+        </div>
 
-          <div data-preview-panel="pdf" style="display:none;">
-            <div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-500/30 p-4 flex items-center justify-between gap-3">
-              <div>
-                <p class="text-xs font-bold text-slate-900 dark:text-white">YourAgency_GEO_Audit.pdf</p>
-                <p class="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5">Your logo, colors &amp; email — zero watermark.</p>
-              </div>
-              <span class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[11px] font-bold shrink-0">Ready</span>
+        <div data-preview-panel="pdf" style="display:none;">
+          <div style="padding:14px;border-radius:14px;background:rgba(79,70,229,0.08);border:1px solid rgba(79,70,229,0.28);display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <p style="font-size:13px;font-weight:700;color:var(--dg-text);margin:0;">YourAgency_GEO_Audit.pdf</p>
+              <p style="font-size:11px;color:var(--dg-text-subtle);margin:2px 0 0;">Your logo, colors &amp; email — zero watermark.</p>
             </div>
+            <span style="padding:4px 10px;border-radius:8px;background:#4f46e5;color:#fff;font-size:11px;font-weight:700;">Ready</span>
           </div>
         </div>
       </div>
@@ -134,24 +134,23 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   </div>
 
   <!-- Live YouTube Results Container -->
-  <div id="yt-results-container" class="hidden mt-6 space-y-6"></div>
+  <div id="yt-results-container" class="hidden space-y-6"></div>
 
   <!-- Popular YouTube Channels -->
-  <div class="mt-10">
-    <div class="flex flex-wrap items-end justify-between gap-3 mb-5 px-1">
+  <div>
+    <div style="display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:14px;padding:0 4px;">
       <div>
-        <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">1-Click Live Telemetry</span>
-        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-0.5">
+        <span style="font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#4f46e5;">1-Click Live Telemetry</span>
+        <h2 style="font-size:24px;font-weight:900;letter-spacing:-0.02em;margin:2px 0 0;color:var(--dg-text);">
           Popular Channels <span class="dg-grad-text">to Inspect</span>
         </h2>
-        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Click any creator card to run a live channel audit, outlier scan, and revenue model.</p>
       </div>
-      <a href="/kit.php?handle=@lifebeyond51" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-200 shadow-sm hover:border-indigo-500 transition">
+      <a href="/kit.php?handle=@lifebeyond51" style="padding:8px 14px;border-radius:10px;background:var(--dg-surface);border:1px solid var(--dg-border);font-size:12px;font-weight:700;color:var(--dg-text);">
         Try Live Media Kit &rarr;
       </a>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
       <?php
       $featuredCreators = [
           ['handle' => '@dgbhaktideep', 'tag' => 'MARATHI BIOGRAPHY', 'name' => 'Bhakti Deep', 'sub' => '@dgbhaktideep • Cultural Storytelling'],
@@ -161,13 +160,13 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
           ['handle' => '@OshoOriginalSpeech', 'tag' => 'DISCOURSE & PHILOSOPHY', 'name' => 'OshoOriginalSpeech', 'sub' => '@OshoOriginalSpeech • Deep-Dive Talks'],
       ];
       foreach ($featuredCreators as $fc): ?>
-        <button type="button" data-quick-query="<?= htmlspecialchars($fc['handle'], ENT_QUOTES, 'UTF-8') ?>" class="dg-crisp-card text-left group rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-300 dark:border-slate-800 p-5 cursor-pointer">
-          <div class="flex items-center justify-between text-[10px] font-bold tracking-wider uppercase text-indigo-600 dark:text-indigo-400 mb-2">
+        <button type="button" data-quick-query="<?= htmlspecialchars($fc['handle'], ENT_QUOTES, 'UTF-8') ?>" class="dg-crisp-card" style="text-align:left;background:var(--dg-surface);border:1px solid var(--dg-border);border-radius:16px;padding:16px;cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#4f46e5;margin-bottom:6px;">
             <span><?= htmlspecialchars($fc['tag'], ENT_QUOTES, 'UTF-8') ?></span>
-            <span class="text-slate-400 group-hover:text-indigo-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition">&#8599;</span>
+            <span>&#8599;</span>
           </div>
-          <h3 class="text-base font-extrabold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition"><?= htmlspecialchars($fc['name'], ENT_QUOTES, 'UTF-8') ?></h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1"><?= htmlspecialchars($fc['sub'], ENT_QUOTES, 'UTF-8') ?></p>
+          <div style="font-size:15px;font-weight:800;color:var(--dg-text);"><?= htmlspecialchars($fc['name'], ENT_QUOTES, 'UTF-8') ?></div>
+          <div style="font-size:12px;color:var(--dg-text-subtle);margin-top:3px;"><?= htmlspecialchars($fc['sub'], ENT_QUOTES, 'UTF-8') ?></div>
         </button>
       <?php endforeach; ?>
     </div>
@@ -194,27 +193,22 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
 
 <script>
   (function () {
-    // Interactive Preview Card Tabs
+    // 1. Working Interactive Preview Tabs (pure CSS class toggle)
     var pTabs = document.querySelectorAll('[data-preview-tab]');
     var pPanels = document.querySelectorAll('[data-preview-panel]');
     pTabs.forEach(function (tab) {
       tab.addEventListener('click', function () {
         var target = tab.getAttribute('data-preview-tab');
         pTabs.forEach(function (t) {
-          var active = t === tab;
-          t.classList.toggle('bg-indigo-600', active);
-          t.classList.toggle('text-white', active);
-          t.classList.toggle('shadow-sm', active);
-          t.classList.toggle('text-slate-600', !active);
-          t.classList.toggle('dark:text-slate-400', !active);
+          t.classList.toggle('is-active', t === tab);
         });
         pPanels.forEach(function (p) {
-          p.style.display = p.getAttribute('data-preview-panel') === target ? 'block' : 'none';
+          p.style.display = (p.getAttribute('data-preview-panel') === target) ? (target === 'score' ? 'flex' : 'block') : 'none';
         });
       });
     });
 
-    // Clean Single-Active-Tab Switcher (No inline style collisions)
+    // 2. Single Unified Command Bar Mode Switcher
     var mode = 'geo';
     var tGeo = document.getElementById('cmd-tab-geo');
     var tYt  = document.getElementById('cmd-tab-yt');
@@ -229,38 +223,39 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
 
     function setMode(next) {
       mode = next;
-      tGeo.classList.remove('is-active-geo', 'is-active-yt', 'is-active-ig');
-      tYt.classList.remove('is-active-geo', 'is-active-yt', 'is-active-ig');
-      tIg.classList.remove('is-active-geo', 'is-active-yt', 'is-active-ig');
-      tGeo.setAttribute('aria-selected', String(mode === 'geo'));
-      tYt.setAttribute('aria-selected', String(mode === 'yt'));
-      tIg.setAttribute('aria-selected', String(mode === 'ig'));
-
+      [tGeo, tYt, tIg].forEach(function (el) {
+        if (!el) return;
+        el.classList.remove('is-active-geo', 'is-active-yt', 'is-active-ig');
+        el.setAttribute('aria-selected', 'false');
+      });
       if (sGeo) sGeo.style.display = mode === 'geo' ? 'flex' : 'none';
       if (sYt)  sYt.style.display  = mode === 'yt'  ? 'flex' : 'none';
       if (sIg)  sIg.style.display  = mode === 'ig'  ? 'flex' : 'none';
 
       if (mode === 'geo') {
         tGeo.classList.add('is-active-geo');
+        tGeo.setAttribute('aria-selected', 'true');
         form.setAttribute('action', '/geo-audit');
         input.setAttribute('name', 'url');
         input.placeholder = 'Paste any website domain (e.g. clientdomain.com)';
         btnText.textContent = 'Run Free GEO Audit';
-        btn.style.background = '#4f46e5';
+        btn.style.background = 'linear-gradient(135deg,#4f46e5,#6d28d9)';
       } else if (mode === 'yt') {
         tYt.classList.add('is-active-yt');
+        tYt.setAttribute('aria-selected', 'true');
         form.removeAttribute('action');
         input.setAttribute('name', 'q');
         input.placeholder = 'e.g. @dgbhaktideep, @MrBeast, or YouTube channel URL';
         btnText.textContent = 'Deep Analyze';
-        btn.style.background = '#dc2626';
+        btn.style.background = 'linear-gradient(135deg,#dc2626,#e11d48)';
       } else {
         tIg.classList.add('is-active-ig');
+        tIg.setAttribute('aria-selected', 'true');
         form.removeAttribute('action');
         input.setAttribute('name', 'ig');
         input.placeholder = 'e.g. @natgeo, @mrbeast, or Instagram handle';
         btnText.textContent = 'Analyze Profile';
-        btn.style.background = 'linear-gradient(90deg, #db2777, #f59e0b)';
+        btn.style.background = 'linear-gradient(135deg,#db2777,#f59e0b)';
       }
     }
 

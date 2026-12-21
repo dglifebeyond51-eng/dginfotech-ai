@@ -1,0 +1,260 @@
+/* ============================================================================
+   dginfotech.ai — Unified 2026 SaaS Design System (Light-First + Dark Mode)
+   Pure CSS — zero dependency on uncompiled Tailwind utility classes.
+   ============================================================================ */
+
+:root {
+  --dg-bg: #f1f5f9;
+  --dg-surface: #ffffff;
+  --dg-surface-2: #f8fafc;
+  --dg-border: #cbd5e1;
+  --dg-border-soft: #e2e8f0;
+  --dg-text: #0f172a;
+  --dg-text-muted: #475569;
+  --dg-text-subtle: #64748b;
+  --dg-accent: #4f46e5;
+  --dg-accent-2: #7c3aed;
+  --dg-accent-3: #059669;
+  --dg-shadow-card: 0 10px 30px -14px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.05);
+  --dg-shadow-hover: 0 20px 42px -14px rgba(79, 70, 229, 0.22), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  --dg-glow: 0 10px 26px -6px rgba(79, 70, 229, 0.45);
+}
+
+html.dark,
+html[data-theme="dark"] {
+  --dg-bg: #060911;
+  --dg-surface: #0f1624;
+  --dg-surface-2: #0a101d;
+  --dg-border: rgba(148, 163, 184, 0.22);
+  --dg-border-soft: rgba(148, 163, 184, 0.14);
+  --dg-text: #f8fafc;
+  --dg-text-muted: #cbd5e1;
+  --dg-text-subtle: #94a3b8;
+  --dg-shadow-card: 0 16px 38px -16px rgba(0, 0, 0, 0.65);
+  --dg-shadow-hover: 0 22px 46px -14px rgba(99, 102, 241, 0.32);
+}
+
+/* Global Canvas with Subtle Ambient Gradients */
+html, body {
+  background-color: var(--dg-bg) !important;
+  color: var(--dg-text) !important;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-image:
+    radial-gradient(at 8% 0%, rgba(99, 102, 241, 0.09) 0px, transparent 42%),
+    radial-gradient(at 92% 0%, rgba(16, 185, 129, 0.07) 0px, transparent 38%) !important;
+  background-attachment: fixed;
+}
+
+html.dark body,
+html[data-theme="dark"] body {
+  background-image:
+    radial-gradient(at 8% 0%, rgba(99, 102, 241, 0.16) 0px, transparent 42%),
+    radial-gradient(at 92% 0%, rgba(16, 185, 129, 0.09) 0px, transparent 38%) !important;
+}
+
+/* Frosted Glass Header */
+header {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(14px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(160%) !important;
+  border-bottom: 1px solid var(--dg-border-soft) !important;
+}
+html.dark header,
+html[data-theme="dark"] header {
+  background: rgba(9, 13, 22, 0.86) !important;
+  border-bottom: 1px solid var(--dg-border-soft) !important;
+}
+
+/* Tighten Excessive Vertical Spacing Across All Pages */
+main > section:not(.dg-admin-root),
+main > div[class*="max-w-"] {
+  padding-top: 1.5rem !important;
+  padding-bottom: 2rem !important;
+}
+
+/* Dual-Tone Gradient Accent Text */
+.dg-grad-text {
+  background: linear-gradient(110deg, #4f46e5 0%, #7c3aed 48%, #059669 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+html.dark .dg-grad-text,
+html[data-theme="dark"] .dg-grad-text {
+  background: linear-gradient(110deg, #818cf8 0%, #c084fc 50%, #34d399 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+/* Crisp Outlined Cards Across EVERY Page */
+main .rounded-3xl,
+main .rounded-2xl {
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: var(--dg-border) !important;
+  box-shadow: var(--dg-shadow-card) !important;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.22s ease,
+              box-shadow 0.22s ease !important;
+}
+
+/* Subtle Hover Lift on Interactive Cards */
+.dg-rich-card:hover,
+.dg-crisp-card:hover,
+main button.rounded-2xl:hover,
+main a.rounded-2xl:hover {
+  transform: translateY(-3px) !important;
+  border-color: #6366f1 !important;
+  box-shadow: var(--dg-shadow-hover) !important;
+}
+
+/* Hero Dot-Grid Surface */
+.dg-hero-card {
+  position: relative !important;
+  overflow: hidden !important;
+  background-color: var(--dg-surface) !important;
+  background-image:
+    radial-gradient(rgba(99, 102, 241, 0.14) 1px, transparent 1px) !important;
+  background-size: 22px 22px !important;
+  border: 1.5px solid var(--dg-border) !important;
+  border-radius: 24px !important;
+  padding: 2rem !important;
+  box-shadow: var(--dg-shadow-card) !important;
+}
+html.dark .dg-hero-card,
+html[data-theme="dark"] .dg-hero-card {
+  background-image:
+    radial-gradient(rgba(148, 163, 184, 0.12) 1px, transparent 1px) !important;
+}
+
+/* Modern Inputs */
+main input[type="text"],
+main input[type="email"],
+main input[type="password"],
+main input[type="search"],
+main select,
+main textarea {
+  background-color: var(--dg-surface-2) !important;
+  border: 1.5px solid var(--dg-border) !important;
+  color: var(--dg-text) !important;
+  border-radius: 12px !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+main input:focus,
+main select:focus,
+main textarea:focus {
+  outline: none !important;
+  border-color: #6366f1 !important;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.16) !important;
+}
+
+/* Glowing Primary Buttons with Shimmer Sweep (ALL Pages) */
+.dg-glow-btn,
+main button[type="submit"],
+main a.bg-indigo-600 {
+  position: relative !important;
+  overflow: hidden !important;
+  background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: var(--dg-glow) !important;
+  transition: transform 0.18s ease, box-shadow 0.22s ease, filter 0.18s ease !important;
+}
+.dg-glow-btn:hover,
+main button[type="submit"]:hover,
+main a.bg-indigo-600:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 14px 32px -6px rgba(79, 70, 229, 0.62) !important;
+  filter: brightness(1.06) !important;
+}
+
+/* Clean Unified Command Bar Mode Tabs */
+.dg-mode-tab {
+  padding: 6px 13px !important;
+  border-radius: 10px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  color: var(--dg-text-subtle) !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  cursor: pointer !important;
+  transition: all 0.16s ease !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+.dg-mode-tab:hover {
+  background: rgba(99, 102, 241, 0.08) !important;
+  color: var(--dg-text) !important;
+}
+.dg-mode-tab.is-active-geo {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.45) !important;
+}
+.dg-mode-tab.is-active-yt {
+  background: #dc2626 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px -2px rgba(220, 38, 38, 0.45) !important;
+}
+.dg-mode-tab.is-active-ig {
+  background: linear-gradient(90deg, #db2777, #f59e0b) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px -2px rgba(219, 39, 119, 0.45) !important;
+}
+
+/* Clean Interactive Preview Card Tabs (Immune to Footer Overrides) */
+.dg-prev-tab {
+  padding: 7px 10px !important;
+  border-radius: 9px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: var(--dg-text-subtle) !important;
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer !important;
+  transition: all 0.16s ease !important;
+  box-shadow: none !important;
+}
+.dg-prev-tab.is-active {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 10px -2px rgba(79, 70, 229, 0.40) !important;
+}
+
+/* Modern Table Zebra Striping + Hover (ALL Pages & Admin) */
+table tbody tr:nth-child(even) {
+  background: rgba(148, 163, 184, 0.06) !important;
+}
+table tbody tr:hover {
+  background: rgba(99, 102, 241, 0.06) !important;
+}
+
+/* Live Status Pulse */
+@keyframes dgPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.5; }
+}
+.dg-pulse-dot {
+  animation: dgPulse 2s ease-in-out infinite;
+}
+
+/* Smooth Entrance */
+@keyframes dgFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.dg-fade-up {
+  animation: dgFadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Mobile Tight Padding */
+@media (max-width: 640px) {
+  .dg-hero-card { padding: 1.25rem !important; }
+}

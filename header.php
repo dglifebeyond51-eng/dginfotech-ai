@@ -630,6 +630,9 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   }
 </style>
 
+  <?php if (file_exists(__DIR__ . '/assets/dg-theme.css')): ?>
+    <link rel="stylesheet" href="/assets/dg-theme.css?v=<?= filemtime(__DIR__ . '/assets/dg-theme.css') ?>">
+  <?php endif; ?>
 </head>
 <body class="bg-[#090d16] text-slate-100 min-h-screen flex flex-col antialiased overflow-x-clip selection:bg-indigo-500/30 selection:text-indigo-200">
 
