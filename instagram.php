@@ -12,7 +12,7 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-10 space-y-6">
   <!-- Two-Column Showcase Hero -->
-  <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-slate-900 via-[#150f26] to-pink-950/40 border border-slate-800/90 p-6 sm:p-10 shadow-2xl">
+  <div class="dg-hero-card dg-fade-up">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
       <!-- Left Column -->
       <div class="lg:col-span-7 space-y-5">
@@ -22,7 +22,7 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
         </div>
 
         <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.12]">
-          Instagram Creator &amp; Reels Intelligence
+          Instagram Creator &amp; <span class="dg-grad-text">Reels Intelligence</span>
         </h1>
 
         <p class="text-sm sm:text-base text-slate-300 max-w-2xl leading-relaxed">
@@ -113,15 +113,15 @@ if ($initialHandle !== '' && $initialHandle[0] !== '@') {
       Our Instagram engine connects to Meta’s official Graph API <code class="text-indigo-300">business_discovery</code> endpoint for public Creator and Business accounts. Unlike personal accounts (which Meta restricts from public API queries), professional profiles expose follower counts, media counts, recent Reels/posts, likes, and comments—enabling accurate median engagement baselines and sponsorship deal modeling.
     </p>
     <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs sm:text-sm">
-      <div class="rounded-2xl bg-slate-950/70 border border-slate-800/80 p-5">
+      <div class="dg-crisp-card rounded-2xl bg-slate-950/70 border border-slate-800/80 p-5">
         <h3 class="font-bold text-white mb-1">1. True Engagement Rate</h3>
         <p class="text-slate-400">Measures real interaction intensity (likes + comments relative to follower count) rather than vanity follower totals.</p>
       </div>
-      <div class="rounded-2xl bg-slate-950/70 border border-slate-800/80 p-5">
+      <div class="dg-crisp-card rounded-2xl bg-slate-950/70 border border-slate-800/80 p-5">
         <h3 class="font-bold text-white mb-1">2. Outlier Reels &amp; Carousels</h3>
         <p class="text-slate-400">Computes the channel median per post to surface high-performing formats and repeatable content hooks.</p>
       </div>
-      <div class="rounded-2xl bg-slate-950/70 border border-slate-800/80 p-5">
+      <div class="dg-crisp-card rounded-2xl bg-slate-950/70 border border-slate-800/80 p-5">
         <h3 class="font-bold text-white mb-1">3. Hook &amp; Hashtag Limits</h3>
         <p class="text-slate-400">Generates 125-character above-the-fold Instagram hooks and deduplicated niche hashtag sets (&le;30 tags).</p>
       </div>

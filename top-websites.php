@@ -24,13 +24,13 @@ $globalBenchmarks = [
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-10">
   <!-- Hero Domain Probe Card -->
-  <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 border border-slate-800 p-6 sm:p-10 shadow-2xl space-y-6">
+  <div class="dg-hero-card dg-fade-up">
     <div class="space-y-3 max-w-3xl">
       <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold">
         Live Infrastructure &amp; Domain Probe
       </span>
       <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
-        Live Domain Status &amp; Website Authority Checker
+        Live Domain Status &amp; <span class="dg-grad-text">Website Checker</span>
       </h1>
       <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
         Inspect live HTTP status codes, response latency, SSL certificate validity, actionable optimization suggestions, and server headers for any domain alongside global digital benchmarks.
@@ -49,7 +49,7 @@ $globalBenchmarks = [
       <button
         type="submit"
         id="domain-probe-btn"
-        class="px-7 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 whitespace-nowrap transition"
+        class="dg-glow-btn px-7 py-4 rounded-2xl text-white font-bold text-sm sm:text-base whitespace-nowrap cursor-pointer"
       >
         Probe Domain
       </button>

@@ -204,7 +204,7 @@ require_once __DIR__ . '/header.php';
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16 space-y-8">
   <!-- Hero Header -->
-  <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 border border-slate-800 p-6 sm:p-10 shadow-2xl">
+  <div class="dg-hero-card dg-fade-up">
     <h1 id="top-channels-heading" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
       <?php if ($selectedCode === 'AI'): ?>
         <span id="top-country-heading-prefix">Live Top 10 AI &amp; Machine Learning YouTubers</span> <span id="top-country-title" class="hidden">Top 10 AI Channels</span> <span id="top-country-flag">🤖</span>

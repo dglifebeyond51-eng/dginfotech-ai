@@ -41,7 +41,7 @@ require_once __DIR__ . '/header.php';
       Hybrid Subscription + Metered AI Credits
     </span>
     <h1 class="text-3xl sm:text-4xl font-black text-white tracking-tight">
-      dginfotech.ai Pricing &amp; Plans
+      Simple, Transparent <span class="dg-grad-text">Pricing &amp; Plans</span>
     </h1>
     <p class="text-sm sm:text-base text-slate-400">
       Every credit runs 1 full AI GEO Audit, JSON-LD Schema, 3 Page Rewrites, and a Client Pitch Email.
@@ -71,7 +71,7 @@ require_once __DIR__ . '/header.php';
   <!-- 3-Column Agency Plan Grid -->
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
     <!-- STARTER -->
-    <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-xl">
+    <div class="dg-crisp-card rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-xl">
       <div class="space-y-4">
         <div class="flex items-baseline justify-between gap-2">
           <h2 class="text-2xl font-extrabold text-white">Starter</h2>
@@ -97,7 +97,7 @@ require_once __DIR__ . '/header.php';
     </div>
 
     <!-- PRO -->
-    <div class="rounded-3xl bg-slate-900/90 border-2 border-indigo-500/70 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-2xl">
+    <div class="dg-crisp-card rounded-3xl bg-slate-900/90 border-2 border-indigo-500/70 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-2xl">
       <div class="space-y-4">
         <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-indigo-600 text-white">Most Popular</span>
         <div class="flex items-baseline justify-between gap-2">
@@ -124,7 +124,7 @@ require_once __DIR__ . '/header.php';
     </div>
 
     <!-- AGENCY -->
-    <div class="rounded-3xl bg-slate-900/90 border-2 border-amber-400/70 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-2xl">
+    <div class="dg-crisp-card rounded-3xl bg-slate-900/90 border-2 border-amber-400/70 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-2xl">
       <div class="space-y-4">
         <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-bold bg-amber-400 text-slate-950">Best Value for Agencies</span>
         <div class="flex items-baseline justify-between gap-2">

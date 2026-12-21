@@ -1,5 +1,5 @@
 <?php
-// directory.php — Public Audited YouTube Channels Directory & Popular Matchups (/directory & /directory/page/2)
+// directory.php — Public Audited Channels <span class="dg-grad-text">Directory</span> & Popular Matchups (/directory & /directory/page/2)
 require_once __DIR__ . '/db.php';
 
 $pageNum = max(1, (int)($_GET['page'] ?? 1));

@@ -23,14 +23,14 @@ $initialUrl = trim((string)($_GET['url'] ?? ''));
   <?php endif; ?>
 
   <!-- Hero -->
-  <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 border border-slate-800 p-6 sm:p-10 shadow-2xl space-y-6">
+  <div class="dg-hero-card dg-fade-up">
     <div class="space-y-3 max-w-3xl">
       <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
         <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
         1 Credit per Full AI Audit &amp; Fix Pack
       </span>
       <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white">
-        AI Search Visibility (GEO) Audit &amp; Fix Engine
+        AI Search (GEO) Audit &amp; <span class="dg-grad-text">Fix Engine</span>
       </h1>
       <p class="text-sm sm:text-base text-slate-300 leading-relaxed">
         Check whether <strong class="text-white">ChatGPT, Gemini, Perplexity &amp; Google AI Overviews</strong> can understand and cite any website — and instantly generate copy-paste <strong class="text-white">JSON-LD schema</strong>, page rewrites, and a ready-to-send client pitch.
@@ -49,7 +49,7 @@ $initialUrl = trim((string)($_GET['url'] ?? ''));
       <button
         type="submit"
         id="geo-submit-btn"
-        class="px-7 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-bold text-sm sm:text-base shadow-lg shadow-indigo-600/25 whitespace-nowrap cursor-pointer transition"
+        class="dg-glow-btn px-7 py-4 rounded-2xl text-white font-bold text-sm sm:text-base whitespace-nowrap cursor-pointer"
       >
         Run AI GEO Audit (1 Credit) &rarr;
       </button>

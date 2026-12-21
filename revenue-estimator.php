@@ -4,11 +4,11 @@ require_once __DIR__ . '/header.php';
 ?>
 
 <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14">
-  <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-10 shadow-xl">
+  <div class="dg-hero-card dg-fade-up">
     <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold mb-3">
       AdSense &amp; Sponsorship Calculator
     </span>
-    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">YouTube Revenue &amp; RPM Estimator</h1>
+    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">YouTube Revenue &amp; <span class="dg-grad-text">RPM Estimator</span></h1>
     <p class="mt-2 text-sm text-slate-400">
       Calculate daily, monthly, and yearly YouTube earnings based on monthly views and niche RPM—or load live channel stats for <button type="button" onclick="document.getElementById('rev-channel-handle').value='@dgbhaktideep'" class="text-indigo-400 hover:underline">@dgbhaktideep</button> or <button type="button" onclick="document.getElementById('rev-channel-handle').value='@dhruvrathee'" class="text-indigo-400 hover:underline">@dhruvrathee</button>.
     </p>

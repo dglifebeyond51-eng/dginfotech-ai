@@ -9,12 +9,12 @@ require_once __DIR__ . '/header.php';
 
 <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-6 space-y-6">
   <!-- Hero Card -->
-  <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-900 border border-slate-800 p-6 sm:p-10 shadow-2xl space-y-4">
+  <div class="dg-hero-card dg-fade-up">
     <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-bold uppercase tracking-wider">
       Transparency &amp; Data Standards
     </span>
     <h1 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-      How dginfotech.ai Models YouTube Analytics, Outlier Scores &amp; Ad RPM
+      How dginfotech.ai Models <span class="dg-grad-text">Analytics &amp; RPM</span>
     </h1>
     <p class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
       Every channel audit, revenue projection, and viral outlier scan on <strong>dginfotech.ai</strong> is computed from live public telemetry queried directly from the official <strong>YouTube Data API v3</strong>—never scraped or fabricated.
@@ -23,7 +23,7 @@ require_once __DIR__ . '/header.php';
 
   <!-- 4 Core Pillar Cards (2x2 Grid) -->
   <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-    <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
+    <div class="dg-crisp-card rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
       <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">01 &bull; Live API Telemetry</span>
       <h2 class="text-lg sm:text-xl font-extrabold text-white">Official YouTube Data API v3 Pipeline</h2>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -31,7 +31,7 @@ require_once __DIR__ . '/header.php';
       </p>
     </div>
 
-    <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
+    <div class="dg-crisp-card rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
       <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">02 &bull; Median Baseline Math</span>
       <h2 class="text-lg sm:text-xl font-extrabold text-white">Viral Outlier Multiplier Detection</h2>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -39,7 +39,7 @@ require_once __DIR__ . '/header.php';
       </p>
     </div>
 
-    <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
+    <div class="dg-crisp-card rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
       <span class="text-xs font-bold uppercase tracking-wider text-amber-400">03 &bull; Format-Weighted Monetization</span>
       <h2 class="text-lg sm:text-xl font-extrabold text-white">Blended Long-Form vs. Shorts RPM</h2>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -47,7 +47,7 @@ require_once __DIR__ . '/header.php';
       </p>
     </div>
 
-    <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
+    <div class="dg-crisp-card rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
       <span class="text-xs font-bold uppercase tracking-wider text-purple-400">04 &bull; 100-Point Metadata Audit</span>
       <h2 class="text-lg sm:text-xl font-extrabold text-white">Video SEO &amp; Channel Grade Rubric</h2>
       <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -57,7 +57,7 @@ require_once __DIR__ . '/header.php';
   </div>
 
   <!-- Editorial Disclaimer & Contact Card -->
-  <div class="rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
+  <div class="dg-crisp-card rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-3">
     <h2 class="text-lg sm:text-xl font-extrabold text-white">Earnings &amp; Forecast Disclaimer</h2>
     <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
       Estimated monthly and annual AdSense revenue ranges and 1–5 year subscriber trajectories are statistical projections modeled from public view velocity, niche RPM benchmarks, and audience geography. Actual creator payouts vary based on seasonal advertiser demand, viewer retention, mid-roll ad placement, memberships, and brand sponsorships.

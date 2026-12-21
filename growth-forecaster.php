@@ -4,7 +4,7 @@ require_once __DIR__ . '/header.php';
 ?>
 
 <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14">
-  <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-10 shadow-xl">
+  <div class="dg-hero-card dg-fade-up">
     <span class="inline-block px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-semibold mb-3">
       Compounding Trajectory Model
     </span>
@@ -15,7 +15,7 @@ require_once __DIR__ . '/header.php';
 
     <form id="forecast-form" class="mt-6 flex flex-col sm:flex-row gap-3">
       <input type="text" id="forecast-query" placeholder="Enter @dgbhaktideep, @dhruvrathee, or @MrBeast" class="flex-1 rounded-2xl bg-slate-950 border border-slate-700/80 px-5 py-3.5 text-sm text-white placeholder-slate-500 outline-none focus:border-indigo-500" required>
-      <button type="submit" class="px-6 py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm transition">
+      <button type="submit" class="dg-glow-btn px-6 py-3.5 rounded-2xl bg-indigo-600 text-white font-bold text-sm transition cursor-pointer">
         Forecast Growth
       </button>
     </form>

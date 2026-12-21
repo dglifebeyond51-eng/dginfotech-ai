@@ -4,11 +4,11 @@ require_once __DIR__ . '/header.php';
 ?>
 
 <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-14">
-  <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-10 shadow-xl">
+  <div class="dg-hero-card dg-fade-up">
     <span class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-semibold mb-3">
       2026 Creator Economy Benchmarks
     </span>
-    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">YouTube Niche CPM, RPM &amp; Engagement Benchmarks</h1>
+    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">YouTube Niche <span class="dg-grad-text">CPM, RPM &amp; Benchmarks</span></h1>
     <p class="mt-2 text-sm text-slate-400">
       Compare monetization rates, average engagement percentages, and audience retention across major YouTube categories.
     </p>

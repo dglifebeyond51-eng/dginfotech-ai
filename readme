@@ -1,3 +1,12 @@
+facebook access token
+EAAf4W5HeFZCABTUWtrQdpxAdHGYlORO3FgfZC4DZCm0pZBwhgWSi3aEwnZCyUm8yNtkydqonDd0r9uJ4FDiMtlpq7JRZAYZAeneJKXCJymtwCZB9PIWIeq0diAJYJ1wqI5WSaIgPxqMZCuiQZA2XOP87ud8UsZCW9Leb9MZAGxbtYvao9z8M6BZByWkkyXX2MLtRLhqqgtFNxmnrF8lPwufghB4z165BYMYvhl7ZAVUB1u3ZC8yiZAiIlpoWytRw492VITP76ZBjLJESqcZCnsbb36Tn2g0dV2tAZDZD
+
+
+https://github.com/dglifebeyond51-eng/dginfotech-ai.git
+git remote add origin https://github.com/dglifebeyond51-eng/dginfotech-ai.git
+git push -u origin main --tags
+
+
 // 1. Hostinger MySQL Credentials (update with your hPanel values)
 define('DB_HOST', 'localhost');
 define('DB_NAME', 'u581324308_dginfotech');

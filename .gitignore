@@ -5,6 +5,7 @@ git branch -M main
 
 cat << 'EOF' > .gitignore
 config.php
+readme
 .env
 /cache/
 /cache/*
