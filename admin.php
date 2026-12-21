@@ -775,22 +775,34 @@ require_once __DIR__ . '/header.php';
   }
 
 
-  /* Remove harsh vertical line on left sidebar (v2.2.83) */
+  /* Clean seamless admin sidebar — zero vertical line or dark shadow (v2.2.84) */
   .dg-adm-sidebar,
   aside.dg-adm-sidebar,
   .dg-adm-shell > aside,
   .dg-adm-shell > .dg-adm-nav {
-    border-right: none !important;
-    box-shadow: 4px 0 24px -12px rgba(15, 23, 42, 0.08) !important;
+    border-right: 0 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
   }
   .dg-adm-main,
   .dg-adm-content,
   .dg-adm-shell > main {
-    border-left: none !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
+  }
+  .dg-adm-shell {
+    background: #f8fafc !important;
+    gap: 0 !important;
   }
   [data-theme="dark"] .dg-adm-sidebar,
-  [data-theme="dark"] aside.dg-adm-sidebar {
-    box-shadow: 4px 0 24px -12px rgba(0, 0, 0, 0.45) !important;
+  [data-theme="dark"] aside.dg-adm-sidebar,
+  [data-theme="dark"] .dg-adm-shell > aside {
+    background: #0f172a !important;
+    box-shadow: none !important;
+  }
+  [data-theme="dark"] .dg-adm-shell {
+    background: #020617 !important;
   }
 
 </style>
