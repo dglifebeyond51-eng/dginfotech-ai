@@ -5,7 +5,6 @@ if (file_exists(__DIR__ . '/config.php')) {
     require_once __DIR__ . '/config.php';
 }
 
-// Protect endpoint when accessed via browser (CLI cron bypasses this)
 $secretKey = defined('CRON_SECRET_KEY') ? CRON_SECRET_KEY : 'dg_geo_2026_test';
 if (php_sapi_name() !== 'cli' && ($_GET['key'] ?? '') !== $secretKey) {
     http_response_code(403);
@@ -13,23 +12,6 @@ if (php_sapi_name() !== 'cli' && ($_GET['key'] ?? '') !== $secretKey) {
 }
 
 header('Content-Type: text/plain; charset=utf-8');
-
-function ensureDb(PDO &$pdo): void {
-    try {
-        $pdo->query('SELECT 1');
-    } catch (Throwable $e) {
-        if (defined('DB_HOST') && defined('DB_NAME') && defined('DB_USER')) {
-            $pass = defined('DB_PASS') ? DB_PASS : '';
-            $dsn  = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-            $pdo  = new PDO($dsn, DB_USER, $pass, [
-                PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            ]);
-        } else {
-            $pdo = getDB();
-        }
-    }
-}
 
 $queries = [
     'SEO agency New York contact',
@@ -57,7 +39,7 @@ $ignoreDomains = array_filter([
     'indiamart.com', 'wix.com', 'squarespace.com', 'wordpress.com', $selfDomain,
 ]);
 
-function fetchUrl(string $url, int $timeout = 10): string {
+function fetchUrl(string $url, int $timeout = 8): string {
     $ch = curl_init($url);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
@@ -94,8 +76,8 @@ function extractBestEmail(string $html, string $domain): string {
     preg_match_all('/[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,10}/', $html, $matches);
     if (empty($matches[0])) return '';
 
-    $badExt   = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'css', 'js', 'woff', 'woff2'];
-    $badLocal = ['noreply', 'no-reply', 'donotreply', 'privacy', 'abuse', 'postmaster', 'mailer-daemon', 'example', 'yourname', 'email'];
+    $badExt    = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'css', 'js', 'woff', 'woff2'];
+    $badLocal  = ['noreply', 'no-reply', 'donotreply', 'privacy', 'abuse', 'postmaster', 'mailer-daemon', 'example', 'yourname', 'email'];
     $preferred = [];
     $fallback  = [];
 
@@ -126,8 +108,15 @@ function guessCompanyName(string $domain): string {
 
 echo "Harvesting query: {$query}\n";
 
-$foundDomains = [];
+// 1. Load existing domains fast & close DB immediately so MySQL never times out during curl
+$pdo = getDB();
+$existing = array_flip(
+    $pdo->query("SELECT domain FROM auto_leads")->fetchAll(PDO::FETCH_COLUMN)
+);
+$pdo = null;
 
+// 2. Discover candidate domains (Serper API or DuckDuckGo fallback)
+$foundDomains = [];
 if (defined('SERPER_API_KEY') && SERPER_API_KEY !== '') {
     $ch = curl_init('https://google.serper.dev/search');
     curl_setopt_array($ch, [
@@ -150,8 +139,7 @@ if (defined('SERPER_API_KEY') && SERPER_API_KEY !== '') {
         }
     }
 } else {
-    $searchUrl = 'https://html.duckduckgo.com/html/?q=' . urlencode($query);
-    $serpHtml  = fetchUrl($searchUrl, 12);
+    $serpHtml = fetchUrl('https://html.duckduckgo.com/html/?q=' . urlencode($query), 12);
     if (preg_match_all('/class="result__a"[^>]+href="([^"]+)"/i', $serpHtml, $m)) {
         foreach ($m[1] as $href) {
             if (strpos($href, 'uddg=') !== false) {
@@ -169,16 +157,12 @@ if (defined('SERPER_API_KEY') && SERPER_API_KEY !== '') {
 $domains = array_keys($foundDomains);
 echo "Candidate domains found: " . count($domains) . "\n";
 
-$pdo = getDB();
-$inserted = 0;
-
+// 3. Crawl sites in memory with ZERO DB connection held open
+$toInsert = [];
 foreach ($domains as $domain) {
-    if ($inserted >= $maxToInsert) break;
+    if (count($toInsert) >= $maxToInsert) break;
 
-    ensureDb($pdo);
-    $checkStmt = $pdo->prepare("SELECT id FROM auto_leads WHERE domain = ? LIMIT 1");
-    $checkStmt->execute([$domain]);
-    if ($checkStmt->fetchColumn()) {
+    if (isset($existing[$domain])) {
         echo "[SKIP-DUP] {$domain}\n";
         continue;
     }
@@ -196,15 +180,25 @@ foreach ($domains as $domain) {
     }
 
     $company = guessCompanyName($domain);
-    ensureDb($pdo);
-    $insertStmt = $pdo->prepare("INSERT IGNORE INTO auto_leads (domain, email, company_name, status) VALUES (?, ?, ?, 'queued')");
-    $insertStmt->execute([$domain, $email, $company]);
+    $toInsert[] = [$domain, $email, $company];
+    echo "[FOUND] {$domain} -> {$email} ({$company})\n";
+}
 
-    if ($insertStmt->rowCount() > 0) {
-        $inserted++;
-        echo "[QUEUED] {$domain} -> {$email} ({$company})\n";
+// 4. Open DB once at the end and batch-insert all new leads
+$inserted = 0;
+if (!empty($toInsert)) {
+    $pdo = getDB();
+    $insertStmt = $pdo->prepare("
+        INSERT IGNORE INTO auto_leads (domain, email, company_name, status)
+        VALUES (?, ?, ?, 'queued')
+    ");
+    foreach ($toInsert as [$domain, $email, $company]) {
+        $insertStmt->execute([$domain, $email, $company]);
+        if ($insertStmt->rowCount() > 0) {
+            $inserted++;
+            echo "[QUEUED] {$domain}\n";
+        }
     }
-    sleep(1);
 }
 
 echo "Done. Newly queued leads: {$inserted}\n";
