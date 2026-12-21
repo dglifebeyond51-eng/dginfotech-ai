@@ -775,16 +775,6 @@ require_once __DIR__ . '/header.php';
   }
 
 
-  /* Clean seamless admin sidebar — zero vertical line or dark shadow (v2.2.84) */
-  .dg-adm-sidebar,
-  aside.dg-adm-sidebar,
-  .dg-adm-shell > aside,
-  .dg-adm-shell > .dg-adm-nav {
-    border-right: 0 !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-  }
   .dg-adm-main,
   .dg-adm-content,
   .dg-adm-shell > main {
@@ -803,6 +793,38 @@ require_once __DIR__ . '/header.php';
   }
   [data-theme="dark"] .dg-adm-shell {
     background: #020617 !important;
+  }
+
+
+  /* Seamless sidebar: kill vertical stripe, scrollbar track & shadows (v2.2.85) */
+  .dg-adm-sidebar,
+  aside.dg-adm-sidebar,
+  .dg-adm-shell > aside,
+  .dg-adm-shell > .dg-adm-nav {
+    border: 0 !important;
+    border-right: 0 !important;
+    box-shadow: none !important;
+    outline: 0 !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+    background: #ffffff !important;
+  }
+  .dg-adm-sidebar::-webkit-scrollbar,
+  aside.dg-adm-sidebar::-webkit-scrollbar,
+  .dg-adm-shell > aside::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+  }
+  .dg-adm-main,
+  .dg-adm-content,
+  .dg-adm-shell > main {
+    border: 0 !important;
+    border-left: 0 !important;
+    box-shadow: none !important;
+  }
+  .dg-adm-shell {
+    gap: 0 !important;
+    background: #f8fafc !important;
   }
 
 </style>
