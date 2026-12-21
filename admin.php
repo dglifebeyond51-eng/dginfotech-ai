@@ -605,6 +605,87 @@ require_once __DIR__ . '/header.php';
   }
   .dg-score-high { background: rgba(16,185,129,0.14) !important; color: #059669 !important; }
   .dg-score-mid  { background: rgba(245,158,11,0.14) !important; color: #b45309 !important; }
+  
+  /* Modern Icon Action Buttons + Hover Tooltips */
+  .dg-act-group {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+  }
+  .dg-icon-btn {
+    position: relative !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border-radius: 8px !important;
+    border: 1px solid var(--adm-border) !important;
+    background: var(--adm-surface) !important;
+    color: var(--adm-muted) !important;
+    cursor: pointer !important;
+    text-decoration: none !important;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease !important;
+    box-shadow: none !important;
+  }
+  .dg-icon-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+    display: block !important;
+  }
+  .dg-icon-btn:hover {
+    background: var(--adm-hover) !important;
+    color: var(--adm-text) !important;
+    border-color: rgba(99, 102, 241, 0.45) !important;
+    transform: translateY(-1px) !important;
+  }
+  .dg-icon-btn.is-indigo:hover {
+    background: rgba(99, 102, 241, 0.12) !important;
+    color: #4f46e5 !important;
+    border-color: rgba(99, 102, 241, 0.35) !important;
+  }
+  .dg-icon-btn.is-danger:hover {
+    background: rgba(244, 63, 94, 0.12) !important;
+    color: #e11d48 !important;
+    border-color: rgba(244, 63, 94, 0.35) !important;
+  }
+  .dg-icon-btn.is-success:hover {
+    background: rgba(16, 185, 129, 0.12) !important;
+    color: #059669 !important;
+    border-color: rgba(16, 185, 129, 0.35) !important;
+  }
+  /* Crisp Hover Tooltip */
+  .dg-icon-btn[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    bottom: calc(100% + 7px);
+    right: 0;
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: #0f172a;
+    color: #f8fafc;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(3px);
+    transition: opacity 0.14s ease, transform 0.14s ease;
+    z-index: 60;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+  }
+  .dg-icon-btn[data-tip]:hover::after {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  /* Allow tooltips to escape table card */
+  .dg-adm-table-wrap-visible {
+    overflow: visible !important;
+  }
+
   .dg-score-low  { background: rgba(244,63,94,0.14) !important; color: #e11d48 !important; }
 
 </style>
@@ -853,7 +934,7 @@ require_once __DIR__ . '/header.php';
             <?php endif; ?>
           </form>
 
-                    <div class="dg-adm-card" style="padding:0;overflow:hidden;">
+                    <div class="dg-adm-card dg-adm-table-wrap-visible" style="padding:0;">
             <table class="dg-adm-table-modern">
               <colgroup>
                 <col style="width: 28%;">
@@ -911,16 +992,20 @@ require_once __DIR__ . '/header.php';
                       <?= htmlspecialchars($sentAt, ENT_QUOTES, 'UTF-8') ?>
                     </td>
                     <td style="text-align:right;">
-                      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
+                      <div class="dg-act-group">
                         <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;">
                           <input type="hidden" name="admin_action" value="requeue_lead">
                           <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
-                          <button type="submit" class="dg-adm-btn" style="padding:4px 10px;font-size:11px;width:82px;justify-content:center;">Re-queue</button>
+                          <button type="submit" class="dg-icon-btn is-indigo" data-tip="Re-queue for audit &amp; email" aria-label="Re-queue lead">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                          </button>
                         </form>
-                        <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;" onsubmit="return confirm('Delete this lead?');">
+                        <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;" onsubmit="return confirm('Delete this lead permanently?');">
                           <input type="hidden" name="admin_action" value="delete_lead">
                           <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
-                          <button type="submit" class="dg-adm-btn" style="padding:4px 10px;font-size:11px;width:82px;justify-content:center;color:#e11d48;border-color:rgba(244,63,94,0.28);">Delete</button>
+                          <button type="submit" class="dg-icon-btn is-danger" data-tip="Delete lead" aria-label="Delete lead">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                          </button>
                         </form>
                       </div>
                     </td>
@@ -960,7 +1045,7 @@ require_once __DIR__ . '/header.php';
                     <td style="text-align:right;white-space:nowrap;">
                       <button type="button" data-bug-id="<?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?>" data-existing-fix="<?= $bFixJson ?>" onclick="generateOrViewAiFix(this)" class="dg-adm-btn dg-adm-btn-dark"><?= !empty($bug['ai_fix']) ? 'View Fix' : 'AI Fix' ?></button>
                       <?php if ($bStatus !== 'resolved'): ?>
-                        <form method="POST" action="/admin?tab=bugs" style="display:inline;"><input type="hidden" name="admin_action" value="resolve_bug"><input type="hidden" name="bug_id" value="<?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="dg-adm-btn">Resolve</button></form>
+                        <form method="POST" action="/admin?tab=bugs" style="display:inline;"><input type="hidden" name="admin_action" value="resolve_bug"><input type="hidden" name="bug_id" value="<?= htmlspecialchars($bId, ENT_QUOTES, 'UTF-8') ?>"><button type="submit" class="dg-icon-btn is-success" data-tip="Mark bug as resolved" aria-label="Resolve"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></button></form>
                       <?php else: ?><span class="dg-adm-badge dg-adm-badge-ok">Resolved</span><?php endif; ?>
                     </td>
                   </tr>
@@ -984,7 +1069,7 @@ require_once __DIR__ . '/header.php';
                     <td><?= number_format((int)$pq['query_count']) ?></td>
                     <td><?= number_format((int)$pq['unique_users']) ?></td>
                     <td style="font-size:12px;color:var(--adm-muted);font-family:monospace;"><?= htmlspecialchars((string)$pq['last_queried_at'], ENT_QUOTES, 'UTF-8') ?></td>
-                    <td style="text-align:right;"><a href="/admin?tab=activity&visitor=<?= urlencode((string)$pq['action_detail']) ?>" class="dg-adm-btn">View</a></td>
+                    <td style="text-align:right;"><a href="/admin?tab=activity&visitor=<?= urlencode((string)$pq['action_detail']) ?>" class="dg-icon-btn is-indigo" data-tip="View matching logs" aria-label="View"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></a></td>
                   </tr>
                 <?php endforeach; endif; ?>
               </tbody>
@@ -1008,7 +1093,7 @@ require_once __DIR__ . '/header.php';
                     <td style="font-size:12px;color:var(--adm-muted);"><?= htmlspecialchars((string)$g['device_info'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= (int)$g['event_count'] ?></td>
                     <td style="font-size:12px;color:var(--adm-muted);font-family:monospace;"><?= htmlspecialchars((string)$g['last_seen_at'], ENT_QUOTES, 'UTF-8') ?></td>
-                    <td style="text-align:right;"><a href="/admin?tab=activity&visitor=<?= urlencode((string)$g['visitor_uid']) ?>" class="dg-adm-btn">Inspect</a></td>
+                    <td style="text-align:right;"><a href="/admin?tab=activity&visitor=<?= urlencode((string)$g['visitor_uid']) ?>" class="dg-icon-btn is-indigo" data-tip="Inspect guest journey" aria-label="Inspect"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></a></td>
                   </tr>
                 <?php endforeach; endif; ?>
               </tbody>
@@ -1029,7 +1114,7 @@ require_once __DIR__ . '/header.php';
                     <td><?= (int)$uRow['total_actions'] ?></td>
                     <td style="font-size:12px;color:var(--adm-muted);font-family:monospace;"><?= htmlspecialchars((string)($uRow['last_login_at'] ?: $uRow['created_at']), ENT_QUOTES, 'UTF-8') ?></td>
                     <td style="text-align:right;white-space:nowrap;">
-                      <a href="/admin?tab=activity&visitor=<?= urlencode((string)$uRow['email']) ?>" class="dg-adm-btn">Activity</a>
+                      <a href="/admin?tab=activity&visitor=<?= urlencode((string)$uRow['email']) ?>" class="dg-icon-btn is-indigo" data-tip="View member activity" aria-label="Activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></a>
                       <?php if ((int)$uRow['id'] !== (int)$adminUser['id']): ?>
                         <form method="POST" action="/admin?tab=users" style="display:inline;"><input type="hidden" name="admin_action" value="toggle_role"><input type="hidden" name="target_user_id" value="<?= (int)$uRow['id'] ?>"><input type="hidden" name="new_role" value="<?= ($uRow['role'] ?? 'user') === 'admin' ? 'user' : 'admin' ?>"><button type="submit" class="dg-adm-btn"><?= ($uRow['role'] ?? 'user') === 'admin' ? 'Demote' : 'Make Admin' ?></button></form>
                       <?php endif; ?>
@@ -1077,7 +1162,7 @@ require_once __DIR__ . '/header.php';
                     <td style="max-width:340px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="<?= htmlspecialchars((string)$log['action_detail'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars((string)$log['action_detail'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td style="text-align:right;">
                       <?php if (!empty($log['context_json'])): ?>
-                        <button type="button" data-json-record="<?= htmlspecialchars((string)$log['context_json'], ENT_QUOTES, 'UTF-8') ?>" onclick="openJsonModal(this)" class="dg-adm-btn" style="font-family:monospace;font-size:11px;">JSON</button>
+                        <button type="button" data-json-record="<?= htmlspecialchars((string)$log['context_json'], ENT_QUOTES, 'UTF-8') ?>" onclick="openJsonModal(this)" class="dg-icon-btn is-indigo" data-tip="Inspect telemetry JSON" aria-label="JSON"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></button>
                       <?php else: ?>—<?php endif; ?>
                     </td>
                   </tr>
