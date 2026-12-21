@@ -160,10 +160,20 @@ $insertStmt = $pdo->prepare("
     VALUES (?, ?, ?, 'queued')
 ");
 
+function ensureDb(PDO &$pdo): void {
+    try {
+        $pdo->query('SELECT 1');
+    } catch (Throwable $e) {
+        $pdo = getDB();
+    }
+}
+
 $inserted = 0;
 foreach ($domains as $domain) {
     if ($inserted >= $maxToInsert) break;
 
+    ensureDb($pdo);
+    $checkStmt = $pdo->prepare("SELECT id FROM auto_leads WHERE domain = ? LIMIT 1");
     $checkStmt->execute([$domain]);
     if ($checkStmt->fetchColumn()) {
         echo "[SKIP-DUP] {$domain}\n";
@@ -184,6 +194,8 @@ foreach ($domains as $domain) {
     }
 
     $company = guessCompanyName($domain);
+    ensureDb($pdo);
+    $insertStmt = $pdo->prepare("INSERT IGNORE INTO auto_leads (domain, email, company_name, status) VALUES (?, ?, ?, 'queued')");
     $insertStmt->execute([$domain, $email, $company]);
     if ($insertStmt->rowCount() > 0) {
         $inserted++;
