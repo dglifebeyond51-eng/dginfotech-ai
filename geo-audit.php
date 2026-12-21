@@ -226,6 +226,21 @@ $initialUrl = trim((string)($_GET['url'] ?? ''));
   // Auto-run if ?url= is passed in the link (e.g. from automated outreach emails)
   var params = new URLSearchParams(window.location.search);
   var autoUrl = (params.get('url') || '').trim();
+
+  // Fire human-only click beacon after 1.5s in a real browser (ignores email security link scanners)
+  var lidParam = params.get('lid');
+  if (lidParam && /^\d+$/.test(lidParam)) {
+    setTimeout(function () {
+      var k = 'dg_hc_' + lidParam;
+      if (sessionStorage.getItem(k)) return;
+      sessionStorage.setItem(k, '1');
+      fetch('/track.php?t=human_click&lid=' + encodeURIComponent(lidParam), {
+        method: 'GET',
+        keepalive: true
+      }).catch(function () {});
+    }, 1500);
+  }
+
   if (autoUrl) {
     setTimeout(function () { runAudit(autoUrl); }, 250);
   }
