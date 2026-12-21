@@ -165,7 +165,7 @@ foreach ($leads as $lead) {
     $topGap   = $audit['gap'];
     $auditUrl = SITE_URL . '/track.php?t=click&lid=' . $id . '&url=' . urlencode($domain);
 
-    $subject     = "Quick AI search (GEO) audit for {$company} — Score: {$score}/100";
+    $subject     = "AI Search (GEO) audit for {$domain} — Score: {$score}/100";
     $safeCompany = htmlspecialchars($company, ENT_QUOTES, 'UTF-8');
     $safeDomain  = htmlspecialchars($domain, ENT_QUOTES, 'UTF-8');
     $safeGap     = htmlspecialchars($topGap, ENT_QUOTES, 'UTF-8');
@@ -173,21 +173,22 @@ foreach ($leads as $lead) {
     $logoUrl     = SITE_LOGO_URL;
 
     $body = "<div style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0f172a; line-height: 1.6; max-width: 600px;\">"
-          . "<p>Hi {$safeCompany} team,</p>"
-          . "<p>We ran an automated AI Search (GEO) visibility check on <strong>{$safeDomain}</strong> across ChatGPT, Perplexity, and Google AI Overviews.</p>"
-          . "<ul style=\"padding-left: 18px;\">"
-          . "<li><strong>Estimated AI Readiness Score:</strong> {$score}/100</li>"
-          . "<li><strong>Top Opportunity Found:</strong> {$safeGap}</li>"
+          . "<p>Hi {$safeCompany} Team,</p>"
+          . "<p>We ran an automated AI Search (GEO) visibility audit on <strong>{$safeDomain}</strong> to evaluate how well it is structured for citations in ChatGPT, Perplexity, and Google AI Overviews.</p>"
+          . "<p style=\"margin-bottom: 6px;\">Here is a quick summary of what we found:</p>"
+          . "<ul style=\"padding-left: 18px; margin-top: 0;\">"
+          . "<li><strong>AI Readiness Score:</strong> {$score}/100</li>"
+          . "<li><strong>Primary Gap:</strong> {$safeGap}</li>"
           . "</ul>"
-          . "<p>You can view the live audit report and copy-paste JSON-LD schema fixes here:<br>"
+          . "<p>You can view the live audit report&mdash;including ready-to-paste JSON-LD schema and prioritized fixes&mdash;here:<br>"
           . "<a href=\"{$safeUrl}\" style=\"color: #4f46e5; font-weight: 600;\">{$safeUrl}</a></p>"
-          . "<p>If you run an agency or manage multiple client sites, Pro ($79/mo) unlocks white-label PDF exports with your own logo and unlimited audits.</p>"
-          . "<p style=\"margin-top: 24px;\">Best,<br><strong>Team " . SITE_NAME . "</strong><br>"
-          . "<a href=\"" . SITE_URL . "\" style=\"color: #4f46e5; text-decoration: none;\">" . SITE_DOMAIN . "</a> | "
+          . "<p>If you manage multiple client websites, our Agency Plan also supports white-label PDF reports with your own logo, brand colors, and contact details.</p>"
+          . "<p style=\"margin-top: 24px;\">Best regards,<br><strong>Team " . SITE_NAME . "</strong><br>"
+          . "<a href=\"" . SITE_URL . "\" style=\"color: #4f46e5; text-decoration: none;\">" . SITE_URL . "</a> | "
           . "<a href=\"mailto:{$fromEmail}\" style=\"color: #4f46e5; text-decoration: none;\">{$fromEmail}</a></p>"
           . "<p style=\"margin-top: 12px;\"><a href=\"" . SITE_URL . "\"><img src=\"{$logoUrl}\" alt=\"" . SITE_NAME . "\" width=\"260\" style=\"width: 100%; max-width: 260px; height: auto; border: 0; display: block; margin-top: 8px;\"></a></p>"
-          . "<p style=\"font-size: 11px; color: #64748b; margin-top: 18px;\">(Reply &ldquo;no&rdquo; to opt out of future audits.)</p>"
-          . "<img src=\"" . SITE_URL . "/track.php?t=open&lid={$id}\" width=\"1\" height=\"1\" alt=\"\" style=\"display:none;\">"
+          . "<p style=\"font-size: 11px; color: #64748b; margin-top: 18px;\">(Reply &ldquo;no&rdquo; anytime to opt out of future audits.)</p>"
+          . "<img src=\"" . SITE_URL . "/track.php?t=open&amp;lid={$id}\" width=\"1\" height=\"1\" alt=\"\" style=\"display:none;\">"
           . "</div>";
 
     $smtpDebug = [];
