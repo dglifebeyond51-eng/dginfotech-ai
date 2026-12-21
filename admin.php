@@ -774,6 +774,25 @@ require_once __DIR__ . '/header.php';
     padding: 3px 9px !important;
   }
 
+
+  /* Remove harsh vertical line on left sidebar (v2.2.83) */
+  .dg-adm-sidebar,
+  aside.dg-adm-sidebar,
+  .dg-adm-shell > aside,
+  .dg-adm-shell > .dg-adm-nav {
+    border-right: none !important;
+    box-shadow: 4px 0 24px -12px rgba(15, 23, 42, 0.08) !important;
+  }
+  .dg-adm-main,
+  .dg-adm-content,
+  .dg-adm-shell > main {
+    border-left: none !important;
+  }
+  [data-theme="dark"] .dg-adm-sidebar,
+  [data-theme="dark"] aside.dg-adm-sidebar {
+    box-shadow: 4px 0 24px -12px rgba(0, 0, 0, 0.45) !important;
+  }
+
 </style>
 
 <section class="dg-admin-root">
