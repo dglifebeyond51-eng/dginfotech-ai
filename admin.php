@@ -1332,7 +1332,7 @@ async function runAdminHealthCheck(btn) {
     try {
       var r = await fetch(u, { credentials: 'same-origin' });
       var txt = await r.text();
-      var hasPhpErr = /Parse error|Fatal error|Uncaught /i.test(txt);
+      var hasPhpErr = /<b>\s*(?:Parse error|Fatal error|Warning)\s*<\/b>\s*:|Uncaught (?:Error|PDOException|TypeError|Exception)\b/i.test(txt);
       if (!r.ok || hasPhpErr) {
         issues++;
         await fetch('/api.php?action=log_bug', {
