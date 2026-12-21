@@ -36,26 +36,13 @@ try {
             $pdo->exec("DELETE FROM user_activity_logs WHERE visitor_type = 'bot'");
             $flashMsg = 'Purged all crawler & server bot logs.';
         } elseif ($adminAction === 'resolve_bug' && !empty($_POST['bug_id'])) {
-            $bId = trim((string)$_POST['bug_id']);
+            $bId = (string)$_POST['bug_id'];
             if (file_exists($bugStoreFile)) {
                 $list = json_decode((string)@file_get_contents($bugStoreFile), true);
                 if (is_array($list)) {
                     foreach ($list as &$item) {
-                        if (is_array($item) && trim((string)($item['id'] ?? '')) === $bId) {
-                            $item['status'] = 'resolved';
-                            $item['resolved'] = true;
-                        }
+                        if (($item['id'] ?? '') === $bId) $item['status'] = 'resolved';
                     }
-                    unset($item);
-                    @file_put_contents($bugStoreFile, json_encode($list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
-                    $flashMsg = "Marked {$bId} as resolved.";
-                }
-            }
-            if (!headers_sent()) {
-                header('Location: /admin?tab=bugs');
-                exit;
-            }
-        }
                     unset($item);
                     @file_put_contents($bugStoreFile, json_encode($list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
                     $flashMsg = "Marked {$bId} as resolved.";
@@ -85,42 +72,13 @@ try {
             }
             $flashMsg = "Added {$count} new lead(s) to queue.";
         } elseif ($adminAction === 'clear_resolved_bugs') {
-            $removed = 0;
-            if (!empty($bugStoreFile) && file_exists($bugStoreFile)) {
+            if (file_exists($bugStoreFile)) {
                 $list = json_decode((string)@file_get_contents($bugStoreFile), true);
                 if (is_array($list)) {
-                    $before = count($list);
-                    $openOnly = array_values(array_filter($list, static function ($row) {
-                        if (!is_array($row)) return true;
-                        $st = strtolower(trim((string)($row['status'] ?? $row['state'] ?? 'open')));
-                        $isResolved = !empty($row['resolved']) || !empty($row['is_resolved'])
-                            || in_array($st, ['resolved', 'fixed', 'closed', 'done'], true);
-                        return !$isResolved;
-                    }));
-                    $removed = max(0, $before - count($openOnly));
+                    $openOnly = array_values(array_filter($list, static fn($r): bool => (($r['status'] ?? 'open') !== 'resolved')));
                     @file_put_contents($bugStoreFile, json_encode($openOnly, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT), LOCK_EX);
+                    $flashMsg = 'Cleared resolved bugs.';
                 }
-            }
-            $flashMsg = $removed > 0 ? "Cleared {$removed} resolved bug(s)." : "No resolved bugs to clear.";
-            if (!headers_sent()) {
-                header('Location: /admin?tab=bugs');
-                exit;
-            }
-        }));
-            $removed = max(0, $before - count($openOnly));
-            file_put_contents($bugStoreFile, json_encode($openOnly, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
-        }
-    }
-    if (function_exists('getDB')) {
-        try {
-            $pdo = getDB();
-            $removed += (int)$pdo->exec("DELETE FROM bug_reports WHERE LOWER(COALESCE(status, '')) IN ('resolved', 'fixed', 'closed', 'done') OR COALESCE(resolved, 0) = 1");
-        } catch (Throwable $e) {
-            // Ignore if bug_reports table is not used
-        }
-    }
-    $flashMsg = $removed > 0 ? "Cleared {$removed} resolved bug(s)." : "No resolved bugs to clear.";
-}
             }
         }
     }
