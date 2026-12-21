@@ -40,7 +40,7 @@ $ignoreDomains = [
     'youtube.com', 'yelp.com', 'clutch.co', 'upcity.com', 'designrush.com', 'goodfirms.co',
     'sortlist.com', 'themanifest.com', 'glassdoor.com', 'indeed.com', 'wikipedia.org',
     'reddit.com', 'quora.com', 'medium.com', 'duckduckgo.com', 'justdial.com', 'sulekha.com',
-    'indiamart.com', 'wix.com', 'squarespace.com', 'wordpress.com', 'dginfotech.ai',
+    'indiamart.com', 'wix.com', 'squarespace.com', 'wordpress.com', (defined('SITE_DOMAIN') ? SITE_DOMAIN : ''),
 ];
 
 function fetchUrl(string $url, int $timeout = 10): string {

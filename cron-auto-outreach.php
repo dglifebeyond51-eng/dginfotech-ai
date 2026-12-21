@@ -39,7 +39,7 @@ function runQuickGeoAudit(string $domain): array {
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_FOLLOWLOCATION => true,
         CURLOPT_TIMEOUT        => 12,
-        CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; DGInfoTechGEO/1.0; +https://dginfotech.ai)',
+        CURLOPT_USERAGENT      => 'Mozilla/5.0 (compatible; DGInfoTechGEO/1.0; +' . SITE_URL . ')',
         CURLOPT_SSL_VERIFYPEER => false,
     ]);
     $html     = (string)curl_exec($ch);
@@ -114,7 +114,7 @@ function sendHostingerSmtp(string $to, string $subject, string $body, string $fr
     };
 
     $debug[] = trim($read());
-    $cmd('EHLO dginfotech.ai');
+    $cmd('EHLO ' . SITE_DOMAIN);
     $cmd('AUTH LOGIN');
     $cmd(base64_encode($user));
     $authResp = $cmd(base64_encode($pass));
@@ -163,14 +163,14 @@ foreach ($leads as $lead) {
     $audit    = runQuickGeoAudit($domain);
     $score    = $audit['score'];
     $topGap   = $audit['gap'];
-    $auditUrl = 'https://dginfotech.ai/track.php?t=click&lid=' . $id . '&url=' . urlencode($domain);
+    $auditUrl = SITE_URL . '/track.php?t=click&lid=' . $id . '&url=' . urlencode($domain);
 
     $subject     = "Quick AI search (GEO) audit for {$company} — Score: {$score}/100";
     $safeCompany = htmlspecialchars($company, ENT_QUOTES, 'UTF-8');
     $safeDomain  = htmlspecialchars($domain, ENT_QUOTES, 'UTF-8');
     $safeGap     = htmlspecialchars($topGap, ENT_QUOTES, 'UTF-8');
     $safeUrl     = htmlspecialchars($auditUrl, ENT_QUOTES, 'UTF-8');
-    $logoUrl     = 'https://dginfotech.ai/assets/logo.png?v=2';
+    $logoUrl     = SITE_LOGO_URL;
 
     $body = "<div style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0f172a; line-height: 1.6; max-width: 600px;\">"
           . "<p>Hi {$safeCompany} team,</p>"
@@ -182,12 +182,12 @@ foreach ($leads as $lead) {
           . "<p>You can view the live audit report and copy-paste JSON-LD schema fixes here:<br>"
           . "<a href=\"{$safeUrl}\" style=\"color: #4f46e5; font-weight: 600;\">{$safeUrl}</a></p>"
           . "<p>If you run an agency or manage multiple client sites, Pro ($79/mo) unlocks white-label PDF exports with your own logo and unlimited audits.</p>"
-          . "<p style=\"margin-top: 24px;\">Best,<br><strong>Team dginfotech.ai</strong><br>"
-          . "<a href=\"https://dginfotech.ai\" style=\"color: #4f46e5; text-decoration: none;\">dginfotech.ai</a> | "
+          . "<p style=\"margin-top: 24px;\">Best,<br><strong>Team " . SITE_NAME . "</strong><br>"
+          . "<a href=\"" . SITE_URL . "\" style=\"color: #4f46e5; text-decoration: none;\">" . SITE_DOMAIN . "</a> | "
           . "<a href=\"mailto:{$fromEmail}\" style=\"color: #4f46e5; text-decoration: none;\">{$fromEmail}</a></p>"
-          . "<p style=\"margin-top: 12px;\"><a href=\"https://dginfotech.ai\"><img src=\"{$logoUrl}\" alt=\"dginfotech.ai\" width=\"260\" style=\"width: 100%; max-width: 260px; height: auto; border: 0; display: block; margin-top: 8px;\"></a></p>"
+          . "<p style=\"margin-top: 12px;\"><a href=\"" . SITE_URL . "\"><img src=\"{$logoUrl}\" alt=\"" . SITE_NAME . "\" width=\"260\" style=\"width: 100%; max-width: 260px; height: auto; border: 0; display: block; margin-top: 8px;\"></a></p>"
           . "<p style=\"font-size: 11px; color: #64748b; margin-top: 18px;\">(Reply &ldquo;no&rdquo; to opt out of future audits.)</p>"
-          . "<img src=\"https://dginfotech.ai/track.php?t=open&lid={$id}\" width=\"1\" height=\"1\" alt=\"\" style=\"display:none;\">"
+          . "<img src=\"" . SITE_URL . "/track.php?t=open&lid={$id}\" width=\"1\" height=\"1\" alt=\"\" style=\"display:none;\">"
           . "</div>";
 
     $smtpDebug = [];

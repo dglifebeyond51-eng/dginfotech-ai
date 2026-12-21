@@ -135,8 +135,26 @@ try {
     try {
         $leadsFailedCount  = (int)$pdo->query("SELECT COUNT(*) FROM auto_leads WHERE status = 'failed'")->fetchColumn();
         $leadsRepliedCount = (int)$pdo->query("SELECT COUNT(*) FROM auto_leads WHERE status = 'replied'")->fetchColumn();
+        $leadFilterStatus = strtolower(trim((string)($_GET['lead_status'] ?? '')));
+        $leadFilterSearch = trim((string)($_GET['lead_q'] ?? ''));
         if ($activeTab === 'leads') {
-            $autoLeadsList = $pdo->query("SELECT * FROM auto_leads ORDER BY id DESC LIMIT 200")->fetchAll(PDO::FETCH_ASSOC);
+            $lw = []; $lp = [];
+            if (in_array($leadFilterStatus, ['queued', 'sent', 'failed', 'replied'], true)) {
+                $lw[] = 'status = ?'; $lp[] = $leadFilterStatus;
+            } elseif ($leadFilterStatus === 'opened') {
+                $lw[] = 'open_count > 0';
+            } elseif ($leadFilterStatus === 'clicked') {
+                $lw[] = 'click_count > 0';
+            }
+            if ($leadFilterSearch !== '') {
+                $lw[] = '(domain LIKE ? OR email LIKE ? OR company_name LIKE ?)';
+                $lk = '%' . $leadFilterSearch . '%';
+                $lp[] = $lk; $lp[] = $lk; $lp[] = $lk;
+            }
+            $lsql = 'SELECT * FROM auto_leads' . ($lw ? ' WHERE ' . implode(' AND ', $lw) : '') . ' ORDER BY id DESC LIMIT 250';
+            $lstmt = $pdo->prepare($lsql);
+            $lstmt->execute($lp);
+            $autoLeadsList = $lstmt->fetchAll(PDO::FETCH_ASSOC);
         }
     } catch (Throwable $e) {
         $autoLeadsList = [];
@@ -753,6 +771,24 @@ require_once __DIR__ . '/header.php';
             <div style="font-size:13px;font-weight:600;color:var(--adm-text);">Quick Add Leads (one per line: <code style="font-family:monospace;">domain,email,company</code>)</div>
             <textarea name="bulk_text" rows="3" placeholder="agency1.com,hello@agency1.com,Agency One&#10;agency2.co.uk,info@agency2.co.uk,Agency Two" style="width:100%;border-radius:8px;border:1px solid var(--adm-border);background:var(--adm-bg);color:var(--adm-text);padding:10px;font-size:12px;font-family:monospace;"></textarea>
             <div><button type="submit" class="dg-adm-btn dg-adm-btn-dark">Add to Queue</button></div>
+          </form>
+
+          <form method="GET" action="/admin" class="dg-adm-card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;">
+            <input type="hidden" name="tab" value="leads">
+            <input type="text" name="lead_q" value="<?= htmlspecialchars($leadFilterSearch ?? '', ENT_QUOTES, 'UTF-8') ?>" placeholder="Filter by domain, email, or company..." class="dg-adm-btn" style="flex:1;min-width:200px;text-align:left;font-weight:400;cursor:text;">
+            <select name="lead_status" class="dg-adm-btn" style="padding-right:24px;">
+              <option value="">All Statuses</option>
+              <option value="queued" <?= ($leadFilterStatus ?? '') === 'queued' ? 'selected' : '' ?>>Queued</option>
+              <option value="sent" <?= ($leadFilterStatus ?? '') === 'sent' ? 'selected' : '' ?>>Sent</option>
+              <option value="failed" <?= ($leadFilterStatus ?? '') === 'failed' ? 'selected' : '' ?>>Failed</option>
+              <option value="replied" <?= ($leadFilterStatus ?? '') === 'replied' ? 'selected' : '' ?>>Replied</option>
+              <option value="opened" <?= ($leadFilterStatus ?? '') === 'opened' ? 'selected' : '' ?>>Opened</option>
+              <option value="clicked" <?= ($leadFilterStatus ?? '') === 'clicked' ? 'selected' : '' ?>>Clicked</option>
+            </select>
+            <button type="submit" class="dg-adm-btn dg-adm-btn-dark">Apply Filter</button>
+            <?php if (($leadFilterStatus ?? '') !== '' || ($leadFilterSearch ?? '') !== ''): ?>
+              <a href="/admin?tab=leads" class="dg-adm-btn">Reset</a>
+            <?php endif; ?>
           </form>
 
           <div class="dg-adm-card" style="padding:0;overflow-x:auto;">

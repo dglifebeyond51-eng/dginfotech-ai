@@ -1,6 +1,9 @@
 <?php
 // public_html/track.php — Tracks email opens & link clicks for auto_leads
 require_once __DIR__ . '/db.php';
+if (file_exists(__DIR__ . '/config.php')) {
+    require_once __DIR__ . '/config.php';
+}
 
 $lid  = (int)($_GET['lid'] ?? 0);
 $type = (string)($_GET['t'] ?? 'click');
@@ -37,6 +40,6 @@ if ($type === 'open') {
 
 // Redirect to the GEO audit page (passing lid so geo-audit.php knows who they are)
 $url = trim((string)($_GET['url'] ?? ''));
-$dest = 'https://dginfotech.ai/geo-audit?url=' . urlencode($url) . ($lid > 0 ? '&lid=' . $lid : '');
+$dest = (defined('SITE_URL') ? SITE_URL : '') . '/geo-audit?url=' . urlencode($url) . ($lid > 0 ? '&lid=' . $lid : '');
 header('Location: ' . $dest, true, 302);
 exit;
