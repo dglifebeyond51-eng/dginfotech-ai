@@ -112,20 +112,41 @@ function guessCompanyName(string $domain): string {
 
 echo "Harvesting query: {$query}\n";
 
-$searchUrl = 'https://html.duckduckgo.com/html/?q=' . urlencode($query);
-$serpHtml  = fetchUrl($searchUrl, 12);
-
 $foundDomains = [];
-if (preg_match_all('/class="result__a"[^>]+href="([^"]+)"/i', $serpHtml, $m)) {
-    foreach ($m[1] as $href) {
-        // DuckDuckGo wraps URLs in uddg=
-        if (strpos($href, 'uddg=') !== false) {
-            parse_str((string)parse_url(html_entity_decode($href), PHP_URL_QUERY), $qs);
-            $href = $qs['uddg'] ?? $href;
-        }
-        $domain = normalizeDomain($href);
+
+if (defined('SERPER_API_KEY') && SERPER_API_KEY !== '') {
+    $ch = curl_init('https://google.serper.dev/search');
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_TIMEOUT        => 12,
+        CURLOPT_HTTPHEADER     => [
+            'X-API-KEY: ' . SERPER_API_KEY,
+            'Content-Type: application/json',
+        ],
+        CURLOPT_POSTFIELDS     => json_encode(['q' => $query, 'num' => 20]),
+    ]);
+    $json = json_decode((string)curl_exec($ch), true);
+    curl_close($ch);
+    foreach (($json['organic'] ?? []) as $item) {
+        $domain = normalizeDomain((string)($item['link'] ?? ''));
         if ($domain && !isIgnoredDomain($domain, $ignoreDomains)) {
             $foundDomains[$domain] = true;
+        }
+    }
+} else {
+    $searchUrl = 'https://html.duckduckgo.com/html/?q=' . urlencode($query);
+    $serpHtml  = fetchUrl($searchUrl, 12);
+    if (preg_match_all('/class="result__a"[^>]+href="([^"]+)"/i', $serpHtml, $m)) {
+        foreach ($m[1] as $href) {
+            if (strpos($href, 'uddg=') !== false) {
+                parse_str((string)parse_url(html_entity_decode($href), PHP_URL_QUERY), $qs);
+                $href = $qs['uddg'] ?? $href;
+            }
+            $domain = normalizeDomain($href);
+            if ($domain && !isIgnoredDomain($domain, $ignoreDomains)) {
+                $foundDomains[$domain] = true;
+            }
         }
     }
 }
