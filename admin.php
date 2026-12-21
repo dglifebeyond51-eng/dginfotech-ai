@@ -1594,7 +1594,7 @@ require_once __DIR__ . '/header.php';
 async function runAdminHealthCheck(btn) {
   var orig = btn.textContent;
   btn.disabled = true;
-  btn.textContent = 'Scanning ' + (Array.isArray(routes) ? routes.length : 0) + ' routes...';
+  btn.textContent = 'Scanning ' + (Array.isArray(routes) ? (Array.isArray(routes) ? routes.length : 0) : 0) + ' routes...';
   var routes = <?php
     $skip = [
       'api.php','geo-api.php','auth.php','db.php','config.php','plan-guard.php',
@@ -1614,7 +1614,7 @@ async function runAdminHealthCheck(btn) {
     echo json_encode(array_values(array_unique($dynRoutes)));
   ?>;
   var issues = 0;
-  for (var i = 0; i < (Array.isArray(routes) ? routes.length : 0); i++) {
+  for (var i = 0; i < (Array.isArray(routes) ? (Array.isArray(routes) ? routes.length : 0) : 0); i++) {
     var u = routes[i];
     try {
       var r = await fetch(u, { credentials: 'same-origin' });
@@ -1644,7 +1644,7 @@ async function runAdminHealthCheck(btn) {
   btn.disabled = false;
   btn.textContent = orig;
   if (issues === 0) {
-    alert('All ' + (Array.isArray(routes) ? routes.length : 0) + ' routes passed: HTTP 200 and zero PHP errors.');
+    alert('All ' + (Array.isArray(routes) ? (Array.isArray(routes) ? routes.length : 0) : 0) + ' routes passed: HTTP 200 and zero PHP errors.');
   } else {
     alert('Found ' + issues + ' issue(s) and logged them to AI Bug Inbox. Reloading...');
     window.location.reload();
