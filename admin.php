@@ -741,6 +741,39 @@ require_once __DIR__ . '/header.php';
 
   .dg-score-low  { background: rgba(244,63,94,0.14) !important; color: #e11d48 !important; }
 
+
+  /* Auto Leads Table Polish v77 */
+  .dg-adm-table-modern { border-radius: 12px !important; overflow: hidden !important; }
+  .dg-adm-table-modern th {
+    padding: 13px 16px !important;
+    font-size: 10.5px !important;
+    letter-spacing: 0.06em !important;
+    background: linear-gradient(180deg, rgba(99,102,241,0.06) 0%, rgba(99,102,241,0.02) 100%) !important;
+  }
+  .dg-adm-table-modern td {
+    padding: 16px !important;
+    border-bottom: 1px solid rgba(99, 102, 241, 0.12) !important;
+  }
+  .dg-adm-table-modern tbody tr {
+    transition: background 0.15s ease, box-shadow 0.15s ease !important;
+  }
+  .dg-adm-table-modern tbody tr:hover {
+    background: rgba(79, 70, 229, 0.055) !important;
+    box-shadow: inset 3px 0 0 #4f46e5 !important;
+  }
+  .dg-score-pill {
+    padding: 3px 10px !important;
+    font-size: 11px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.01em !important;
+  }
+  .dg-adm-badge {
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
+    padding: 3px 9px !important;
+  }
+
 </style>
 
 <section class="dg-admin-root">
@@ -1046,6 +1079,9 @@ require_once __DIR__ . '/header.php';
                     </td>
                     <td style="text-align:right;">
                       <div class="dg-act-group">
+                        <button type="button" class="dg-icon-btn is-sky" data-tip="Copy email" aria-label="Copy email" onclick="navigator.clipboard&&navigator.clipboard.writeText('<?= htmlspecialchars((string)$lead['email'], ENT_QUOTES, 'UTF-8') ?>');this.style.background='#0284c7';this.style.color='#fff';setTimeout(()=>{this.style.background='';this.style.color='';},900);">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        </button>
                         <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;">
                           <input type="hidden" name="admin_action" value="requeue_lead">
                           <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
@@ -1053,7 +1089,8 @@ require_once __DIR__ . '/header.php';
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
                           </button>
                         </form>
-                        <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;" onsubmit="return confirm('Delete this lead permanently?');"
+                        <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;" onsubmit="return confirm('Delete this lead permanently?');">
+                          <input type="hidden" name="admin_action" value="delete_lead">
                           <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
                           <button type="submit" class="dg-icon-btn is-danger" data-tip="Delete lead" aria-label="Delete lead">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
