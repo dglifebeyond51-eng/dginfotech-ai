@@ -164,6 +164,19 @@ function ensureDb(PDO &$pdo): void {
     try {
         $pdo->query('SELECT 1');
     } catch (Throwable $e) {
+        // Bypass static $pdo cache in db.php by opening a fresh PDO if constants exist
+        if (defined('DB_HOST') && defined('DB_NAME') && defined('DB_USER')) {
+            $pass = defined('DB_PASS') ? DB_PASS : '';
+            $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+            $pdo = new PDO($dsn, DB_USER, $pass, [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]);
+        } else {
+            $pdo = getDB();
+        }
+    }
+} catch (Throwable $e) {
         $pdo = getDB();
     }
 }
@@ -194,9 +207,15 @@ foreach ($domains as $domain) {
     }
 
     $company = guessCompanyName($domain);
-    ensureDb($pdo);
-    $insertStmt = $pdo->prepare("INSERT IGNORE INTO auto_leads (domain, email, company_name, status) VALUES (?, ?, ?, 'queued')");
-    $insertStmt->execute([$domain, $email, $company]);
+    try {
+        ensureDb($pdo);
+        $insertStmt = $pdo->prepare("INSERT IGNORE INTO auto_leads (domain, email, company_name, status) VALUES (?, ?, ?, 'queued')");
+        $insertStmt->execute([$domain, $email, $company]);
+    } catch (Throwable $e) {
+        $pdo = getDB();
+        $insertStmt = $pdo->prepare("INSERT IGNORE INTO auto_leads (domain, email, company_name, status) VALUES (?, ?, ?, 'queued')");
+        $insertStmt->execute([$domain, $email, $company]);
+    }
     if ($insertStmt->rowCount() > 0) {
         $inserted++;
         echo "[QUEUED] {$domain} -> {$email} ({$company})\n";
