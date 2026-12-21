@@ -1,20 +1,32 @@
-cd /Users/dg/Desktop/dginfotech
-
-git init
-git branch -M main
-
-cat << 'EOF' > .gitignore
+cat <<'EOF' > .gitignore
+# --- Secrets, Credentials & Recovery Codes ---
 config.php
-readme
 .env
+.env.*
+client_secret*.json
+*recovery-codes*.txt
+dodo-payments-recovery-codes.txt
+*.pem
+*.key
+
+# --- Runtime Caches, Uploads & Logs ---
 /cache/
 /cache/*
 /uploads/
 *.log
-.DS_Store
-EOF
+error_log
 
-git add .
-git commit -m "v1.0.0: Baseline production release (open access, dynamic sitemap, SEO meta)"
-git tag -a v1.0.0 -m "Stable production baseline v1.0.0"
-client_secret*.json
+# --- Large Local Media / Temp Files ---
+*.mp4
+*.mov
+gemini_generated_video_*.mp4
+*.zip
+
+# --- OS & Editor Artifacts ---
+.DS_Store
+Thumbs.db
+readme
+.vscode/
+.idea/
+*.swp
+EOF
