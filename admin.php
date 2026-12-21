@@ -545,6 +545,68 @@ require_once __DIR__ . '/header.php';
     vertical-align: middle !important;
   }
   .dg-adm-table tr:last-child td { border-bottom: none !important; }
+  .dg-adm-table tbody tr:nth-child(even) {
+    background: rgba(148, 163, 184, 0.06) !important;
+  }
+  html.light .dg-adm-table tbody tr:nth-child(even),
+  html.light-theme .dg-adm-table tbody tr:nth-child(even),
+  html[data-theme="light"] .dg-adm-table tbody tr:nth-child(even) {
+    background: #f8fafc !important;
+  }
+  .dg-adm-table tbody tr:hover {
+    background: rgba(99, 102, 241, 0.06) !important;
+    transition: background 0.14s ease !important;
+  }
+  .dg-adm-table-modern {
+    width: 100% !important;
+    table-layout: fixed !important;
+    border-collapse: collapse !important;
+    font-size: 13px !important;
+  }
+  .dg-adm-table-modern th {
+    padding: 12px 14px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase !important;
+    color: var(--adm-muted) !important;
+    background: var(--adm-bg) !important;
+    border-bottom: 1px solid var(--adm-border) !important;
+    text-align: left !important;
+  }
+  .dg-adm-table-modern td {
+    padding: 14px !important;
+    border-bottom: 1px solid var(--adm-border) !important;
+    vertical-align: middle !important;
+    word-wrap: break-word !important;
+    overflow-wrap: anywhere !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .dg-adm-table-modern tr:last-child td { border-bottom: none !important; }
+  .dg-adm-table-modern tbody tr:nth-child(even) {
+    background: rgba(148, 163, 184, 0.06) !important;
+  }
+  html.light .dg-adm-table-modern tbody tr:nth-child(even),
+  html.light-theme .dg-adm-table-modern tbody tr:nth-child(even),
+  html[data-theme="light"] .dg-adm-table-modern tbody tr:nth-child(even) {
+    background: #f8fafc !important;
+  }
+  .dg-adm-table-modern tbody tr:hover {
+    background: rgba(99, 102, 241, 0.06) !important;
+  }
+  .dg-score-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 2px 9px !important;
+    border-radius: 999px !important;
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    margin-bottom: 4px !important;
+  }
+  .dg-score-high { background: rgba(16,185,129,0.14) !important; color: #059669 !important; }
+  .dg-score-mid  { background: rgba(245,158,11,0.14) !important; color: #b45309 !important; }
+  .dg-score-low  { background: rgba(244,63,94,0.14) !important; color: #e11d48 !important; }
+
 </style>
 
 <section class="dg-admin-root">
@@ -791,58 +853,76 @@ require_once __DIR__ . '/header.php';
             <?php endif; ?>
           </form>
 
-          <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
-            <table class="dg-adm-table">
+                    <div class="dg-adm-card" style="padding:0;overflow:hidden;">
+            <table class="dg-adm-table-modern">
+              <colgroup>
+                <col style="width: 28%;">
+                <col style="width: 26%;">
+                <col style="width: 18%;">
+                <col style="width: 14%;">
+                <col style="width: 14%;">
+              </colgroup>
               <thead>
                 <tr>
-                  <th>ID</th>
-                  <th>Domain / Company</th>
-                  <th>Email</th>
-                  <th>GEO Score</th>
-                  <th>Top Gap</th>
-                  <th>Status</th>
-                  <th>Engagement</th>
-                  <th>Sent At</th>
+                  <th>Lead</th>
+                  <th>GEO Score &amp; Top Gap</th>
+                  <th>Status &amp; Engagement</th>
+                  <th>Sent</th>
                   <th style="text-align:right;">Actions</th>
                 </tr>
               </thead>
               <tbody>
                 <?php if (empty($autoLeadsList)): ?>
-                  <tr><td colspan="9" style="text-align:center;color:var(--adm-muted);padding:32px;">No leads in auto_leads yet.</td></tr>
+                  <tr><td colspan="5" style="text-align:center;color:var(--adm-muted);padding:36px;">No matching leads found.</td></tr>
                 <?php else: foreach ($autoLeadsList as $lead):
                   $st = (string)($lead['status'] ?? 'queued');
                   $stClass = $st === 'sent' ? 'dg-adm-badge-ok' : ($st === 'failed' ? 'dg-adm-badge-alert' : '');
+                  $oc = (int)($lead['open_count'] ?? 0);
+                  $cc = (int)($lead['click_count'] ?? 0);
+                  $sc = $lead['geo_score'] !== null ? (int)$lead['geo_score'] : null;
+                  $scClass = $sc === null ? '' : ($sc >= 80 ? 'dg-score-high' : ($sc >= 50 ? 'dg-score-mid' : 'dg-score-low'));
+                  $sentAt = !empty($lead['sent_at']) ? date('M j, H:i', strtotime((string)$lead['sent_at'])) : '—';
                 ?>
                   <tr>
-                    <td style="font-family:monospace;font-size:12px;color:var(--adm-muted);"><?= (int)$lead['id'] ?></td>
                     <td>
-                      <div style="font-weight:600;color:var(--adm-text);"><?= htmlspecialchars((string)$lead['domain'], ENT_QUOTES, 'UTF-8') ?></div>
-                      <div style="font-size:11px;color:var(--adm-muted);"><?= htmlspecialchars((string)($lead['company_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></div>
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span style="font-size:10px;font-family:monospace;color:var(--adm-muted);">#<?= (int)$lead['id'] ?></span>
+                        <span style="font-weight:700;color:var(--adm-text);"><?= htmlspecialchars((string)$lead['domain'], ENT_QUOTES, 'UTF-8') ?></span>
+                      </div>
+                      <div style="font-size:11.5px;color:var(--adm-muted);margin-top:2px;"><?= htmlspecialchars((string)($lead['company_name'] ?? ''), ENT_QUOTES, 'UTF-8') ?></div>
+                      <div style="font-size:11.5px;color:#4f46e5;margin-top:3px;"><?= htmlspecialchars((string)$lead['email'], ENT_QUOTES, 'UTF-8') ?></div>
                     </td>
-                    <td style="font-size:12px;"><?= htmlspecialchars((string)$lead['email'], ENT_QUOTES, 'UTF-8') ?></td>
-                    <td style="font-weight:700;"><?= $lead['geo_score'] !== null ? ((int)$lead['geo_score'] . '/100') : '—' ?></td>
-                    <td style="max-width:240px;font-size:12px;color:var(--adm-muted);"><?= htmlspecialchars((string)($lead['top_gap'] ?? 'Pending audit'), ENT_QUOTES, 'UTF-8') ?></td>
-                    <td><span class="dg-adm-badge <?= $stClass ?>" style="text-transform:uppercase;"><?= htmlspecialchars($st, ENT_QUOTES, 'UTF-8') ?></span></td>
-                    <td style="font-size:11px;white-space:nowrap;">
-                      <?php
-                        $oc = (int)($lead['open_count'] ?? 0);
-                        $cc = (int)($lead['click_count'] ?? 0);
-                      ?>
-                      <div><?= $oc > 0 ? "<span style='color:#059669;font-weight:600;'>Opened {$oc}x</span>" : "<span style='color:var(--adm-muted);'>Not opened</span>" ?></div>
-                      <div><?= $cc > 0 ? "<span style='color:#4f46e5;font-weight:700;'>Clicked {$cc}x</span>" : "<span style='color:var(--adm-muted);'>No clicks</span>" ?></div>
+                    <td>
+                      <?php if ($sc !== null): ?>
+                        <span class="dg-score-pill <?= $scClass ?>"><?= $sc ?>/100</span>
+                      <?php else: ?>
+                        <span style="font-size:11px;color:var(--adm-muted);font-weight:600;">Pending</span>
+                      <?php endif; ?>
+                      <div style="font-size:11.5px;color:var(--adm-muted);line-height:1.4;"><?= htmlspecialchars((string)($lead['top_gap'] ?? 'Pending audit'), ENT_QUOTES, 'UTF-8') ?></div>
                     </td>
-                    <td style="font-size:11px;color:var(--adm-muted);font-family:monospace;white-space:nowrap;"><?= htmlspecialchars((string)($lead['sent_at'] ?? '—'), ENT_QUOTES, 'UTF-8') ?></td>
-                    <td style="text-align:right;white-space:nowrap;">
-                      <form method="POST" action="/admin?tab=leads" style="display:inline;">
-                        <input type="hidden" name="admin_action" value="requeue_lead">
-                        <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
-                        <button type="submit" class="dg-adm-btn">Re-queue</button>
-                      </form>
-                      <form method="POST" action="/admin?tab=leads" style="display:inline;" onsubmit="return confirm('Delete this lead?');">
-                        <input type="hidden" name="admin_action" value="delete_lead">
-                        <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
-                        <button type="submit" class="dg-adm-btn" style="color:#e11d48;">Delete</button>
-                      </form>
+                    <td>
+                      <span class="dg-adm-badge <?= $stClass ?>" style="text-transform:uppercase;display:inline-block;margin-bottom:4px;"><?= htmlspecialchars($st, ENT_QUOTES, 'UTF-8') ?></span>
+                      <div style="font-size:11px;line-height:1.45;">
+                        <?= $oc > 0 ? "<div style='color:#059669;font-weight:600;'>Opened {$oc}x</div>" : "<div style='color:var(--adm-muted);'>Not opened</div>" ?>
+                        <?= $cc > 0 ? "<div style='color:#4f46e5;font-weight:700;'>Clicked {$cc}x</div>" : "<div style='color:var(--adm-muted);'>No clicks</div>" ?>
+                      </div>
+                    </td>
+                    <td style="font-size:11.5px;color:var(--adm-muted);font-family:monospace;">
+                      <?= htmlspecialchars($sentAt, ENT_QUOTES, 'UTF-8') ?>
+                    </td>
+                    <td style="text-align:right;">
+                      <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end;">
+                        <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;">
+                          <input type="hidden" name="admin_action" value="requeue_lead">
+                          <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
+                          <button type="submit" class="dg-adm-btn" style="padding:4px 10px;font-size:11px;width:82px;justify-content:center;">Re-queue</button>
+                        </form>
+                        <form method="POST" action="/admin?tab=leads#leads-filter-bar" style="margin:0;" onsubmit="return confirm('Delete this lead?');">
+                          <input type="hidden" name="admin_action" value="delete_lead">
+                          <input type="hidden" name="lead_id" value="<?= (int)$lead['id'] ?>">
+                          <button type="submit" class="dg-adm-btn" style="padding:4px 10px;font-size:11px;width:82px;justify-content:center;color:#e11d48;border-color:rgba(244,63,94,0.28);">Delete</button>
+                        </form>
+                      </div>
                     </td>
                   </tr>
                 <?php endforeach; endif; ?>
