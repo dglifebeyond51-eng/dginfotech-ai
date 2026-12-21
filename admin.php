@@ -999,7 +999,48 @@ require_once __DIR__ . '/header.php';
             <input type="hidden" name="admin_action" value="bulk_add_leads">
             <div style="font-size:13px;font-weight:600;color:var(--adm-text);">Quick Add Leads (one per line: <code style="font-family:monospace;">domain,email,company</code>)</div>
             <textarea name="bulk_text" rows="3" placeholder="agency1.com,hello@agency1.com,Agency One&#10;agency2.co.uk,info@agency2.co.uk,Agency Two" style="width:100%;border-radius:8px;border:1px solid var(--adm-border);background:var(--adm-bg);color:var(--adm-text);padding:10px;font-size:12px;font-family:monospace;"></textarea>
-            <div><button type="submit" class="dg-adm-btn dg-adm-btn-dark">Add to Queue</button></div>
+            
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 14px 0;">
+            <button type="button" onclick="runOutreachDryTest(this)" class="dg-adm-btn dg-adm-btn-dark" style="font-size:12px;padding:7px 14px;">Run Outreach Dry-Test</button>
+            <span id="dgDryRunStatus" style="font-size:12px;color:#475569;">
+              <?php
+                try {
+                  $lastDr = $pdo->query("SELECT summary, ran_at FROM cron_dry_runs WHERE job_name='cron-auto-outreach' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+                  if ($lastDr) {
+                    echo htmlspecialchars($lastDr['summary'] . ' (' . $lastDr['ran_at'] . ')', ENT_QUOTES, 'UTF-8');
+                  } else {
+                    echo 'No dry-test recorded yet.';
+                  }
+                } catch (Throwable $e) { echo 'Dry-test log initializes on first run.'; }
+              ?>
+            </span>
+          </div>
+          <script>
+          async function runOutreachDryTest(btn) {
+            var orig = btn.textContent;
+            var el = document.getElementById('dgDryRunStatus');
+            btn.disabled = true;
+            btn.textContent = 'Running...';
+            try {
+              var r = await fetch('/cron-auto-outreach.php?dry=1', { credentials: 'same-origin' });
+              var d = await r.json();
+              if (d && d.ok) {
+                el.textContent = d.summary + ' (' + d.ran_at + ')';
+                el.style.color = d.smtp_ready ? '#059669' : '#d97706';
+              } else {
+                el.textContent = 'Dry-test failed: ' + (d.error || r.status);
+                el.style.color = '#dc2626';
+              }
+            } catch (e) {
+              el.textContent = 'Error running dry-test.';
+              el.style.color = '#dc2626';
+            }
+            btn.disabled = false;
+            btn.textContent = orig;
+          }
+          </script>
+
+<div><button type="submit" class="dg-adm-btn dg-adm-btn-dark">Add to Queue</button></div>
           </form>
 
           <form id="leads-filter-bar" method="GET" action="/admin#leads-filter-bar" class="dg-adm-card" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;">
