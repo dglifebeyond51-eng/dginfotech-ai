@@ -1152,4 +1152,10 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
     })();
   </script>
 
+  <?php if (!empty($_SESSION['dg_preview_client']) && $isAdmin): ?>
+  <div style="background:#059669;color:#fff;font-size:12px;font-weight:600;text-align:center;padding:6px 12px;position:sticky;top:0;z-index:9999;display:flex;align-items:center;justify-content:center;gap:12px;">
+    <span>Viewing as Client (Demo Preview)</span>
+    <a href="/admin-preview.php?mode=admin" style="background:#fff;color:#065f46;padding:3px 10px;border-radius:8px;text-decoration:none;font-weight:700;">Back to Admin &rarr;</a>
+  </div>
+<?php endif; ?>
   <main class="flex-1">

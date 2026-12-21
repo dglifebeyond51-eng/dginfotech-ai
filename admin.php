@@ -1024,7 +1024,8 @@ require_once __DIR__ . '/header.php';
               <p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Harvested agencies, GEO audit scores, detected gaps, and email outreach status.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <a href="/cron-harvest-leads.php?key=<?= urlencode($cronKey) ?>" target="_blank" class="dg-adm-btn">Run Harvester &rarr;</a>
+              <a href="/cron-harvest-leads.php?key=<a href="/admin-preview.php?mode=client" class="dg-adm-btn" style="font-size:12px;padding:7px 12px;border-radius:10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-weight:700;text-decoration:none;white-space:nowrap;">View as Client &rarr;</a>
+<?= urlencode($cronKey) ?>" target="_blank" class="dg-adm-btn">Run Harvester &rarr;</a>
               <a href="/cron-auto-outreach.php?key=<?= urlencode($cronKey) ?>" target="_blank" class="dg-adm-btn dg-adm-btn-dark">Run Outreach &rarr;</a>
             </div>
           </div>
