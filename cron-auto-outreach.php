@@ -209,3 +209,72 @@ foreach ($leads as $lead) {
 }
 
 echo "Done.\n";
+
+// --- Automated 3-4 Day Follow-Up Pass (Global Brand-Led Format) ---
+try {
+    $pdo->exec("ALTER TABLE auto_leads ADD COLUMN followup_sent_at DATETIME NULL DEFAULT NULL");
+} catch (Throwable $e) {
+    // Column already exists
+}
+
+try {
+    $fuStmt = $pdo->query("
+        SELECT *
+        FROM auto_leads
+        WHERE status = 'sent'
+          AND followup_sent_at IS NULL
+          AND sent_at IS NOT NULL
+          AND sent_at <= (NOW() - INTERVAL 3 DAY)
+          AND sent_at >= (NOW() - INTERVAL 14 DAY)
+        ORDER BY sent_at ASC
+        LIMIT 10
+    ");
+    $fuLeads = $fuStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    foreach ($fuLeads as $lead) {
+        $id          = (int)$lead['id'];
+        $email       = trim((string)$lead['email']);
+        $domain      = trim((string)$lead['domain']);
+        $company     = trim((string)($lead['company_name'] ?? $domain));
+        $score       = (int)($lead['geo_score'] ?? 0);
+        $topGap      = trim((string)($lead['top_gap'] ?? 'missing structured JSON-LD schema'));
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            continue;
+        }
+
+        $safeCompany = htmlspecialchars($company, ENT_QUOTES, 'UTF-8');
+        $safeDomain  = htmlspecialchars($domain, ENT_QUOTES, 'UTF-8');
+        $safeGap     = htmlspecialchars($topGap, ENT_QUOTES, 'UTF-8');
+        $fromEmail   = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.ai';
+        $siteName    = defined('SITE_NAME') ? SITE_NAME : 'dginfotech.ai';
+        $siteUrl     = defined('SITE_URL') ? SITE_URL : 'https://dginfotech.ai';
+        $fuSubject   = "Re: AI Search (GEO) audit for {$domain} — Score: {$score}/100";
+
+        $fuBody = "<div style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif; color: #0f172a; line-height: 1.6; max-width: 600px;\">"
+                . "<p>Hi {$safeCompany} Team,</p>"
+                . "<p>Following up briefly on the AI Search (GEO) audit we shared for <strong>{$safeDomain}</strong> ({$score}/100).</p>"
+                . "<p>Closing the top gap&mdash;<strong>{$safeGap}</strong>&mdash;is a quick deployment that helps AI assistants accurately understand and cite your brand when buyers search.</p>"
+                . "<p>Happy to send over the exact copy-paste schema snippet or a 1-page white-label PDF summary for your web team. Just reply &ldquo;send&rdquo; if you&rsquo;d like it.</p>"
+                . "<p style=\"margin-top: 24px;\">Best regards,<br><strong>Team {$siteName}</strong><br>"
+                . "<a href=\"{$siteUrl}\" style=\"color: #4f46e5; text-decoration: none;\">{$siteUrl}</a> | "
+                . "<a href=\"mailto:{$fromEmail}\" style=\"color: #4f46e5; text-decoration: none;\">{$fromEmail}</a></p>"
+                . "<p style=\"font-size: 11px; color: #64748b; margin-top: 18px;\">(Reply &ldquo;no&rdquo; anytime to opt out of future audits.)</p>"
+                . "<img src=\"{$siteUrl}/track.php?t=open&amp;lid={$id}\" width=\"1\" height=\"1\" alt=\"\" style=\"display:none;\">"
+                . "</div>";
+
+        $fuSent = false;
+        if (function_exists('sendSmtpMail')) {
+            $fuSent = sendSmtpMail($email, $fuSubject, $fuBody);
+        } elseif (function_exists('sendOutreachEmail')) {
+            $fuSent = sendOutreachEmail($email, $fuSubject, $fuBody);
+        }
+
+        if ($fuSent) {
+            $pdo->prepare("UPDATE auto_leads SET followup_sent_at = NOW() WHERE id = ?")->execute([$id]);
+        }
+    }
+} catch (Throwable $e) {
+    // Non-fatal follow-up error
+}
+
