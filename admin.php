@@ -1073,6 +1073,7 @@ require_once __DIR__ . '/header.php';
               <h1 style="font-size:22px;font-weight:700;margin:0;">AI Bug Inbox</h1>
               <p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Auto-captured layout overflows, broken images, and runtime errors.</p>
             </div>
+                        <button type="button" onclick="runAdminHealthCheck(this)" class="dg-adm-btn dg-adm-btn-dark">Run Health Check</button>
             <form method="POST" action="/admin?tab=bugs" onsubmit="return confirm('Are you sure you want to permanently clear all resolved bugs?');">
               <input type="hidden" name="admin_action" value="clear_resolved_bugs">
               <button type="submit" class="dg-adm-btn">Clear Resolved</button>
@@ -1310,6 +1311,58 @@ require_once __DIR__ . '/header.php';
     });
   }
 })();
+</script>
+
+
+<script>
+async function runAdminHealthCheck(btn) {
+  var orig = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Scanning 20 routes...';
+  var routes = [
+    '/', '/revenue-estimator', '/outliers-seo', '/growth-forecaster',
+    '/top-channels', '/niche-benchmarks', '/top-websites', '/compare',
+    '/directory', '/instagram', '/geo-audit', '/pricing', '/methodology',
+    '/about', '/contact', '/privacy-policy', '/terms', '/login', '/signup',
+    '/api.php?q=@dgbhaktideep'
+  ];
+  var issues = 0;
+  for (var i = 0; i < routes.length; i++) {
+    var u = routes[i];
+    try {
+      var r = await fetch(u, { credentials: 'same-origin' });
+      var txt = await r.text();
+      var hasPhpErr = /Parse error|Fatal error|Uncaught /i.test(txt);
+      if (!r.ok || hasPhpErr) {
+        issues++;
+        await fetch('/api.php?action=log_bug', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type: hasPhpErr ? 'php_error' : 'http_' + r.status,
+            severity: 'high',
+            message: (hasPhpErr ? 'PHP Error detected' : 'HTTP ' + r.status) + ' on ' + u,
+            selector: 'admin_health_check',
+            page: u,
+            lang: 'en',
+            theme: document.documentElement.getAttribute('data-theme') || 'light',
+            viewport: 'server-check'
+          })
+        });
+      }
+    } catch (e) {
+      issues++;
+    }
+  }
+  btn.disabled = false;
+  btn.textContent = orig;
+  if (issues === 0) {
+    alert('All 20 routes passed: HTTP 200 and zero PHP errors.');
+  } else {
+    alert('Found ' + issues + ' issue(s) and logged them to AI Bug Inbox. Reloading...');
+    window.location.reload();
+  }
+}
 </script>
 
 <?php require_once __DIR__ . '/footer.php'; ?>
