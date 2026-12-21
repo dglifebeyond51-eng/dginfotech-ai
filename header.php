@@ -150,7 +150,7 @@ $languages = [
 $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234f46e5'/%3E%3Cstop offset='100%25' stop-color='%237c3aed'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M12 46 L22 37 L30 42 L48 25' stroke='%23ffffff' stroke-opacity='0.32' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3Ctext x='31' y='40' text-anchor='middle' font-family='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif' font-weight='900' font-size='25' letter-spacing='-1' fill='%23ffffff'%3EDG%3C/text%3E%3Ccircle cx='51' cy='15' r='4.2' fill='%2334d399'/%3E%3C/svg%3E";
 ?>
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en" class="light light-theme" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -172,18 +172,18 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
           if (v === 'light' || v === 'dark') { saved = v; break; }
         }
         var html = document.documentElement;
-        if (saved === 'light') {
-          html.classList.remove('dark');
-          html.classList.add('light', 'light-theme');
-          html.setAttribute('data-theme', 'light');
-          html.style.backgroundColor = '#f8fafc';
-          html.style.colorScheme = 'light';
-        } else {
+        if (saved === 'dark') {
           html.classList.remove('light', 'light-theme');
           html.classList.add('dark');
           html.setAttribute('data-theme', 'dark');
           html.style.backgroundColor = '#090d16';
           html.style.colorScheme = 'dark';
+        } else {
+          html.classList.remove('dark');
+          html.classList.add('light', 'light-theme');
+          html.setAttribute('data-theme', 'light');
+          html.style.backgroundColor = '#f8fafc';
+          html.style.colorScheme = 'light';
         }
       } catch (e) {}
     })();
@@ -422,6 +422,107 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
   /* Keep code/schema blocks monospace */
   pre, code, .font-mono {
     font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+  }
+</style>
+
+
+<style id="dg-modern-motion">
+  /* Smooth Fade-Up Entrance */
+  @keyframes dgFadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .dg-fade-up {
+    animation: dgFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .dg-delay-1 { animation-delay: 0.08s; }
+  .dg-delay-2 { animation-delay: 0.16s; }
+
+  /* Rich Cards with Subtle Lift & Border Glow */
+  .dg-rich-card {
+    position: relative;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.28s ease,
+                border-color 0.28s ease !important;
+    will-change: transform;
+  }
+  .dg-rich-card:hover {
+    transform: translateY(-4px) !important;
+    border-color: rgba(99, 102, 241, 0.45) !important;
+    box-shadow: 0 18px 36px -12px rgba(79, 70, 229, 0.18),
+                0 6px 14px -4px rgba(15, 23, 42, 0.06) !important;
+  }
+  html.dark .dg-rich-card:hover {
+    box-shadow: 0 20px 40px -14px rgba(99, 102, 241, 0.30) !important;
+  }
+
+  /* Glowing Primary Button with Shimmer Sweep */
+  .dg-glow-btn {
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.25s ease !important;
+    box-shadow: 0 10px 26px -6px rgba(79, 70, 229, 0.45) !important;
+  }
+  .dg-glow-btn::before {
+    content: "";
+    position: absolute;
+    top: 0; left: -120%;
+    width: 60%; height: 100%;
+    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.32), transparent);
+    transform: skewX(-20deg);
+    transition: left 0.65s ease;
+    pointer-events: none;
+  }
+  .dg-glow-btn:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 16px 34px -6px rgba(79, 70, 229, 0.60),
+                0 0 18px rgba(129, 140, 248, 0.35) !important;
+  }
+  .dg-glow-btn:hover::before {
+    left: 140%;
+  }
+
+  /* Soft Glow Secondary Button */
+  .dg-outline-btn {
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease !important;
+  }
+  .dg-outline-btn:hover {
+    transform: translateY(-1px) !important;
+    border-color: rgba(99, 102, 241, 0.5) !important;
+    box-shadow: 0 8px 20px -8px rgba(79, 70, 229, 0.22) !important;
+  }
+
+  /* Live Status Pulse Dot */
+  @keyframes dgPulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.55; }
+  }
+  .dg-pulse-dot {
+    animation: dgPulse 2s ease-in-out infinite;
+  }
+  /* Light mode hero surface polish */
+  html.light .dg-hero-surface,
+  html.light-theme .dg-hero-surface,
+  html[data-theme="light"] .dg-hero-surface {
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 55%, #eef2ff 100%) !important;
+    border-color: #e2e8f0 !important;
+    box-shadow: 0 24px 60px -20px rgba(79, 70, 229, 0.14), 0 4px 16px -4px rgba(15, 23, 42, 0.04) !important;
+  }
+  html.light .dg-hero-title,
+  html.light-theme .dg-hero-title,
+  html[data-theme="light"] .dg-hero-title {
+    color: #0f172a !important;
+  }
+  html.light .dg-hero-copy,
+  html.light-theme .dg-hero-copy,
+  html[data-theme="light"] .dg-hero-copy {
+    color: #475569 !important;
+  }
+  html.light .dg-hero-copy strong,
+  html.light-theme .dg-hero-copy strong,
+  html[data-theme="light"] .dg-hero-copy strong {
+    color: #0f172a !important;
   }
 </style>
 
