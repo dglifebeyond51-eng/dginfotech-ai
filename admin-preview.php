@@ -1,5 +1,4 @@
 <?php
-// admin-preview.php — One-click "View as Client" toggle for Admins
 require_once __DIR__ . '/db.php';
 if (session_status() === PHP_SESSION_NONE) session_start();
 
@@ -9,8 +8,7 @@ if (!$user || !isAdminUser($user)) {
     exit('Admin access required.');
 }
 
-$mode = $_GET['mode'] ?? 'client';
-if ($mode === 'admin') {
+if (($_GET['mode'] ?? 'client') === 'admin') {
     unset($_SESSION['dg_preview_client']);
     header('Location: /admin');
     exit;

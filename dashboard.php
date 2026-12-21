@@ -1,4 +1,8 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) session_start();
+$dgIsClientPreview = !empty($_SESSION['dg_preview_client']) || (($_GET['preview'] ?? '') === 'client');
+?>
+<?php
 // dashboard.php — Creator Dashboard with Saved Channel Watchlist & Growth Delta Tracking
 require_once __DIR__ . '/db.php';
 
@@ -70,9 +74,9 @@ require_once __DIR__ . '/header.php';
           Active Member Account
         </span>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
-          Welcome, <?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?>
+          Welcome, <?= htmlspecialchars($dgIsClientPreview ? 'Demo Client' : $user['full_name'], ENT_QUOTES, 'UTF-8') ?>
         </h1>
-        <p class="text-xs sm:text-sm text-slate-400 mt-1"><?= htmlspecialchars($user['email'], ENT_QUOTES, 'UTF-8') ?></p>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1"><?= htmlspecialchars($dgIsClientPreview ? 'client@example.com' : $user['email'], ENT_QUOTES, 'UTF-8') ?></p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <?php if (($user['role'] ?? 'user') === 'admin'): ?>
