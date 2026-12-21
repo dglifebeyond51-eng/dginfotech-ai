@@ -8,7 +8,7 @@ require_once __DIR__ . '/header.php';
     <span class="inline-block px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/25 text-amber-300 text-xs font-semibold mb-3">
       2026 Creator Economy Benchmarks
     </span>
-    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">YouTube Niche <span class="dg-grad-text">CPM, RPM &amp; Benchmarks</span></h1>
+    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">YouTube Niche <span class=\"dg-grad-text\">CPM, RPM &amp; Benchmarks</span></h1>
     <p class="mt-2 text-sm text-slate-400">
       Compare monetization rates, average engagement percentages, and audience retention across major YouTube categories.
     </p>

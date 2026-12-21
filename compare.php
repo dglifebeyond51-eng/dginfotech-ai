@@ -50,7 +50,7 @@ if ($normA !== '' && $normB !== '') {
     $pageTitle = "{$nameA} vs {$nameB} — YouTube Channel Stats, Earnings & Growth Comparison | dginfotech.ai";
     $pageDescription = "Compare {$nameA} ({$normA}) vs {$nameB} ({$normB}) side-by-side: subscribers, total views, monthly views, Shorts vs. Long-form split, SEO score, and estimated YouTube RPM.";
 } else {
-    $pageTitle = "Compare YouTube <span class="dg-grad-text">Channels</span> Side-by-Side — Subscribers, RPM & Viral Outliers | dginfotech.ai";
+    $pageTitle = "Compare YouTube <span class=\"dg-grad-text\">Channels</span> Side-by-Side — Subscribers, RPM & Viral Outliers | dginfotech.ai";
     $pageDescription = "Compare any two YouTube channels head-to-head in real time. Analyze subscribers, monthly views, engagement rate, video SEO scores, and estimated ad revenue.";
 }
 

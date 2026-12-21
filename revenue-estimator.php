@@ -8,7 +8,7 @@ require_once __DIR__ . '/header.php';
     <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-semibold mb-3">
       AdSense &amp; Sponsorship Calculator
     </span>
-    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">YouTube Revenue &amp; <span class="dg-grad-text">RPM Estimator</span></h1>
+    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">YouTube Revenue &amp; <span class=\"dg-grad-text\">RPM Estimator</span></h1>
     <p class="mt-2 text-sm text-slate-400">
       Calculate daily, monthly, and yearly YouTube earnings based on monthly views and niche RPM—or load live channel stats for <button type="button" onclick="document.getElementById('rev-channel-handle').value='@dgbhaktideep'" class="text-indigo-400 hover:underline">@dgbhaktideep</button> or <button type="button" onclick="document.getElementById('rev-channel-handle').value='@dhruvrathee'" class="text-indigo-400 hover:underline">@dhruvrathee</button>.
     </p>

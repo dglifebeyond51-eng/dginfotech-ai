@@ -8,7 +8,7 @@ require_once __DIR__ . '/header.php';
     <span class="inline-block px-3 py-1 rounded-full bg-purple-500/10 border border-purple-500/25 text-purple-300 text-xs font-semibold mb-3">
       Breakout Video &amp; Metadata Engine
     </span>
-    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Outlier Video Finder &amp; <span class="dg-grad-text">SEO Analyzer</span></h1>
+    <h1 class="text-2xl sm:text-4xl font-extrabold text-white">Outlier Video Finder &amp; <span class=\"dg-grad-text\">SEO Analyzer</span></h1>
     <p class="mt-2 text-sm text-slate-400">
       Scan any channel's recent 30 uploads to uncover 2x&ndash;10x viral outliers and inspect title, tag, and description SEO scores.
     </p>
