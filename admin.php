@@ -173,6 +173,33 @@ try {
     ")->fetchAll(PDO::FETCH_ASSOC);
 
 
+    
+    // One-time backfill from existing user_activity_logs if searched_entities is empty
+    try {
+        $seCount = (int)$pdo->query("SELECT COUNT(*) FROM searched_entities")->fetchColumn();
+        if ($seCount === 0 && function_exists('recordSearchedEntity')) {
+            $histRows = $pdo->query("
+                SELECT page_path, action_detail
+                FROM user_activity_logs
+                WHERE visitor_type <> 'bot'
+                  AND (action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check', 'domain_probe') OR action_detail LIKE 'Queried:%' OR action_detail LIKE 'Audited channel:%' OR action_detail LIKE 'Probed domain:%')
+                  AND action_detail <> ''
+                ORDER BY id ASC
+                LIMIT 1000
+            ")->fetchAll(PDO::FETCH_ASSOC);
+            foreach ($histRows as $hr) {
+                $dt = trim((string)$hr['action_detail']);
+                $pg = trim((string)$hr['page_path']);
+                $dt = preg_replace('/^(Queried|Audited channel|Probed domain):\s*/i', '', $dt);
+                $dt = preg_replace('/\s*\(plan:.*$/i', '', (string)$dt);
+                if ($dt === '') continue;
+                $plat = (stripos($pg, 'website') !== false || stripos($pg, 'domain') !== false) ? 'website'
+                      : ((stripos($pg, 'insta') !== false) ? 'instagram' : 'youtube');
+                recordSearchedEntity($plat, (string)$dt, $pg);
+            }
+        }
+    } catch (Throwable $e) {}
+
     $uniqueHandlesReport = [];
     try {
         $hPlat = strtolower(trim((string)($_GET['platform'] ?? '')));
