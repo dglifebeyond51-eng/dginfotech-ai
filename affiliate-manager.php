@@ -219,7 +219,7 @@ require_once __DIR__ . '/header.php';
       var savedTag = (document.getElementById('aff-amazon-tag').value || localStorage.getItem('dg_amz_tag') || '').trim();
       if (savedTag) { try { localStorage.setItem('dg_amz_tag', savedTag); } catch (e) {} }
       grid.innerHTML = d.suggestions.map(function (s, i) {
-        var qTerm = encodeURIComponent(s.search_hint || s.product_name || '');
+        var qTerm = encodeURIComponent(s.search_hint || s.product_name || '').replace(/%20/g, '+');
         var autoLink = 'https://www.amazon.in/s?k=' + qTerm + (savedTag ? ('&tag=' + encodeURIComponent(savedTag)) : '');
         return (
           '<div class="dg-crisp-card" style="display:flex;flex-direction:column;height:100%;padding:18px;border-radius:16px;background:var(--dg-surface);border:1px solid var(--dg-border);gap:10px;box-shadow:0 4px 14px -6px rgba(15,23,42,0.08);">' +
