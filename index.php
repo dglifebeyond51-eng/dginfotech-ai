@@ -245,6 +245,93 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     .dg-hero-split .dg-cmd-tabs { justify-content: center; }
   }
 
+
+  /* v2.2.167: Executive SaaS Mode-Aware Hero Collage */
+  .dg-hc-mini-geo {
+    width: 100%;
+    padding: 0.7rem 0.75rem;
+    border-radius: 0.9rem;
+    background: var(--dg-surface, #ffffff);
+    border: 1px solid var(--dg-border, #e2e8f0);
+    box-shadow: 0 12px 26px -12px rgba(15, 23, 42, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .dg-hc-score-ring {
+    width: 2.3rem;
+    height: 2.3rem;
+    border-radius: 999rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #059669;
+    background: rgba(16, 185, 129, 0.12);
+    border: 2px solid #10b981;
+    flex-shrink: 0;
+  }
+  .dg-hc-tag-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+  .dg-hc-tag {
+    font-size: 0.6rem;
+    font-weight: 700;
+    padding: 0.15rem 0.42rem;
+    border-radius: 999rem;
+    background: rgba(79, 70, 229, 0.09);
+    color: #4f46e5;
+  }
+  .dg-hc-mini-ig {
+    width: 100%;
+    padding: 0.75rem;
+    border-radius: 0.95rem;
+    background: var(--dg-surface, #ffffff);
+    border: 1px solid var(--dg-border, #e2e8f0);
+    box-shadow: 0 14px 28px -12px rgba(219, 39, 119, 0.22);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .dg-hc-ig-ring {
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 999rem;
+    padding: 2px;
+    background: linear-gradient(135deg, #f59e0b, #db2777, #7c3aed);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .dg-hc-ig-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 999rem;
+    background: var(--dg-surface, #fff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 900;
+    color: #db2777;
+    overflow: hidden;
+  }
+  .dg-hc-er-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.16rem 0.45rem;
+    border-radius: 999rem;
+    background: rgba(219, 39, 119, 0.1);
+    color: #db2777;
+    font-size: 0.62rem;
+    font-weight: 800;
+    width: fit-content;
+  }
+
 </style>
 
 <section class="dg-home-wrap">
@@ -438,8 +525,12 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   var centerBadge = document.querySelector('.dg-hc-center-badge');
   if (!wrap) return;
 
+  function escHtml(s) {
+    return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   function loadHeroCollage(mode) {
-    mode = mode || 'youtube';
+    mode = mode || 'geo';
     if (centerBadge) {
       centerBadge.style.background =
         mode === 'geo' ? 'linear-gradient(135deg,#4f46e5,#6d28d9)' :
@@ -447,23 +538,70 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
         'linear-gradient(135deg,#dc2626,#e11d48)';
       centerBadge.textContent = mode === 'geo' ? 'AI' : (mode === 'instagram' ? 'IG' : 'DG');
     }
+
     fetch('/api.php?action=hero_creators&mode=' + encodeURIComponent(mode))
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (!d || !d.ok || !Array.isArray(d.creators) || !d.creators.length) return;
         wrap.innerHTML = d.creators.slice(0, 5).map(function (c, i) {
-          var safeH = String(c.handle || '').replace(/"/g, '&quot;');
-          var safeS = String(c.subsFmt || '').replace(/"/g, '&quot;');
-          var href = c.href || ('/?q=' + encodeURIComponent(c.handle));
+          var safeH = escHtml(c.handle || '');
+          var safeT = escHtml(c.title || c.handle || '');
+          var safeS = escHtml(c.subsFmt || '');
+          var href = c.href || ('/?q=' + encodeURIComponent(c.handle || ''));
+
+          if (mode === 'geo') {
+            var tags = (c.tags || ['SSL ✓', 'AI Ready']).map(function (t) {
+              return '<span class="dg-hc-tag">' + escHtml(t) + '</span>';
+            }).join('');
+            return (
+              '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="GEO Audit ' + safeH + '">' +
+                '<div class="dg-hc-mini-geo">' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">' +
+                    '<div style="display:flex;align-items:center;gap:0.4rem;min-width:0;">' +
+                      '<img src="' + escHtml(c.avatar) + '" alt="" style="width:1.35rem;height:1.35rem;border-radius:0.35rem;flex-shrink:0;" loading="lazy">' +
+                      '<span class="dg-hc-handle">' + safeH + '</span>' +
+                    '</div>' +
+                    '<div class="dg-hc-score-ring">' + (c.score || 85) + '</div>' +
+                  '</div>' +
+                  '<div class="dg-hc-tag-row">' + tags + '</div>' +
+                '</div>' +
+              '</a>'
+            );
+          }
+
+          if (mode === 'instagram') {
+            var av = c.avatar
+              ? '<img src="' + escHtml(c.avatar) + '" alt="' + safeH + '" style="width:100%;height:100%;object-fit:cover;" loading="lazy">'
+              : escHtml((c.handle || 'IG').replace('@', '').slice(0, 2).toUpperCase());
+            return (
+              '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Analyze ' + safeH + '">' +
+                '<div class="dg-hc-mini-ig">' +
+                  '<div style="display:flex;align-items:center;gap:0.5rem;min-width:0;">' +
+                    '<div class="dg-hc-ig-ring"><div class="dg-hc-ig-inner">' + av + '</div></div>' +
+                    '<div style="min-width:0;">' +
+                      '<div class="dg-hc-handle">' + safeH + '</div>' +
+                      '<div class="dg-hc-subs">' + safeS + '</div>' +
+                    '</div>' +
+                  '</div>' +
+                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.35rem;">' +
+                    '<span class="dg-hc-er-pill">' + escHtml(c.er || '3.2% ER') + '</span>' +
+                    '<span style="font-size:0.62rem;font-weight:700;color:var(--dg-text-muted);">Audit &rarr;</span>' +
+                  '</div>' +
+                '</div>' +
+              '</a>'
+            );
+          }
+
+          // YouTube rich thumbnail cards (with clean monogram fallback)
           var hasThumb = !!c.thumb;
           var thumbHtml = hasThumb
-            ? '<img class="dg-hc-thumb" src="' + String(c.thumb) + '" alt="' + safeH + '" loading="lazy">'
-            : '<div class="dg-hc-thumb" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(79,70,229,0.14),rgba(16,185,129,0.12));font-weight:900;font-size:1.15rem;color:#4f46e5;">' + (c.badge || 'DG') + '</div>';
+            ? '<img class="dg-hc-thumb" src="' + escHtml(c.thumb) + '" alt="' + safeH + '" loading="lazy">'
+            : '<div class="dg-hc-thumb" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e1b4b,#dc2626);color:#fff;font-weight:900;font-size:1.25rem;letter-spacing:0.04em;">' + escHtml(c.badge || 'YT') + '</div>';
           var avatarHtml = c.avatar
-            ? '<img class="dg-hc-avatar" src="' + String(c.avatar) + '" alt="' + safeH + '" loading="lazy">'
-            : '<div class="dg-hc-avatar" style="display:flex;align-items:center;justify-content:center;background:#4f46e5;color:#fff;font-size:0.6rem;font-weight:800;">' + (c.badge || 'DG') + '</div>';
+            ? '<img class="dg-hc-avatar" src="' + escHtml(c.avatar) + '" alt="' + safeH + '" loading="lazy">'
+            : '<div class="dg-hc-avatar" style="display:flex;align-items:center;justify-content:center;background:#dc2626;color:#fff;font-size:0.62rem;font-weight:800;">' + escHtml(c.badge || 'YT') + '</div>';
           return (
-            '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Inspect ' + safeH + '">' +
+            '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Audit ' + safeT + '">' +
               thumbHtml +
               '<div class="dg-hc-pill">' +
                 avatarHtml +
@@ -480,7 +618,10 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   }
 
   window.dgLoadHeroCollage = loadHeroCollage;
-  loadHeroCollage('youtube');
+  var initialMode = (document.getElementById('cmd-tab-yt') && document.getElementById('cmd-tab-yt').classList.contains('is-active-yt')) ? 'youtube'
+                  : (document.getElementById('cmd-tab-ig') && document.getElementById('cmd-tab-ig').classList.contains('is-active-ig')) ? 'instagram'
+                  : 'geo';
+  loadHeroCollage(initialMode);
 
   var tGeo = document.getElementById('cmd-tab-geo');
   var tYt  = document.getElementById('cmd-tab-yt');

@@ -856,12 +856,20 @@ if ($requestedAction === 'hero_creators') {
             } catch (Throwable $e) {}
         }
         $scores = [94, 89, 86, 82, 78];
+        $tags = [
+            ['SSL ✓', 'Schema ✓'],
+            ['AI Ready', 'Fast ✓'],
+            ['SSL ✓', 'OG Tags ✓'],
+            ['Schema ✓', 'Sitemap ✓'],
+            ['SSL ✓', 'Robots ✓'],
+        ];
         foreach (array_slice(array_values(array_unique($domains)), 0, 5) as $idx => $dm) {
             $picked[] = [
                 'handle'  => $dm,
                 'title'   => $dm,
                 'avatar'  => 'https://www.google.com/s2/favicons?sz=128&domain=' . urlencode($dm),
-                'thumb'   => '',
+                'score'   => $scores[$idx] ?? 80,
+                'tags'    => $tags[$idx] ?? ['SSL ✓', 'AI Ready'],
                 'badge'   => 'GEO',
                 'subsFmt' => ($scores[$idx] ?? 80) . '/100 AI Score',
                 'href'    => '/geo-audit?url=' . urlencode($dm),
@@ -879,11 +887,13 @@ if ($requestedAction === 'hero_creators') {
             if (isset($seen[$hdl])) continue;
             $seen[$hdl] = true;
             $f = (int)($pr['followers'] ?? 0);
+            $er = (string)($data['metrics']['engagementRate'] ?? '3.2');
             $picked[] = [
                 'handle'  => (string)$pr['handle'],
                 'title'   => (string)($pr['name'] ?? $pr['handle']),
                 'avatar'  => (string)($pr['avatar'] ?? ''),
                 'thumb'   => (string)($pr['avatar'] ?? ''),
+                'er'      => $er . '% ER',
                 'badge'   => 'IG',
                 'subsFmt' => fmtCompactYtStat($f) . ' followers',
                 'href'    => '/instagram/' . rawurlencode((string)$pr['handle']),
@@ -891,29 +901,30 @@ if ($requestedAction === 'hero_creators') {
             if (count($picked) >= 5) break;
         }
         $igFallback = [
-            ['@natgeo', '280M followers'],
-            ['@instagram', '670M followers'],
-            ['@nike', '300M followers'],
-            ['@mrbeast', '60M followers'],
-            ['@virat.kohli', '270M followers'],
+            ['@natgeo', 'National Geographic', '280M followers', '2.8% ER'],
+            ['@instagram', 'Instagram', '670M followers', '1.9% ER'],
+            ['@virat.kohli', 'Virat Kohli', '270M followers', '4.4% ER'],
+            ['@mrbeast', 'MrBeast', '60M followers', '5.1% ER'],
+            ['@nike', 'Nike', '300M followers', '1.6% ER'],
         ];
         foreach ($igFallback as $fb) {
             if (count($picked) >= 5) break;
             if (isset($seen[strtolower($fb[0])])) continue;
             $picked[] = [
                 'handle'  => $fb[0],
-                'title'   => $fb[0],
+                'title'   => $fb[1],
                 'avatar'  => '',
                 'thumb'   => '',
+                'er'      => $fb[3],
                 'badge'   => 'IG',
-                'subsFmt' => $fb[1],
+                'subsFmt' => $fb[2],
                 'href'    => '/instagram/' . rawurlencode($fb[0]),
             ];
         }
         jsonOut(['ok' => true, 'mode' => 'instagram', 'country' => $countryCode ?: 'GLOBAL', 'creators' => $picked], 200);
     }
 
-    // Default: YouTube (5 full cards from yt_audit cache + top_10_ai_channels fallback)
+    // Default: YouTube — always return 5 rich cards
     $regional = [];
     $global = [];
     foreach (glob($cacheDir . '/yt_audit_*.json') ?: [] as $file) {
@@ -954,7 +965,7 @@ if ($requestedAction === 'hero_creators') {
         }
     }
 
-    // Fill remaining slots from top_10_ai_channels_v1.json so all 5 slots are always populated
+    // Fill from top_10_ai_channels_v1.json if available
     $aiFile = $cacheDir . '/top_10_ai_channels_v1.json';
     if (count($picked) < 5 && file_exists($aiFile)) {
         $aiData = json_decode((string)@file_get_contents($aiFile), true);
@@ -977,196 +988,31 @@ if ($requestedAction === 'hero_creators') {
         }
     }
 
+    // Final guarantee: fill up to 5 with well-known creators so there are never empty gaps
+    $ytPad = [
+        ['@TSeries', 'T-Series', '285M subscribers', 'TS'],
+        ['@dhruvrathee', 'Dhruv Rathee', '27M subscribers', 'DR'],
+        ['@MrBeast', 'MrBeast', '340M subscribers', 'MB'],
+        ['@TechnicalGuruji', 'Technical Guruji', '23M subscribers', 'TG'],
+        ['@MarquesBrownlee', 'MKBHD', '19M subscribers', 'MK'],
+    ];
+    foreach ($ytPad as $yp) {
+        if (count($picked) >= 5) break;
+        if (in_array(strtolower($yp[0]), $pickedHandles, true)) continue;
+        $picked[] = [
+            'handle'  => $yp[0],
+            'title'   => $yp[1],
+            'avatar'  => '',
+            'thumb'   => '',
+            'badge'   => $yp[3],
+            'subsFmt' => $yp[2],
+            'href'    => '/?q=' . urlencode($yp[0]),
+        ];
+        $pickedHandles[] = strtolower($yp[0]);
+    }
+
     jsonOut(['ok' => true, 'mode' => 'youtube', 'country' => $countryCode ?: 'GLOBAL', 'creators' => array_slice($picked, 0, 5)], 200);
 }
-
-if ($requestedAction === 'top_ai_channels') {
-    if ($apiKey === '' or strpos($apiKey, 'REPLACE_WITH') !== false or strpos($apiKey, 'PASTE_YOUR') !== false) {
-        jsonOut(['ok' => false, 'error' => 'YouTube API key is not configured in config.php.'], 500);
-    }
-    $forceAi = (isset($_GET['refresh']) and $_GET['refresh'] === '1');
-    jsonOut(fetchDynamicTopAiChannels($apiKey, $cacheDir, $forceAi), 200);
-}
-
-function utf8Len(string $text): int
-{
-    return function_exists('mb_strlen') ? mb_strlen($text, 'UTF-8') : strlen($text);
-}
-
-function utf8Lower(string $text): string
-{
-    return function_exists('mb_strtolower') ? mb_strtolower($text, 'UTF-8') : strtolower($text);
-}
-
-function parseIso8601Duration(string $iso): int
-{
-    if ($iso === '' or !preg_match('/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/i', trim($iso), $m)) {
-        return 0;
-    }
-    $hours   = (int)($m[1] ?? 0);
-    $minutes = (int)($m[2] ?? 0);
-    $seconds = (int)($m[3] ?? 0);
-    return ($hours * 3600) + ($minutes * 60) + $seconds;
-}
-
-function calculateVideoSeoScore(string $title, string $description, array $tags): int
-{
-    $tLen = utf8Len(trim($title));
-    $dLen = utf8Len(trim($description));
-    $tagCount = count($tags);
-
-    if ($tLen >= 42 and $tLen <= 72) {
-        $titlePts = 26;
-    } elseif ($tLen >= 30 and $tLen <= 85) {
-        $titlePts = 21;
-    } elseif ($tLen >= 18) {
-        $titlePts = 14;
-    } else {
-        $titlePts = 8;
-    }
-    if (preg_match('/[|\-:?•।!]/u', $title)) {
-        $titlePts += 4;
-    }
-    $titlePts = min(30, $titlePts);
-
-    if ($dLen >= 800) {
-        $descPts = 22;
-    } elseif ($dLen >= 400) {
-        $descPts = 18;
-    } elseif ($dLen >= 180) {
-        $descPts = 13;
-    } elseif ($dLen >= 50) {
-        $descPts = 8;
-    } else {
-        $descPts = 3;
-    }
-    if (preg_match('/#[\p{L}\p{N}_]+/u', $description)) {
-        $descPts += 3;
-    }
-    if (preg_match('/\b\d{1,2}:\d{2}\b/', $description)) {
-        $descPts += 3;
-    }
-    if (preg_match('~https?://~i', $description)) {
-        $descPts += 2;
-    }
-    $descPts = min(30, $descPts);
-
-    $tagCharLen = 0;
-    foreach ($tags as $tg) {
-        $tagCharLen += utf8Len((string)$tg);
-    }
-    $tagPts = min(12, (int)round($tagCount * 0.8));
-    if ($tagCharLen >= 220) {
-        $tagPts += 8;
-    } elseif ($tagCharLen >= 120) {
-        $tagPts += 5;
-    } elseif ($tagCharLen >= 40) {
-        $tagPts += 2;
-    }
-    $tagPts = min(20, $tagPts);
-
-    $titleLower = utf8Lower($title);
-    $descLower  = utf8Lower($description);
-    $titleWords = preg_split('/[\s|,.:;!?()\[\]\-\/।]+/u', $titleLower, -1, PREG_SPLIT_NO_EMPTY) ?: [];
-    $meaningfulWords = array_values(array_unique(array_filter($titleWords, static function ($w) {
-        return utf8Len($w) >= 3;
-    })));
-
-    $descMatches = 0;
-    foreach ($meaningfulWords as $word) {
-        if (strpos($descLower, $word) !== false) {
-            $descMatches++;
-        }
-    }
-    $descAlignRatio = count($meaningfulWords) > 0 ? ($descMatches / count($meaningfulWords)) : 0.0;
-    $alignPts = (int)round($descAlignRatio * 12);
-
-    $tagMatches = 0;
-    foreach ($tags as $tg) {
-        $tgLow = utf8Lower(trim((string)$tg));
-        if ($tgLow !== '' and strpos($titleLower, $tgLow) !== false) {
-            $tagMatches++;
-        }
-    }
-    $alignPts += min(8, $tagMatches * 3);
-    $alignPts = min(20, $alignPts);
-
-    return max(25, min(99, $titlePts + $descPts + $tagPts + $alignPts));
-}
-
-function buildChannelHistoryLedger(
-    string $channelId,
-    int $currentSubs,
-    int $currentViews,
-    int $monthlyViews,
-    float $effectiveRpm,
-    bool $isMonetized,
-    array $recentVideos,
-    string $channelPublishedAt,
-    int $totalVideoCount,
-    string $channelHandle = ''
-): array {
-    $dbSnapshots = [];
-    $todayIso = date('Y-m-d');
-
-    if (function_exists('getDB')) {
-        try {
-            $pdo = getDB();
-            $pdo->exec("
-                CREATE TABLE IF NOT EXISTS channel_daily_snapshots (
-                    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-                    channel_id VARCHAR(64) NOT NULL,
-                    channel_handle VARCHAR(128) NOT NULL DEFAULT '',
-                    snapshot_date DATE NOT NULL,
-                    subscribers BIGINT UNSIGNED NOT NULL DEFAULT 0,
-                    total_views BIGINT UNSIGNED NOT NULL DEFAULT 0,
-                    estimated_rpm DECIMAL(8,2) NOT NULL DEFAULT 0.00,
-                    is_monetized TINYINT(1) NOT NULL DEFAULT 0,
-                    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-                    UNIQUE KEY uniq_channel_day (channel_id, snapshot_date),
-                    INDEX idx_channel_date (channel_id, snapshot_date)
-                ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
-            ");
-
-            try {
-                $pdo->exec("ALTER TABLE channel_daily_snapshots ADD COLUMN channel_handle VARCHAR(128) NOT NULL DEFAULT '' AFTER channel_id");
-            } catch (Throwable $e) {}
-
-            $upsert = $pdo->prepare("
-                INSERT INTO channel_daily_snapshots (channel_id, channel_handle, snapshot_date, subscribers, total_views, estimated_rpm, is_monetized)
-                VALUES (:cid, :chdl, :sdate, :subs, :views, :rpm, :mon)
-                ON DUPLICATE KEY UPDATE
-                    channel_handle = IF(VALUES(channel_handle) <> '', VALUES(channel_handle), channel_handle),
-                    subscribers = VALUES(subscribers),
-                    total_views = VALUES(total_views),
-                    estimated_rpm = VALUES(estimated_rpm),
-                    is_monetized = VALUES(is_monetized)
-            ");
-            $upsert->execute([
-                ':cid'   => $channelId,
-                ':chdl'  => $channelHandle,
-                ':sdate' => $todayIso,
-                ':subs'  => max(0, $currentSubs),
-                ':views' => max(0, $currentViews),
-                ':rpm'   => $isMonetized ? $effectiveRpm : 0.0,
-                ':mon'   => $isMonetized ? 1 : 0,
-            ]);
-
-            $stmt = $pdo->prepare("
-                SELECT snapshot_date, subscribers, total_views
-                FROM channel_daily_snapshots
-                WHERE channel_id = :cid
-                ORDER BY snapshot_date DESC
-                LIMIT 35
-            ");
-            $stmt->execute([':cid' => $channelId]);
-            foreach ($stmt->fetchAll() as $row) {
-                $dbSnapshots[(string)$row['snapshot_date']] = [
-                    'subscribers' => (int)$row['subscribers'],
-                    'total_views' => (int)$row['total_views'],
-                    'is_real'     => true,
-                ];
-            }
         } catch (Throwable $e) {}
     }
 
