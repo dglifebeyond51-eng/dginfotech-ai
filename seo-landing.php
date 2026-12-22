@@ -68,7 +68,7 @@ require_once __DIR__ . '/header.php';
       Country RPM Benchmark · <?= htmlspecialchars($page['country_code'], ENT_QUOTES, 'UTF-8') ?>
     </span>
     <h1 class="text-3xl sm:text-4xl font-extrabold text-white">
-      YouTube RPM &amp; Earnings in <?= htmlspecialchars($countryName, ENT_QUOTES, 'UTF-8') ?> (2026)
+      <?= ($page['page_type'] === 'niche' ? htmlspecialchars($page['top_niche'] . ' YouTube RPM in ' . $countryName, ENT_QUOTES, 'UTF-8') : 'YouTube RPM &amp; Earnings in ' . htmlspecialchars($countryName, ENT_QUOTES, 'UTF-8')) ?> (2026)
     </h1>
     <p class="text-sm sm:text-base text-slate-300 max-w-3xl leading-relaxed">
       <?= htmlspecialchars((string)$page['unique_intro'], ENT_QUOTES, 'UTF-8') ?>
@@ -124,6 +124,29 @@ require_once __DIR__ . '/header.php';
       </a>
     </div>
   </section>
+
+  <?php
+$countryBaseSlug = explode('/', $page['slug'])[0];
+$nicheLinks = $pdo->query("
+    SELECT slug, top_niche, avg_rpm_low, avg_rpm_high
+    FROM seo_pages
+    WHERE page_type = 'niche' AND slug LIKE " . $pdo->quote($countryBaseSlug . '/%') . "
+    ORDER BY avg_rpm_high DESC
+")->fetchAll();
+?>
+  <?php if (!empty($nicheLinks)): ?>
+  <section class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-4">
+    <h2 class="text-lg font-bold text-white">YouTube Niche RPMs in <?= htmlspecialchars($countryName, ENT_QUOTES, 'UTF-8') ?></h2>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <?php foreach ($nicheLinks as $nl): ?>
+        <a href="/youtube-rpm/<?= htmlspecialchars($nl['slug'], ENT_QUOTES, 'UTF-8') ?>" class="rounded-xl bg-slate-950/70 border border-slate-800 hover:border-indigo-500/50 p-3.5 transition block">
+          <div class="text-sm font-bold text-white"><?= htmlspecialchars($nl['top_niche'], ENT_QUOTES, 'UTF-8') ?></div>
+          <div class="text-xs text-emerald-400 mt-0.5">$<?= number_format((float)$nl['avg_rpm_low'], 2) ?>–$<?= number_format((float)$nl['avg_rpm_high'], 2) ?></div>
+        </a>
+      <?php endforeach; ?>
+    </div>
+  </section>
+  <?php endif; ?>
 
   <?php if (!empty($related)): ?>
   <section class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-4">

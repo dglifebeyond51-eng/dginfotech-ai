@@ -32,6 +32,9 @@ $registerChannel = static function (string $rawHandle, string $lastmod) use (&$c
     if ($clean === '' || strlen($clean) < 2) {
         return;
     }
+    if (stripos($clean, 'search_term_string') !== false) {
+        return;
+    }
     if (strpos($clean, 'UC') !== 0 && $clean[0] !== '@') {
         $clean = '@' . ltrim($clean, '@');
     }
