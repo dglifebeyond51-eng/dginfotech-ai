@@ -832,24 +832,90 @@ if (!is_dir($cacheDir)) {
 
 
 if ($requestedAction === 'hero_creators') {
+    $mode = strtolower(trim((string)($_GET['mode'] ?? 'youtube')));
+    if (!in_array($mode, ['youtube', 'instagram', 'geo'], true)) $mode = 'youtube';
+
     $countryCode = strtoupper(trim((string)($_GET['country'] ?? '')));
     if ($countryCode === '' && function_exists('resolveIpGeolocation') && function_exists('getClientIpAddress') && $pdo) {
         $geo = resolveIpGeolocation($pdo, getClientIpAddress(), true);
         $countryCode = strtoupper(trim((string)($geo['country_code'] ?? '')));
     }
 
-    $heroCacheFile = $cacheDir . '/hero_creators_' . ($countryCode ?: 'GLOBAL') . '.json';
-    if (file_exists($heroCacheFile) && (time() - filemtime($heroCacheFile)) < 21600) {
-        $cached = json_decode((string)@file_get_contents($heroCacheFile), true);
-        if (is_array($cached) && !empty($cached['creators'])) {
-            jsonOut($cached, 200);
-        }
-    }
-
-    $regional = [];
-    $global = [];
+    $picked = [];
     $seen = [];
 
+    if ($mode === 'geo') {
+        $domains = ['dginfotech.ai', 'youtube.com', 'github.com', 'openai.com', 'stripe.com'];
+        if ($pdo) {
+            try {
+                $rows = $pdo->query("SELECT display_target FROM searched_entities WHERE platform = 'website' ORDER BY search_count DESC, last_seen_at DESC LIMIT 8")->fetchAll(PDO::FETCH_COLUMN);
+                foreach ($rows as $dm) {
+                    $dm = strtolower(trim((string)$dm));
+                    if ($dm !== '' && !in_array($dm, $domains, true)) array_unshift($domains, $dm);
+                }
+            } catch (Throwable $e) {}
+        }
+        $scores = [94, 89, 86, 82, 78];
+        foreach (array_slice(array_values(array_unique($domains)), 0, 5) as $idx => $dm) {
+            $picked[] = [
+                'handle'  => $dm,
+                'title'   => $dm,
+                'avatar'  => 'https://www.google.com/s2/favicons?sz=128&domain=' . urlencode($dm),
+                'thumb'   => '',
+                'badge'   => 'GEO',
+                'subsFmt' => ($scores[$idx] ?? 80) . '/100 AI Score',
+                'href'    => '/geo-audit?url=' . urlencode($dm),
+            ];
+        }
+        jsonOut(['ok' => true, 'mode' => 'geo', 'country' => $countryCode ?: 'GLOBAL', 'creators' => $picked], 200);
+    }
+
+    if ($mode === 'instagram') {
+        foreach (glob($cacheDir . '/ig_audit_*.json') ?: [] as $file) {
+            $data = json_decode((string)@file_get_contents($file), true);
+            if (!is_array($data) || empty($data['ok']) || empty($data['profile']['handle'])) continue;
+            $pr = $data['profile'];
+            $hdl = strtolower((string)$pr['handle']);
+            if (isset($seen[$hdl])) continue;
+            $seen[$hdl] = true;
+            $f = (int)($pr['followers'] ?? 0);
+            $picked[] = [
+                'handle'  => (string)$pr['handle'],
+                'title'   => (string)($pr['name'] ?? $pr['handle']),
+                'avatar'  => (string)($pr['avatar'] ?? ''),
+                'thumb'   => (string)($pr['avatar'] ?? ''),
+                'badge'   => 'IG',
+                'subsFmt' => fmtCompactYtStat($f) . ' followers',
+                'href'    => '/instagram/' . rawurlencode((string)$pr['handle']),
+            ];
+            if (count($picked) >= 5) break;
+        }
+        $igFallback = [
+            ['@natgeo', '280M followers'],
+            ['@instagram', '670M followers'],
+            ['@nike', '300M followers'],
+            ['@mrbeast', '60M followers'],
+            ['@virat.kohli', '270M followers'],
+        ];
+        foreach ($igFallback as $fb) {
+            if (count($picked) >= 5) break;
+            if (isset($seen[strtolower($fb[0])])) continue;
+            $picked[] = [
+                'handle'  => $fb[0],
+                'title'   => $fb[0],
+                'avatar'  => '',
+                'thumb'   => '',
+                'badge'   => 'IG',
+                'subsFmt' => $fb[1],
+                'href'    => '/instagram/' . rawurlencode($fb[0]),
+            ];
+        }
+        jsonOut(['ok' => true, 'mode' => 'instagram', 'country' => $countryCode ?: 'GLOBAL', 'creators' => $picked], 200);
+    }
+
+    // Default: YouTube (5 full cards from yt_audit cache + top_10_ai_channels fallback)
+    $regional = [];
+    $global = [];
     foreach (glob($cacheDir . '/yt_audit_*.json') ?: [] as $file) {
         $data = json_decode((string)@file_get_contents($file), true);
         if (!is_array($data) || empty($data['ok']) || empty($data['channel']['handle'])) continue;
@@ -857,47 +923,61 @@ if ($requestedAction === 'hero_creators') {
         $hdl = strtolower(trim((string)$ch['handle']));
         if (isset($seen[$hdl]) || empty($ch['avatar'])) continue;
         $seen[$hdl] = true;
-
         $vids = $data['videos'] ?? [];
         $thumb = !empty($vids[0]['thumbnail']) ? (string)$vids[0]['thumbnail'] : (string)$ch['avatar'];
         $subs = (int)($ch['subscribers'] ?? 0);
-
         $item = [
-            'handle'   => (string)$ch['handle'],
-            'title'    => (string)($ch['title'] ?? $ch['handle']),
-            'avatar'   => (string)$ch['avatar'],
-            'thumb'    => $thumb,
-            'subs'     => $subs,
-            'subsFmt'  => fmtCompactYtStat($subs) . ' subscribers',
-            'country'  => strtoupper(trim((string)($ch['country'] ?? 'GLOBAL'))),
+            'handle'  => (string)$ch['handle'],
+            'title'   => (string)($ch['title'] ?? $ch['handle']),
+            'avatar'  => (string)$ch['avatar'],
+            'thumb'   => $thumb,
+            'subs'    => $subs,
+            'badge'   => 'YT',
+            'subsFmt' => fmtCompactYtStat($subs) . ' subscribers',
+            'country' => strtoupper(trim((string)($ch['country'] ?? 'GLOBAL'))),
+            'href'    => '/?q=' . urlencode((string)$ch['handle']),
         ];
-
         $global[] = $item;
-        if ($countryCode !== '' && $item['country'] === $countryCode) {
-            $regional[] = $item;
-        }
+        if ($countryCode !== '' && $item['country'] === $countryCode) $regional[] = $item;
     }
 
     usort($regional, static fn($a, $b) => $b['subs'] <=> $a['subs']);
     usort($global, static fn($a, $b) => $b['subs'] <=> $a['subs']);
 
     $picked = array_slice($regional, 0, 5);
-    $pickedHandles = array_column($picked, 'handle');
+    $pickedHandles = array_map('strtolower', array_column($picked, 'handle'));
     foreach ($global as $g) {
         if (count($picked) >= 5) break;
-        if (!in_array($g['handle'], $pickedHandles, true)) {
+        if (!in_array(strtolower($g['handle']), $pickedHandles, true)) {
             $picked[] = $g;
-            $pickedHandles[] = $g['handle'];
+            $pickedHandles[] = strtolower($g['handle']);
         }
     }
 
-    $payload = [
-        'ok'       => true,
-        'country'  => $countryCode ?: 'GLOBAL',
-        'creators' => $picked,
-    ];
-    @file_put_contents($heroCacheFile, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
-    jsonOut($payload, 200);
+    // Fill remaining slots from top_10_ai_channels_v1.json so all 5 slots are always populated
+    $aiFile = $cacheDir . '/top_10_ai_channels_v1.json';
+    if (count($picked) < 5 && file_exists($aiFile)) {
+        $aiData = json_decode((string)@file_get_contents($aiFile), true);
+        foreach (($aiData['channels'] ?? []) as $ac) {
+            if (count($picked) >= 5) break;
+            $h = (string)($ac['handle'] ?? '');
+            if ($h === '' || in_array(strtolower($h), $pickedHandles, true)) continue;
+            $picked[] = [
+                'handle'  => $h,
+                'title'   => (string)($ac['title'] ?? $h),
+                'avatar'  => (string)($ac['avatar'] ?? ''),
+                'thumb'   => (string)($ac['avatar'] ?? ''),
+                'subs'    => (int)($ac['subscribers'] ?? 0),
+                'badge'   => 'YT',
+                'subsFmt' => (string)($ac['subs'] ?? '') . ' subscribers',
+                'country' => (string)($ac['country'] ?? 'GLOBAL'),
+                'href'    => '/?q=' . urlencode($h),
+            ];
+            $pickedHandles[] = strtolower($h);
+        }
+    }
+
+    jsonOut(['ok' => true, 'mode' => 'youtube', 'country' => $countryCode ?: 'GLOBAL', 'creators' => array_slice($picked, 0, 5)], 200);
 }
 
 if ($requestedAction === 'top_ai_channels') {

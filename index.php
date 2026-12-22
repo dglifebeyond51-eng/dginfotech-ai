@@ -435,29 +435,59 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
 <script>
 (function () {
   var wrap = document.getElementById('dg-hc-cards');
+  var centerBadge = document.querySelector('.dg-hc-center-badge');
   if (!wrap) return;
-  fetch('/api.php?action=hero_creators')
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      if (!d || !d.ok || !Array.isArray(d.creators) || !d.creators.length) return;
-      wrap.innerHTML = d.creators.slice(0, 5).map(function (c, i) {
-        var safeH = String(c.handle || '').replace(/"/g, '&quot;');
-        var safeS = String(c.subsFmt || '').replace(/"/g, '&quot;');
-        return (
-          '<a href="/?q=' + encodeURIComponent(c.handle) + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Audit ' + safeH + '">' +
-            '<img class="dg-hc-thumb" src="' + String(c.thumb || c.avatar) + '" alt="' + safeH + '" loading="lazy">' +
-            '<div class="dg-hc-pill">' +
-              '<img class="dg-hc-avatar" src="' + String(c.avatar) + '" alt="' + safeH + '" loading="lazy">' +
-              '<div style="min-width:0;">' +
-                '<div class="dg-hc-handle">' + safeH + '</div>' +
-                '<div class="dg-hc-subs">' + safeS + '</div>' +
+
+  function loadHeroCollage(mode) {
+    mode = mode || 'youtube';
+    if (centerBadge) {
+      centerBadge.style.background =
+        mode === 'geo' ? 'linear-gradient(135deg,#4f46e5,#6d28d9)' :
+        mode === 'instagram' ? 'linear-gradient(135deg,#db2777,#f59e0b)' :
+        'linear-gradient(135deg,#dc2626,#e11d48)';
+      centerBadge.textContent = mode === 'geo' ? 'AI' : (mode === 'instagram' ? 'IG' : 'DG');
+    }
+    fetch('/api.php?action=hero_creators&mode=' + encodeURIComponent(mode))
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok || !Array.isArray(d.creators) || !d.creators.length) return;
+        wrap.innerHTML = d.creators.slice(0, 5).map(function (c, i) {
+          var safeH = String(c.handle || '').replace(/"/g, '&quot;');
+          var safeS = String(c.subsFmt || '').replace(/"/g, '&quot;');
+          var href = c.href || ('/?q=' + encodeURIComponent(c.handle));
+          var hasThumb = !!c.thumb;
+          var thumbHtml = hasThumb
+            ? '<img class="dg-hc-thumb" src="' + String(c.thumb) + '" alt="' + safeH + '" loading="lazy">'
+            : '<div class="dg-hc-thumb" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,rgba(79,70,229,0.14),rgba(16,185,129,0.12));font-weight:900;font-size:1.15rem;color:#4f46e5;">' + (c.badge || 'DG') + '</div>';
+          var avatarHtml = c.avatar
+            ? '<img class="dg-hc-avatar" src="' + String(c.avatar) + '" alt="' + safeH + '" loading="lazy">'
+            : '<div class="dg-hc-avatar" style="display:flex;align-items:center;justify-content:center;background:#4f46e5;color:#fff;font-size:0.6rem;font-weight:800;">' + (c.badge || 'DG') + '</div>';
+          return (
+            '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Inspect ' + safeH + '">' +
+              thumbHtml +
+              '<div class="dg-hc-pill">' +
+                avatarHtml +
+                '<div style="min-width:0;">' +
+                  '<div class="dg-hc-handle">' + safeH + '</div>' +
+                  '<div class="dg-hc-subs">' + safeS + '</div>' +
+                '</div>' +
               '</div>' +
-            '</div>' +
-          '</a>'
-        );
-      }).join('');
-    })
-    .catch(function () {});
+            '</a>'
+          );
+        }).join('');
+      })
+      .catch(function () {});
+  }
+
+  window.dgLoadHeroCollage = loadHeroCollage;
+  loadHeroCollage('youtube');
+
+  var tGeo = document.getElementById('cmd-tab-geo');
+  var tYt  = document.getElementById('cmd-tab-yt');
+  var tIg  = document.getElementById('cmd-tab-ig');
+  if (tGeo) tGeo.addEventListener('click', function () { loadHeroCollage('geo'); });
+  if (tYt)  tYt.addEventListener('click', function () { loadHeroCollage('youtube'); });
+  if (tIg)  tIg.addEventListener('click', function () { loadHeroCollage('instagram'); });
 })();
 </script>
 
