@@ -187,25 +187,7 @@ foreach ($domains as $domain) {
 // 4. Open DB once at the end and batch-insert all new leads
 $inserted = 0;
 if (!empty($toInsert)) {
-    $pdo = getDB();
-    $alive = false;
-    try {
-        $alive = (@$pdo->query('SELECT 1') !== false);
-    } catch (Throwable $e) {
-        $alive = false;
-    }
-    if (!$alive) {
-        if (defined('DB_HOST') && defined('DB_NAME') && defined('DB_USER')) {
-            $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
-            $pdo = new PDO($dsn, DB_USER, defined('DB_PASS') ? DB_PASS : '', [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            ]);
-        } else {
-            // Re-run db.php bootstrap if constants are named differently
-            $pdo = getDB();
-        }
-    }
+    $pdo = getDB(true);
     $insertStmt = $pdo->prepare("
         INSERT IGNORE INTO auto_leads (domain, email, company_name, status)
         VALUES (?, ?, ?, 'queued')

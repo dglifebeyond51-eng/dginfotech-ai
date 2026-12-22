@@ -9,7 +9,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-function getDB(): PDO
+function getDB(bool $forceReconnect = false): PDO
 {
     static $pdo = null;
     if ($pdo instanceof PDO) {
