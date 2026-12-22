@@ -347,23 +347,23 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
 
     <div class="dg-cmd-shell">
       <div class="dg-cmd-tabs" role="tablist" aria-label="Select Audit Mode">
-        <button type="button" id="cmd-tab-geo" class="dg-mode-tab is-active-geo" role="tab" aria-selected="true">&#127760; GEO Audit</button>
-        <button type="button" id="cmd-tab-yt"  class="dg-mode-tab" role="tab" aria-selected="false">&#9654; YouTube</button>
+        <button type="button" id="cmd-tab-yt"  class="dg-mode-tab is-active-yt" role="tab" aria-selected="true">&#9654; YouTube</button>
         <button type="button" id="cmd-tab-ig"  class="dg-mode-tab" role="tab" aria-selected="false">&#9678; Instagram</button>
+        <button type="button" id="cmd-tab-geo" class="dg-mode-tab" role="tab" aria-selected="false">&#127760; GEO Audit</button>
       </div>
 
-      <form id="yt-search-form" method="GET" action="/geo-audit" class="dg-cmd-form">
+      <form id="yt-search-form" method="GET" class="dg-cmd-form">
         <input
           type="text"
           id="yt-query-input"
-          name="url"
+          name="q"
           value="<?= htmlspecialchars($initialQuery, ENT_QUOTES, 'UTF-8') ?>"
-          placeholder="Paste any website domain (e.g. clientdomain.com)"
+          placeholder="e.g. @dgbhaktideep, @MrBeast, or YouTube channel URL"
           class="dg-cmd-input"
           required
         >
         <button type="submit" id="yt-analyze-btn" class="dg-glow-btn dg-cmd-btn">
-          <span id="yt-analyze-btn-text">Run Free GEO Audit</span>
+          <span id="yt-analyze-btn-text">Deep Analyze</span>
           <span aria-hidden="true">&rarr;</span>
         </button>
       </form>
@@ -495,7 +495,7 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     if (tYt)  tYt.addEventListener('click', function () { setMode('yt'); });
     if (tIg)  tIg.addEventListener('click', function () { setMode('ig'); });
 
-    setMode(input && input.value.trim().startsWith('@') ? 'yt' : 'geo');
+    setMode('yt');
     document.querySelectorAll('[data-quick-query]').forEach(function (el) {
       el.addEventListener('click', function () { setMode('yt'); });
     });
@@ -644,9 +644,9 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   if (tYt)  tYt.addEventListener('click', function () { loadHeroCollage('youtube'); });
   if (tIg)  tIg.addEventListener('click', function () { loadHeroCollage('instagram'); });
 
-  var initMode = (tYt && tYt.classList.contains('is-active-yt')) ? 'youtube'
+  var initMode = (tGeo && tGeo.classList.contains('is-active-geo')) ? 'geo'
                : (tIg && tIg.classList.contains('is-active-ig')) ? 'instagram'
-               : 'geo';
+               : 'youtube';
   loadHeroCollage(initMode);
 })();
 </script>
