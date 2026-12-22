@@ -500,6 +500,16 @@ function resolveEffectivePagePath(string $pagePath): string
 
 function logUserActivity(string $actionType, string $pagePath = '/', string $detail = '', ?array $user = null, array $extra = []): void
 {
+    // Never log admin dashboard refreshes or internal admin endpoints as bot/crawler hits
+    $reqPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? $pagePath), PHP_URL_PATH) ?? '');
+    if (stripos($reqPath, '/admin') === 0 || stripos($pagePath, '/admin') === 0) {
+        return;
+    }
+    // Skip Hostinger internal edge/uptime loopback probes (2a02:4780::/32)
+    $checkIp = getClientIpAddress();
+    if ($checkIp !== '' && stripos($checkIp, '2a02:4780:') === 0) {
+        return;
+    }
     try {
         $pdo = getDB();
         ensureAdminSchema($pdo);
