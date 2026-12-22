@@ -502,8 +502,8 @@ function logUserActivity(string $actionType, string $pagePath = '/', string $det
 {
 
     // Deduplicate identical page_view events within 30 seconds
-    if ($action === 'page_view' && session_status() === PHP_SESSION_ACTIVE) {
-        $pvKey = md5($action . '|' . ($page ?? '') . '|' . ($detail ?? ''));
+    if ($actionType === 'page_view' && session_status() === PHP_SESSION_ACTIVE) {
+        $pvKey = md5($actionType . '|' . ($pagePath ?? '') . '|' . ($detail ?? ''));
         $nowTs = time();
         if (($_SESSION['dg_last_pv_dedupe_key'] ?? '') === $pvKey && ($nowTs - (int)($_SESSION['dg_last_pv_dedupe_ts'] ?? 0)) < 30) {
             return;
