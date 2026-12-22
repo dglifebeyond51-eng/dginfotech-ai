@@ -1283,25 +1283,76 @@ require_once __DIR__ . '/header.php';
   </div>
 </section>
 
-<!-- Modals -->
-<div id="json-inspect-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) this.classList.add('hidden');">
-  <div class="max-w-xl w-full rounded-xl bg-slate-900 border border-slate-700 p-5 shadow-2xl space-y-3">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400">Telemetry JSON</h3>
-      <button type="button" onclick="document.getElementById('json-inspect-modal').classList.add('hidden')" class="dg-adm-btn">Close</button>
+<!-- Modals (v2.2.122 — Guaranteed Floating Popup Overlay) -->
+<style>
+  .dg-adm-modal-overlay {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 99990 !important;
+    background: rgba(15, 23, 42, 0.55) !important;
+    backdrop-filter: blur(4px) !important;
+    -webkit-backdrop-filter: blur(4px) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 20px !important;
+  }
+  .dg-adm-modal-overlay.is-hidden {
+    display: none !important;
+  }
+  .dg-adm-modal-box {
+    width: 100% !important;
+    max-width: 680px !important;
+    max-height: 85vh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    border-radius: 16px !important;
+    background: var(--adm-surface, #ffffff) !important;
+    border: 1px solid var(--adm-border, #e2e8f0) !important;
+    box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.35) !important;
+    padding: 20px !important;
+    gap: 12px !important;
+    overflow: hidden !important;
+  }
+  .dg-adm-modal-pre {
+    margin: 0 !important;
+    padding: 14px 16px !important;
+    border-radius: 10px !important;
+    background: #0f172a !important;
+    color: #34d399 !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+    font-size: 12px !important;
+    line-height: 1.55 !important;
+    overflow: auto !important;
+    max-height: 60vh !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  }
+</style>
+
+<div id="json-inspect-modal" class="dg-adm-modal-overlay is-hidden" onclick="if (event.target === this) this.classList.add('is-hidden');">
+  <div class="dg-adm-modal-box" role="dialog" aria-modal="true" aria-label="Telemetry JSON">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <h3 style="margin:0;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#4f46e5;">Telemetry JSON</h3>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" onclick="var b=this;navigator.clipboard&&navigator.clipboard.writeText(document.getElementById('json-inspect-body').textContent||'');b.textContent='Copied!';setTimeout(function(){b.textContent='Copy';},1000);" class="dg-adm-btn">Copy</button>
+        <button type="button" onclick="document.getElementById('json-inspect-modal').classList.add('is-hidden')" class="dg-adm-btn">Close</button>
+      </div>
     </div>
-    <pre id="json-inspect-body" class="rounded-lg bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-96"></pre>
+    <pre id="json-inspect-body" class="dg-adm-modal-pre"></pre>
   </div>
 </div>
 
-<div id="ai-fix-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="if (event.target === this) this.classList.add('hidden');">
-  <div class="max-w-2xl w-full rounded-xl bg-slate-900 border border-indigo-500/40 p-5 shadow-2xl space-y-3">
-    <div style="display:flex;justify-content:space-between;align-items:center;">
-      <div><h3 class="text-xs font-bold uppercase tracking-wider text-indigo-400">AI Suggested Fix</h3><p id="ai-fix-meta" class="text-xs text-slate-300 mt-0.5"></p></div>
-      <button type="button" onclick="document.getElementById('ai-fix-modal').classList.add('hidden')" class="dg-adm-btn">Close</button>
+<div id="ai-fix-modal" class="dg-adm-modal-overlay is-hidden" onclick="if (event.target === this) this.classList.add('is-hidden');">
+  <div class="dg-adm-modal-box" role="dialog" aria-modal="true" aria-label="AI Suggested Fix">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <div>
+        <h3 style="margin:0;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#4f46e5;">AI Suggested Fix</h3>
+        <p id="ai-fix-meta" style="margin:2px 0 0;font-size:12px;color:var(--adm-muted);"></p>
+      </div>
+      <button type="button" onclick="document.getElementById('ai-fix-modal').classList.add('is-hidden')" class="dg-adm-btn">Close</button>
     </div>
-    <p id="ai-fix-summary" class="text-xs sm:text-sm text-slate-200"></p>
-    <pre id="ai-fix-code" class="rounded-lg bg-slate-950 border border-slate-800 p-4 text-xs font-mono text-emerald-300 overflow-x-auto max-h-80"></pre>
+    <p id="ai-fix-summary" style="margin:0;font-size:13px;color:var(--adm-text);"></p>
+    <pre id="ai-fix-code" class="dg-adm-modal-pre"></pre>
   </div>
 </div>
 
@@ -1312,17 +1363,25 @@ require_once __DIR__ . '/header.php';
       if (s) { e.preventDefault(); s.focus(); }
     }
   });
+    document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') {
+      var jm = document.getElementById('json-inspect-modal');
+      var am = document.getElementById('ai-fix-modal');
+      if (jm) jm.classList.add('is-hidden');
+      if (am) am.classList.add('is-hidden');
+    }
+  });
   function openJsonModal(btn) {
     var raw = btn.getAttribute('data-json-record') || '{}';
     try { raw = JSON.stringify(JSON.parse(raw), null, 2); } catch (e) {}
     document.getElementById('json-inspect-body').textContent = raw;
-    document.getElementById('json-inspect-modal').classList.remove('hidden');
+    document.getElementById('json-inspect-modal').classList.remove('is-hidden');
   }
   function showAiFixModal(bugId, fixObj) {
     document.getElementById('ai-fix-meta').textContent = bugId + (fixObj && fixObj.target_file ? (' • Target: ' + fixObj.target_file) : '');
     document.getElementById('ai-fix-summary').textContent = (fixObj && fixObj.summary) ? fixObj.summary : 'Suggested patch:';
     document.getElementById('ai-fix-code').textContent = (fixObj && fixObj.code_patch) ? fixObj.code_patch : '';
-    document.getElementById('ai-fix-modal').classList.remove('hidden');
+    document.getElementById('ai-fix-modal').classList.remove('is-hidden');
   }
   function generateOrViewAiFix(btn) {
     var bugId = btn.getAttribute('data-bug-id') || '';
