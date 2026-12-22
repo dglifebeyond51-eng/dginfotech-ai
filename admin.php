@@ -289,9 +289,16 @@ require_once __DIR__ . '/header.php';
   }
 
   /* Clean Native Sidebar (matches Light & Dark seamlessly, never clips) */
+  main, main > section.dg-admin-root, .dg-adm-shell {
+    overflow: visible !important;
+  }
   .dg-adm-aside {
+    position: -webkit-sticky !important;
     position: sticky !important;
-    top: 16px !important;
+    top: 124px !important;
+    align-self: start !important;
+    max-height: calc(100vh - 144px) !important;
+    overflow-y: auto !important;
     margin: 20px 0 20px 20px !important;
     padding: 16px 12px !important;
     border-radius: 16px !important;
