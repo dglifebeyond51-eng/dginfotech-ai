@@ -835,6 +835,138 @@ require_once __DIR__ . '/header.php';
     background: #f8fafc !important;
   }
 
+
+  /* v2.2.105 — Modern Linear/Stripe Card Polish */
+  .dg-adm-card {
+    border-radius: 14px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -12px rgba(15, 23, 42, 0.08) !important;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  .dg-adm-kpi {
+    border-radius: 14px !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+    font-variant-numeric: tabular-nums !important;
+  }
+  .dg-adm-kpi:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 24px -14px rgba(79, 70, 229, 0.35) !important;
+    border-color: rgba(99, 102, 241, 0.5) !important;
+  }
+  .dg-loc-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
+    gap: 14px !important;
+  }
+  .dg-loc-card {
+    position: relative !important;
+    padding: 16px !important;
+    border: 1px solid var(--adm-border) !important;
+    border-radius: 14px !important;
+    background: var(--adm-surface) !important;
+    text-decoration: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 8px !important;
+    overflow: hidden !important;
+    font-variant-numeric: tabular-nums !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+  }
+  .dg-loc-card::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #10b981;
+    opacity: 0.85;
+  }
+  .dg-loc-card.is-dc::before {
+    background: #f59e0b;
+  }
+  .dg-loc-card:hover {
+    transform: translateY(-2px) !important;
+    border-color: rgba(99, 102, 241, 0.45) !important;
+    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.22) !important;
+  }
+  .dg-loc-top {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 6px !important;
+    font-size: 10px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.05em !important;
+    text-transform: uppercase !important;
+    color: var(--adm-muted) !important;
+  }
+  .dg-loc-dc {
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    background: rgba(245, 158, 11, 0.14) !important;
+    color: #b45309 !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+  }
+  .dg-loc-human {
+    padding: 2px 7px !important;
+    border-radius: 999px !important;
+    background: rgba(16, 185, 129, 0.12) !important;
+    color: #059669 !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+  }
+  .dg-loc-city {
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--adm-text) !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    letter-spacing: -0.01em !important;
+  }
+  .dg-loc-stats {
+    font-size: 12px !important;
+    color: var(--adm-muted) !important;
+    display: flex !important;
+    align-items: baseline !important;
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+  }
+  .dg-loc-stats strong { color: var(--adm-text) !important; font-weight: 700 !important; }
+  .dg-loc-meta {
+    border-top: 1px dashed var(--adm-border) !important;
+    padding-top: 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    font-size: 11px !important;
+    color: var(--adm-muted) !important;
+  }
+  .dg-loc-pill {
+    display: inline-flex !important;
+    align-items: center !important;
+    padding: 2px 7px !important;
+    border-radius: 6px !important;
+    background: var(--adm-hover) !important;
+    font-family: monospace !important;
+    font-size: 10.5px !important;
+    color: #4f46e5 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+  .dg-loc-foot {
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    font-size: 10.5px !important;
+    padding-top: 2px !important;
+  }
+
 </style>
 
 <section class="dg-admin-root">
@@ -1008,7 +1140,7 @@ require_once __DIR__ . '/header.php';
 
           <div class="dg-adm-card">
             <div style="font-size:14px;font-weight:600;margin-bottom:14px;color:var(--adm-text);">Human Visitor Locations</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
+            <div class="dg-loc-grid">
               <?php foreach ($topLocations as $loc):
                 $placeLabel = trim($loc['city_name'] . ($loc['region_name'] !== '' ? ', ' . $loc['region_name'] : ''));
                 $uCount = max(1, (int)$loc['unique_visitors']);
@@ -1024,17 +1156,19 @@ require_once __DIR__ . '/header.php';
                 $qHits  = (int)($loc['query_hits'] ?? 0);
                 $lastSeen = !empty($loc['last_seen_at']) ? date('M j, H:i', strtotime((string)$loc['last_seen_at'])) : '—';
               ?>
-                <a href="/admin?tab=activity&visitor=<?= urlencode((string)$loc['city_name']) ?>" style="padding:14px;border:1px solid var(--adm-border);border-radius:12px;text-decoration:none;display:flex;flex-direction:column;gap:6px;background:var(--adm-bg);">
+                <a href="/admin?tab=activity&visitor=<?= urlencode((string)$loc['city_name']) ?>" class="dg-loc-card <?= $isDc ? 'is-dc' : '' ?>">
                   <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--adm-muted);">
                     <span><?= htmlspecialchars($loc['country_name'], ENT_QUOTES, 'UTF-8') ?></span>
                     <div style="display:flex;align-items:center;gap:6px;">
                       <?php if ($isDc): ?>
-                        <span style="padding:1px 6px;border-radius:999px;background:rgba(245,158,11,0.14);color:#b45309;font-size:9px;font-weight:700;">Cloud/DC</span>
+                        <span class="dg-loc-dc">Cloud/DC</span>
+                      <?php else: ?>
+                        <span class="dg-loc-human">Human</span>
                       <?php endif; ?>
                       <span style="font-family:monospace;"><?= htmlspecialchars($loc['country_code'], ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
                   </div>
-                  <div style="font-size:14px;font-weight:700;color:var(--adm-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($placeLabel, ENT_QUOTES, 'UTF-8') ?></div>
+                  <div class="dg-loc-city"><?= htmlspecialchars($placeLabel, ENT_QUOTES, 'UTF-8') ?></div>
                   <div style="font-size:11px;color:var(--adm-muted);">
                     <strong style="color:var(--adm-text);"><?= number_format((int)$loc['unique_visitors']) ?></strong> unique &bull;
                     <strong><?= number_format($tHits) ?></strong> hits
@@ -1047,7 +1181,7 @@ require_once __DIR__ . '/header.php';
                       </div>
                     <?php endif; ?>
                     <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-                      Page: <span style="font-family:monospace;color:#4f46e5;"><?= htmlspecialchars($topPage, ENT_QUOTES, 'UTF-8') ?></span>
+                      Page: <span class="dg-loc-pill"><?= htmlspecialchars($topPage, ENT_QUOTES, 'UTF-8') ?></span>
                     </div>
                     <div style="display:flex;justify-content:space-between;gap:6px;">
                       <span>Ref: <strong style="color:var(--adm-text);"><?= htmlspecialchars($refHost, ENT_QUOTES, 'UTF-8') ?></strong></span>
