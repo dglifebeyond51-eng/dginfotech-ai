@@ -141,7 +141,7 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
             foreach ($lmDec['models'] as $mObj) {
                 $methods = $mObj['supportedGenerationMethods'] ?? [];
                 $mName = preg_replace('~^models/~', '', (string)($mObj['name'] ?? ''));
-                if ($mName !== '' && in_array('generateContent', $methods, true) && stripos($mName, 'flash') !== false && stripos($mName, 'tts') === false && stripos($mName, 'image') === false) {
+                if ($mName !== '' && in_array('generateContent', $methods, true) && stripos($mName, 'flash') !== false && stripos($mName, 'tts') === false && stripos($mName, 'image') === false && stripos($mName, 'lite') === false) {
                     $discovered[] = $mName;
                 }
             }
@@ -178,7 +178,8 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
         ],
         'generationConfig' => [
             'temperature' => 0.4,
-            'maxOutputTokens' => 1400,
+            'maxOutputTokens' => 2048,
+            'responseMimeType' => 'application/json',
         ],
     ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
 
@@ -221,8 +222,12 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
             $text = substr($text, $start, $end - $start + 1);
         }
         $items = json_decode($text, true);
-        if (is_array($items) && !empty($items)) {
-            return $items;
+        if (is_array($items)) {
+            if (isset($items['products']) && is_array($items['products'])) $items = $items['products'];
+            if (isset($items['suggestions']) && is_array($items['suggestions'])) $items = $items['suggestions'];
+            if (!empty($items) && isset($items[0]['product_name'])) {
+                return $items;
+            }
         }
         $lastErr = "{$model}: Returned non-JSON output.";
     }

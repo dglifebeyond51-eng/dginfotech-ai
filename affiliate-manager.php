@@ -175,7 +175,26 @@ require_once __DIR__ . '/header.php';
 
     document.getElementById('aff-handle-input').value = handle;
     btn.disabled = true;
-    status.textContent = 'Scanning ' + handle + ' videos & asking AI for high-rated affiliate products...';
+    var progStep = 0;
+    var progMsgs = [
+      'Step 1/3: Reading ' + esc(handle) + ' videos & channel niche...',
+      'Step 2/3: Analyzing audience & top-converting product categories...',
+      'Step 3/3: Generating high-rated products & ready-to-use links...'
+    ];
+    var progPcts = [30, 65, 90];
+    function renderProgress() {
+      status.innerHTML =
+        '<div style="display:flex;flex-direction:column;gap:0.45rem;max-width:34rem;">' +
+          '<div style="font-size:0.8rem;font-weight:600;color:var(--dg-text);">' + progMsgs[progStep] + '</div>' +
+          '<div style="width:100%;height:0.45rem;border-radius:999rem;background:var(--dg-border-soft);overflow:hidden;">' +
+            '<div style="height:100%;width:' + progPcts[progStep] + '%;border-radius:999rem;background:linear-gradient(90deg,#4f46e5,#10b981);transition:width 0.6s ease;"></div>' +
+          '</div>' +
+        '</div>';
+    }
+    renderProgress();
+    var progTimer = setInterval(function () {
+      if (progStep < progMsgs.length - 1) { progStep++; renderProgress(); }
+    }, 2400);
     grid.innerHTML = '';
 
     var affCtrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
@@ -190,6 +209,7 @@ require_once __DIR__ . '/header.php';
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (affTimer) clearTimeout(affTimer);
+      if (progTimer) clearInterval(progTimer);
       btn.disabled = false;
       if (!d.ok) {
         status.textContent = d.error || 'Could not auto-discover products.';
@@ -254,6 +274,7 @@ require_once __DIR__ . '/header.php';
     })
     .catch(function () {
       if (affTimer) clearTimeout(affTimer);
+      if (progTimer) clearInterval(progTimer);
       btn.disabled = false;
       status.textContent = 'Request timed out. Please try again.';
     });
