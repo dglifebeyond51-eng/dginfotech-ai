@@ -23,6 +23,9 @@ RewriteRule ^directory/page/([0-9]+)/?$ directory.php?page=$1 [L,QSA]
 RewriteRule ^compare/?$ compare.php [L,QSA]
 RewriteRule ^compare/([^/]+)/?$ compare.php?pair=$1 [L,QSA]
 
+# Programmatic SEO: /youtube-rpm/{country} or /youtube-rpm/{country}/{niche}
+RewriteRule ^youtube-rpm/([a-z0-9\-/]+)/?$ seo-landing.php?slug=$1 [L,QSA]
+
 # Clean shareable channel audit URLs: /channel/@handle or /channel/UCxxxxxxxx
 RewriteRule ^channel/([^/]+)/?$ /index.php?q=$1 [L,QSA]
 

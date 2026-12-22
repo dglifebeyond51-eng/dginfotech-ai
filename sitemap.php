@@ -62,6 +62,7 @@ if (is_dir($cacheDir)) {
     }
 }
 
+$seoPages = [];
 try {
     $pdo = getDB();
     $rows = $pdo->query("
@@ -82,6 +83,12 @@ try {
             $registerChannel($m[1], $d);
         }
     }
+
+    $seoPages = $pdo->query("
+        SELECT slug, DATE(updated_at) AS last_mod
+        FROM seo_pages
+        ORDER BY id ASC
+    ")->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {}
 
 $comparePairs = [
@@ -100,6 +107,17 @@ foreach ($staticPages as $p) {
     echo "    <lastmod>{$p['lastmod']}</lastmod>\n";
     echo "    <changefreq>{$p['changefreq']}</changefreq>\n";
     echo "    <priority>{$p['priority']}</priority>\n";
+    echo "  </url>\n";
+}
+
+foreach ($seoPages as $sp) {
+    $loc = htmlspecialchars($baseUrl . '/youtube-rpm/' . $sp['slug'], ENT_QUOTES, 'UTF-8');
+    $mod = !empty($sp['last_mod']) ? $sp['last_mod'] : $today;
+    echo "  <url>\n";
+    echo "    <loc>{$loc}</loc>\n";
+    echo "    <lastmod>{$mod}</lastmod>\n";
+    echo "    <changefreq>weekly</changefreq>\n";
+    echo "    <priority>0.8</priority>\n";
     echo "  </url>\n";
 }
 

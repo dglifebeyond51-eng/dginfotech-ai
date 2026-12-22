@@ -1600,7 +1600,7 @@ async function runAdminHealthCheck(btn) {
       'activity-logger.php','track.php','sitemap.php','domain-check.php',
       'header.php','footer.php','faq-section.php','seo-channel-meta.php',
       'admin.php','admin-subscriptions.php','admin-leads.php','logout.php',
-      'setup-admin.php','webhook.php','error-tracker.php','domain-api.php'
+      'setup-admin.php','webhook.php','error-tracker.php','domain-api.php','seo-landing.php','seed-seo-pages.php'
     ];
     $dynRoutes = ['/'];
     foreach (glob(__DIR__ . '/*.php') ?: [] as $f) {
