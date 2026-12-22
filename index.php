@@ -519,6 +519,9 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
 </script>
 
 
+
+
+
 <script>
 (function () {
   var wrap = document.getElementById('dg-hc-cards');
@@ -529,8 +532,110 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function renderInstantFallback(mode) {
+    if (mode === 'geo') {
+      return [
+        { handle: 'dginfotech.ai', score: 94, tags: ['SSL ✓', 'Schema ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=dginfotech.ai', href: '/geo-audit?url=dginfotech.ai' },
+        { handle: 'youtube.com', score: 91, tags: ['AI Ready', 'Fast ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=youtube.com', href: '/geo-audit?url=youtube.com' },
+        { handle: 'github.com', score: 89, tags: ['SSL ✓', 'OG Tags ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=github.com', href: '/geo-audit?url=github.com' },
+        { handle: 'openai.com', score: 87, tags: ['Schema ✓', 'Sitemap ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=openai.com', href: '/geo-audit?url=openai.com' },
+        { handle: 'stripe.com', score: 96, tags: ['SSL ✓', 'Robots ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=stripe.com', href: '/geo-audit?url=stripe.com' }
+      ];
+    }
+    if (mode === 'instagram') {
+      return [
+        { handle: '@natgeo', subsFmt: '280M followers', er: '2.8% ER', href: '/instagram/@natgeo' },
+        { handle: '@instagram', subsFmt: '670M followers', er: '1.9% ER', href: '/instagram/@instagram' },
+        { handle: '@virat.kohli', subsFmt: '270M followers', er: '4.4% ER', href: '/instagram/@virat.kohli' },
+        { handle: '@mrbeast', subsFmt: '60M followers', er: '5.1% ER', href: '/instagram/@mrbeast' },
+        { handle: '@nike', subsFmt: '300M followers', er: '1.6% ER', href: '/instagram/@nike' }
+      ];
+    }
+    return [
+      { handle: '@dgbhaktideep', subsFmt: 'Bhakti & Stories', badge: 'BD', href: '/?q=%40dgbhaktideep' },
+      { handle: '@TSeries', subsFmt: '285M subscribers', badge: 'TS', href: '/?q=%40TSeries' },
+      { handle: '@dhruvrathee', subsFmt: '27M subscribers', badge: 'DR', href: '/?q=%40dhruvrathee' },
+      { handle: '@MrBeast', subsFmt: '340M subscribers', badge: 'MB', href: '/?q=%40MrBeast' },
+      { handle: '@MarquesBrownlee', subsFmt: '19M subscribers', badge: 'MK', href: '/?q=%40MarquesBrownlee' }
+    ];
+  }
+
+  function paintCards(mode, items) {
+    wrap.innerHTML = items.slice(0, 5).map(function (c, i) {
+      var safeH = escHtml(c.handle || '');
+      var safeS = escHtml(c.subsFmt || '');
+      var href = c.href || ('/?q=' + encodeURIComponent(c.handle || ''));
+
+      if (mode === 'geo') {
+        var tags = (c.tags || ['SSL ✓', 'AI Ready']).map(function (t) {
+          return '<span class="dg-hc-tag">' + escHtml(t) + '</span>';
+        }).join('');
+        return (
+          '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="GEO Audit ' + safeH + '">' +
+            '<div class="dg-hc-mini-geo">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">' +
+                '<div style="display:flex;align-items:center;gap:0.4rem;min-width:0;">' +
+                  '<img src="' + escHtml(c.avatar || '') + '" alt="" style="width:1.35rem;height:1.35rem;border-radius:0.35rem;flex-shrink:0;" loading="lazy">' +
+                  '<span class="dg-hc-handle">' + safeH + '</span>' +
+                '</div>' +
+                '<div class="dg-hc-score-ring">' + (c.score || 85) + '</div>' +
+              '</div>' +
+              '<div class="dg-hc-tag-row">' + tags + '</div>' +
+            '</div>' +
+          '</a>'
+        );
+      }
+
+      if (mode === 'instagram') {
+        var av = c.avatar
+          ? '<img src="' + escHtml(c.avatar) + '" alt="' + safeH + '" style="width:100%;height:100%;object-fit:cover;" loading="lazy">'
+          : escHtml((c.handle || 'IG').replace('@', '').slice(0, 2).toUpperCase());
+        return (
+          '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Analyze ' + safeH + '">' +
+            '<div class="dg-hc-mini-ig">' +
+              '<div style="display:flex;align-items:center;gap:0.5rem;min-width:0;">' +
+                '<div class="dg-hc-ig-ring"><div class="dg-hc-ig-inner">' + av + '</div></div>' +
+                '<div style="min-width:0;">' +
+                  '<div class="dg-hc-handle">' + safeH + '</div>' +
+                  '<div class="dg-hc-subs">' + safeS + '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.35rem;">' +
+                '<span class="dg-hc-er-pill">' + escHtml(c.er || '3.2% ER') + '</span>' +
+                '<span style="font-size:0.62rem;font-weight:700;color:var(--dg-text-muted);">Audit &rarr;</span>' +
+              '</div>' +
+            '</div>' +
+          '</a>'
+        );
+      }
+
+      var thumbHtml = c.thumb
+        ? '<img class="dg-hc-thumb" src="' + escHtml(c.thumb) + '" alt="' + safeH + '" loading="lazy">'
+        : '<div class="dg-hc-thumb" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e1b4b,#dc2626);color:#fff;font-weight:900;font-size:1.25rem;letter-spacing:0.04em;">' + escHtml(c.badge || 'YT') + '</div>';
+      var avatarHtml = c.avatar
+        ? '<img class="dg-hc-avatar" src="' + escHtml(c.avatar) + '" alt="' + safeH + '" loading="lazy">'
+        : '<div class="dg-hc-avatar" style="display:flex;align-items:center;justify-content:center;background:#dc2626;color:#fff;font-size:0.62rem;font-weight:800;">' + escHtml(c.badge || 'YT') + '</div>';
+      return (
+        '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Audit ' + safeH + '">' +
+          thumbHtml +
+          '<div class="dg-hc-pill">' +
+            avatarHtml +
+            '<div style="min-width:0;">' +
+              '<div class="dg-hc-handle">' + safeH + '</div>' +
+              '<div class="dg-hc-subs">' + safeS + '</div>' +
+            '</div>' +
+          '</div>' +
+        '</a>'
+      );
+    }).join('');
+  }
+
+  var activeReq = 0;
   function loadHeroCollage(mode) {
-    mode = mode || 'geo';
+    mode = (mode === 'yt') ? 'youtube' : (mode === 'ig' ? 'instagram' : (mode || 'geo'));
+    activeReq++;
+    var reqId = activeReq;
+
     if (centerBadge) {
       centerBadge.style.background =
         mode === 'geo' ? 'linear-gradient(135deg,#4f46e5,#6d28d9)' :
@@ -539,89 +644,22 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
       centerBadge.textContent = mode === 'geo' ? 'AI' : (mode === 'instagram' ? 'IG' : 'DG');
     }
 
-    fetch('/api.php?action=hero_creators&mode=' + encodeURIComponent(mode))
+    // 1) Switch cards IMMEDIATELY so there's zero lag or stale mode
+    paintCards(mode, renderInstantFallback(mode));
+
+    // 2) Then hydrate with live data from api.php (cache-busted)
+    fetch('/api.php?action=hero_creators&mode=' + encodeURIComponent(mode) + '&_t=' + Date.now())
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (!d || !d.ok || !Array.isArray(d.creators) || !d.creators.length) return;
-        wrap.innerHTML = d.creators.slice(0, 5).map(function (c, i) {
-          var safeH = escHtml(c.handle || '');
-          var safeT = escHtml(c.title || c.handle || '');
-          var safeS = escHtml(c.subsFmt || '');
-          var href = c.href || ('/?q=' + encodeURIComponent(c.handle || ''));
-
-          if (mode === 'geo') {
-            var tags = (c.tags || ['SSL ✓', 'AI Ready']).map(function (t) {
-              return '<span class="dg-hc-tag">' + escHtml(t) + '</span>';
-            }).join('');
-            return (
-              '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="GEO Audit ' + safeH + '">' +
-                '<div class="dg-hc-mini-geo">' +
-                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">' +
-                    '<div style="display:flex;align-items:center;gap:0.4rem;min-width:0;">' +
-                      '<img src="' + escHtml(c.avatar) + '" alt="" style="width:1.35rem;height:1.35rem;border-radius:0.35rem;flex-shrink:0;" loading="lazy">' +
-                      '<span class="dg-hc-handle">' + safeH + '</span>' +
-                    '</div>' +
-                    '<div class="dg-hc-score-ring">' + (c.score || 85) + '</div>' +
-                  '</div>' +
-                  '<div class="dg-hc-tag-row">' + tags + '</div>' +
-                '</div>' +
-              '</a>'
-            );
-          }
-
-          if (mode === 'instagram') {
-            var av = c.avatar
-              ? '<img src="' + escHtml(c.avatar) + '" alt="' + safeH + '" style="width:100%;height:100%;object-fit:cover;" loading="lazy">'
-              : escHtml((c.handle || 'IG').replace('@', '').slice(0, 2).toUpperCase());
-            return (
-              '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Analyze ' + safeH + '">' +
-                '<div class="dg-hc-mini-ig">' +
-                  '<div style="display:flex;align-items:center;gap:0.5rem;min-width:0;">' +
-                    '<div class="dg-hc-ig-ring"><div class="dg-hc-ig-inner">' + av + '</div></div>' +
-                    '<div style="min-width:0;">' +
-                      '<div class="dg-hc-handle">' + safeH + '</div>' +
-                      '<div class="dg-hc-subs">' + safeS + '</div>' +
-                    '</div>' +
-                  '</div>' +
-                  '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.35rem;">' +
-                    '<span class="dg-hc-er-pill">' + escHtml(c.er || '3.2% ER') + '</span>' +
-                    '<span style="font-size:0.62rem;font-weight:700;color:var(--dg-text-muted);">Audit &rarr;</span>' +
-                  '</div>' +
-                '</div>' +
-              '</a>'
-            );
-          }
-
-          // YouTube rich thumbnail cards (with clean monogram fallback)
-          var hasThumb = !!c.thumb;
-          var thumbHtml = hasThumb
-            ? '<img class="dg-hc-thumb" src="' + escHtml(c.thumb) + '" alt="' + safeH + '" loading="lazy">'
-            : '<div class="dg-hc-thumb" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e1b4b,#dc2626);color:#fff;font-weight:900;font-size:1.25rem;letter-spacing:0.04em;">' + escHtml(c.badge || 'YT') + '</div>';
-          var avatarHtml = c.avatar
-            ? '<img class="dg-hc-avatar" src="' + escHtml(c.avatar) + '" alt="' + safeH + '" loading="lazy">'
-            : '<div class="dg-hc-avatar" style="display:flex;align-items:center;justify-content:center;background:#dc2626;color:#fff;font-size:0.62rem;font-weight:800;">' + escHtml(c.badge || 'YT') + '</div>';
-          return (
-            '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Audit ' + safeT + '">' +
-              thumbHtml +
-              '<div class="dg-hc-pill">' +
-                avatarHtml +
-                '<div style="min-width:0;">' +
-                  '<div class="dg-hc-handle">' + safeH + '</div>' +
-                  '<div class="dg-hc-subs">' + safeS + '</div>' +
-                '</div>' +
-              '</div>' +
-            '</a>'
-          );
-        }).join('');
+        if (reqId !== activeReq) return;
+        if (d && d.ok && Array.isArray(d.creators) && d.creators.length) {
+          paintCards(mode, d.creators);
+        }
       })
       .catch(function () {});
   }
 
   window.dgLoadHeroCollage = loadHeroCollage;
-  var initialMode = (document.getElementById('cmd-tab-yt') && document.getElementById('cmd-tab-yt').classList.contains('is-active-yt')) ? 'youtube'
-                  : (document.getElementById('cmd-tab-ig') && document.getElementById('cmd-tab-ig').classList.contains('is-active-ig')) ? 'instagram'
-                  : 'geo';
-  loadHeroCollage(initialMode);
 
   var tGeo = document.getElementById('cmd-tab-geo');
   var tYt  = document.getElementById('cmd-tab-yt');
@@ -629,6 +667,11 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   if (tGeo) tGeo.addEventListener('click', function () { loadHeroCollage('geo'); });
   if (tYt)  tYt.addEventListener('click', function () { loadHeroCollage('youtube'); });
   if (tIg)  tIg.addEventListener('click', function () { loadHeroCollage('instagram'); });
+
+  var initMode = (tYt && tYt.classList.contains('is-active-yt')) ? 'youtube'
+               : (tIg && tIg.classList.contains('is-active-ig')) ? 'instagram'
+               : 'geo';
+  loadHeroCollage(initMode);
 })();
 </script>
 
