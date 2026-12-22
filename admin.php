@@ -1372,10 +1372,19 @@ async function runAdminHealthCheck(btn) {
       aside.style.removeProperty('top');
       return;
     }
-    var header = document.querySelector('header');
-    var headerBottom = header ? Math.max(0, Math.round(header.getBoundingClientRect().bottom)) : 0;
+    var candidates = document.querySelectorAll('header, nav, .dg-site-header, .dg-navbar');
+    var maxBottom = 0;
+    candidates.forEach(function (el) {
+      var st = window.getComputedStyle(el);
+      if (st.position === 'fixed' || st.position === 'sticky' || el.tagName === 'HEADER') {
+        var b = Math.round(el.getBoundingClientRect().bottom);
+        if (b > maxBottom && b < window.innerHeight * 0.45) {
+          maxBottom = b;
+        }
+      }
+    });
     var rootTop = Math.max(0, Math.round(root.getBoundingClientRect().top));
-    var finalTop = Math.max(headerBottom, rootTop);
+    var finalTop = Math.max(maxBottom, rootTop);
     aside.style.setProperty('top', finalTop + 'px', 'important');
   }
   if (document.readyState === 'loading') {
@@ -1387,8 +1396,9 @@ async function runAdminHealthCheck(btn) {
   window.addEventListener('resize', syncAdminSidebarTop, { passive: true });
   window.addEventListener('scroll', syncAdminSidebarTop, { passive: true });
   if (typeof ResizeObserver !== 'undefined') {
-    var h = document.querySelector('header');
-    if (h) new ResizeObserver(syncAdminSidebarTop).observe(h);
+    document.querySelectorAll('header, nav').forEach(function (el) {
+      new ResizeObserver(syncAdminSidebarTop).observe(el);
+    });
   }
 })();
 </script>
