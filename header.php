@@ -638,7 +638,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
 
   <div id="google_translate_element" aria-hidden="true"></div>
 
-  <header class="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
+  <header class="sticky top-0 z-50 w-full border-b border-slate-800/80 bg-[#090d16]/95 backdrop-blur-md">
     <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-3">
       <a href="/" class="notranslate flex items-center gap-2.5 sm:gap-3 shrink-0 group" aria-label="dginfotech.ai Home">
         <span class="dg-brand-badge relative w-8 h-8 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/25 ring-1 ring-white/15 group-hover:scale-105 transition-all duration-200">

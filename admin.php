@@ -1,4 +1,3 @@
-<div style="margin:0 0 8px 0;"><a href="/admin-preview.php?mode=client" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:7px 10px;border-radius:10px;background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;font-size:12px;font-weight:700;text-decoration:none;">View as Client &rarr;</a></div>
 <?php
 // admin.php — Refined Dodo/Stripe-Style Split Admin AI Command Center
 require_once __DIR__ . '/activity-logger.php';
@@ -484,7 +483,7 @@ require_once __DIR__ . '/header.php';
       flex-direction: column !important;
       justify-content: space-between !important;
       overflow: hidden !important;
-      z-index: 40 !important;
+      z-index: 30 !important;
     }
     .dg-adm-content {
       width: 100% !important;
@@ -1366,24 +1365,25 @@ async function runAdminHealthCheck(btn) {
 (function () {
   function syncAdminSidebarTop() {
     var aside = document.querySelector('.dg-adm-aside');
-    var content = document.querySelector('.dg-adm-content');
     if (!aside) return;
     if (window.innerWidth < 960) {
       aside.style.removeProperty('top');
       return;
     }
-    var ref = content || document.querySelector('.dg-admin-root');
-    var topPx = ref ? Math.max(0, Math.round(ref.getBoundingClientRect().top)) : 0;
+    var h = document.querySelector('header');
+    var topPx = h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
     aside.style.setProperty('top', topPx + 'px', 'important');
   }
   syncAdminSidebarTop();
   requestAnimationFrame(syncAdminSidebarTop);
-  setTimeout(syncAdminSidebarTop, 100);
-  setTimeout(syncAdminSidebarTop, 300);
   document.addEventListener('DOMContentLoaded', syncAdminSidebarTop);
   window.addEventListener('load', syncAdminSidebarTop);
   window.addEventListener('resize', syncAdminSidebarTop, { passive: true });
   window.addEventListener('scroll', syncAdminSidebarTop, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    var hdr = document.querySelector('header');
+    if (hdr) new ResizeObserver(syncAdminSidebarTop).observe(hdr);
+  }
 })();
 </script>
 <?php require_once __DIR__ . '/footer.php'; ?>
