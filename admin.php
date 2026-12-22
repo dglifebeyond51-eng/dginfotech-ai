@@ -470,7 +470,7 @@ require_once __DIR__ . '/header.php';
     }
     .dg-adm-aside {
       position: fixed !important;
-      top: 112px !important;
+      top: var(--adm-header-h) !important;
       left: 0 !important;
       bottom: 0 !important;
       width: 248px !important;
@@ -1364,4 +1364,28 @@ async function runAdminHealthCheck(btn) {
 }
 </script>
 
+<script>
+(function () {
+  function syncAdminSidebarTop() {
+    var root = document.querySelector('.dg-admin-root');
+    if (!root) return;
+    var rect = root.getBoundingClientRect();
+    var topPx = Math.max(0, Math.round(rect.top));
+    document.documentElement.style.setProperty('--adm-header-h', topPx + 'px');
+  }
+  syncAdminSidebarTop();
+  window.addEventListener('resize', syncAdminSidebarTop, { passive: true });
+  window.addEventListener('scroll', syncAdminSidebarTop, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    var header = document.querySelector('header');
+    if (header) {
+      new ResizeObserver(syncAdminSidebarTop).observe(header);
+    }
+    var banner = document.querySelector('.dg-admin-root');
+    if (banner && banner.parentElement) {
+      new ResizeObserver(syncAdminSidebarTop).observe(banner.parentElement);
+    }
+  }
+})();
+</script>
 <?php require_once __DIR__ . '/footer.php'; ?>
