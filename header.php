@@ -672,7 +672,7 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         </button>
 
         <?php if ($user): ?>
-          <?php if ($isAdmin): ?>
+          <?php if ($isAdmin && empty($_SESSION['dg_preview_client'])): ?>
             <a href="/admin" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold whitespace-nowrap shadow-sm transition">Admin</a>
           <?php else: ?>
             <a href="/dashboard" class="px-3 py-1.5 sm:px-3.5 sm:py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-semibold transition max-w-[90px] sm:max-w-none truncate"><?= htmlspecialchars($user['full_name'], ENT_QUOTES, 'UTF-8') ?></a>

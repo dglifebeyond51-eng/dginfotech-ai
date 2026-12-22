@@ -79,7 +79,7 @@ require_once __DIR__ . '/header.php';
         <p class="text-xs sm:text-sm text-slate-400 mt-1"><?= htmlspecialchars($dgIsClientPreview ? 'client@example.com' : $user['email'], ENT_QUOTES, 'UTF-8') ?></p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
-        <?php if (($user['role'] ?? 'user') === 'admin'): ?>
+        <?php if (($user['role'] ?? 'user') === 'admin' && !$dgIsClientPreview): ?>
           <a href="/admin" class="px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-semibold transition">
             Admin Panel
           </a>
