@@ -1145,6 +1145,49 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
         } catch (e) {}
       }
 
+          // v2.2.124: Detect oversized inline icons in tables/buttons, stacked .dg-act-group, and header/sidebar overlap
+          document.querySelectorAll('table svg, .dg-icon-btn svg').forEach(function (svg) {
+            var sr = svg.getBoundingClientRect();
+            if (sr.width > 48 || sr.height > 48) {
+              sendBugReport({
+                type: 'oversized_svg',
+                severity: 'medium',
+                message: 'Oversized icon SVG (' + Math.round(sr.width) + 'x' + Math.round(sr.height) + 'px)',
+                selector: svg.closest('a,button') ? 'table_action_icon' : 'table_svg'
+              });
+            }
+          });
+          document.querySelectorAll('.dg-act-group').forEach(function (grp) {
+            var items = grp.querySelectorAll('button, a');
+            if (items.length >= 2) {
+              var a = items[0].getBoundingClientRect();
+              var b = items[1].getBoundingClientRect();
+              if (Math.abs(a.top - b.top) > 12 && Math.abs(a.left - b.left) < 12) {
+                sendBugReport({
+                  type: 'stacked_action_buttons',
+                  severity: 'medium',
+                  message: 'Action buttons stacked vertically inside .dg-act-group',
+                  selector: '.dg-act-group'
+                });
+              }
+            }
+          });
+          var dgHdr = document.querySelector('header');
+          var dgAside = document.querySelector('.dg-adm-aside');
+          if (dgHdr && dgAside) {
+            var hr = dgHdr.getBoundingClientRect();
+            var ar = dgAside.getBoundingClientRect();
+            var pt = parseFloat(window.getComputedStyle(dgAside).paddingTop || '0');
+            if (ar.top < hr.bottom - 2 && pt < hr.height - 2) {
+              sendBugReport({
+                type: 'sidebar_header_overlap',
+                severity: 'high',
+                message: 'Admin sidebar overlaps top header (asideTop=' + Math.round(ar.top) + ', headerBottom=' + Math.round(hr.bottom) + ')',
+                selector: '.dg-adm-aside'
+              });
+            }
+          }
+
       window.addEventListener('load', function () {
         setTimeout(scanDisplayBugs, 1200);
         setTimeout(scanDisplayBugs, 3500);
