@@ -133,11 +133,124 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     justify-content: center;
     flex-shrink: 0;
   }
+
+  /* v2.2.165: 2-Column Hero + Dynamic Geo-Matched Creator Collage */
+  .dg-hero-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2.5rem);
+    text-align: left;
+  }
+  .dg-hero-split .dg-hero-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(0.65rem, 1.4vw, 0.95rem);
+  }
+  .dg-hero-split .dg-cmd-tabs { justify-content: flex-start; }
+  .dg-hero-collage {
+    position: relative;
+    min-height: clamp(19rem, 30vw, 25rem);
+    width: 100%;
+    border-radius: 1.25rem;
+    background-image:
+      linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+    background-size: 3rem 3rem;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dg-hc-center-badge {
+    position: absolute;
+    z-index: 30;
+    width: clamp(3.4rem, 4.6vw, 4.4rem);
+    height: clamp(3.4rem, 4.6vw, 4.4rem);
+    border-radius: 999rem;
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    color: #fff;
+    font-weight: 900;
+    font-size: clamp(1.05rem, 1.4vw, 1.35rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 12px 28px -6px rgba(79, 70, 229, 0.55);
+    border: 3px solid var(--dg-surface, #fff);
+  }
+  .dg-hc-cards {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    min-height: clamp(19rem, 30vw, 25rem);
+  }
+  .dg-hc-card {
+    position: absolute;
+    width: clamp(7rem, 31%, 10.75rem);
+    text-decoration: none;
+    transition: transform 0.2s ease;
+  }
+  .dg-hc-card:hover { transform: translateY(-0.25rem) scale(1.04); z-index: 40; }
+  .dg-hc-thumb {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 0.85rem;
+    display: block;
+    box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.35);
+    border: 2px solid var(--dg-surface, #fff);
+  }
+  .dg-hc-pill {
+    position: relative;
+    margin: -1.1rem 0 0 -0.45rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.6rem 0.3rem 0.35rem;
+    border-radius: 0.65rem;
+    background: var(--dg-surface, #ffffff);
+    border: 1px solid var(--dg-border, #e2e8f0);
+    box-shadow: 0 8px 18px -6px rgba(15, 23, 42, 0.2);
+    max-width: 11.5rem;
+  }
+  .dg-hc-avatar {
+    width: 1.6rem;
+    height: 1.6rem;
+    border-radius: 999rem;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+  .dg-hc-handle {
+    font-size: 0.7rem;
+    font-weight: 800;
+    color: var(--dg-text, #0f172a);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dg-hc-subs {
+    font-size: 0.62rem;
+    color: var(--dg-text-muted, #64748b);
+    white-space: nowrap;
+  }
+  .dg-hc-pos-0 { top: 7%;    left: 10%;  z-index: 12; }
+  .dg-hc-pos-1 { top: 3%;    right: 5%;  z-index: 11; }
+  .dg-hc-pos-2 { bottom: 16%; left: 2%;  z-index: 13; }
+  .dg-hc-pos-3 { bottom: 3%; left: 33%;  z-index: 14; }
+  .dg-hc-pos-4 { bottom: 14%; right: 3%; z-index: 12; }
+  @media (max-width: 900px) {
+    .dg-hero-split { grid-template-columns: 1fr; text-align: center; }
+    .dg-hero-split .dg-hero-left { align-items: center; }
+    .dg-hero-split .dg-cmd-tabs { justify-content: center; }
+  }
+
 </style>
 
 <section class="dg-home-wrap">
   <!-- SINGLE, FOCUSED HERO -->
-  <div class="dg-hero-focus dg-fade-up">
+  <div class="dg-hero-focus dg-hero-split dg-fade-up">
+    <div class="dg-hero-left">
     <h1 class="dg-hero-h1">
       Audit Any Website or Channel <span class="dg-grad-text">in 60 Seconds.</span>
     </h1>
@@ -170,6 +283,11 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     </div>
 
     <div id="api-status-banner" style="font-size:0.78rem;color:var(--dg-text-subtle);"></div>
+    </div>
+    <div id="dg-hero-collage" class="dg-hero-collage" aria-label="Featured creators in your region">
+      <div class="dg-hc-center-badge" aria-hidden="true">DG</div>
+      <div class="dg-hc-cards" id="dg-hc-cards"></div>
+    </div>
   </div>
 
   <!-- Live YouTube Results Container -->
@@ -311,6 +429,36 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
       }, true);
     }
   })();
+</script>
+
+
+<script>
+(function () {
+  var wrap = document.getElementById('dg-hc-cards');
+  if (!wrap) return;
+  fetch('/api.php?action=hero_creators')
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (!d || !d.ok || !Array.isArray(d.creators) || !d.creators.length) return;
+      wrap.innerHTML = d.creators.slice(0, 5).map(function (c, i) {
+        var safeH = String(c.handle || '').replace(/"/g, '&quot;');
+        var safeS = String(c.subsFmt || '').replace(/"/g, '&quot;');
+        return (
+          '<a href="/?q=' + encodeURIComponent(c.handle) + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Audit ' + safeH + '">' +
+            '<img class="dg-hc-thumb" src="' + String(c.thumb || c.avatar) + '" alt="' + safeH + '" loading="lazy">' +
+            '<div class="dg-hc-pill">' +
+              '<img class="dg-hc-avatar" src="' + String(c.avatar) + '" alt="' + safeH + '" loading="lazy">' +
+              '<div style="min-width:0;">' +
+                '<div class="dg-hc-handle">' + safeH + '</div>' +
+                '<div class="dg-hc-subs">' + safeS + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</a>'
+        );
+      }).join('');
+    })
+    .catch(function () {});
+})();
 </script>
 
 <?php require_once __DIR__ . '/footer.php'; ?>

@@ -830,6 +830,76 @@ if (!is_dir($cacheDir)) {
     @mkdir($cacheDir, 0755, true);
 }
 
+
+if ($requestedAction === 'hero_creators') {
+    $countryCode = strtoupper(trim((string)($_GET['country'] ?? '')));
+    if ($countryCode === '' && function_exists('resolveIpGeolocation') && function_exists('getClientIpAddress') && $pdo) {
+        $geo = resolveIpGeolocation($pdo, getClientIpAddress(), true);
+        $countryCode = strtoupper(trim((string)($geo['country_code'] ?? '')));
+    }
+
+    $heroCacheFile = $cacheDir . '/hero_creators_' . ($countryCode ?: 'GLOBAL') . '.json';
+    if (file_exists($heroCacheFile) && (time() - filemtime($heroCacheFile)) < 21600) {
+        $cached = json_decode((string)@file_get_contents($heroCacheFile), true);
+        if (is_array($cached) && !empty($cached['creators'])) {
+            jsonOut($cached, 200);
+        }
+    }
+
+    $regional = [];
+    $global = [];
+    $seen = [];
+
+    foreach (glob($cacheDir . '/yt_audit_*.json') ?: [] as $file) {
+        $data = json_decode((string)@file_get_contents($file), true);
+        if (!is_array($data) || empty($data['ok']) || empty($data['channel']['handle'])) continue;
+        $ch = $data['channel'];
+        $hdl = strtolower(trim((string)$ch['handle']));
+        if (isset($seen[$hdl]) || empty($ch['avatar'])) continue;
+        $seen[$hdl] = true;
+
+        $vids = $data['videos'] ?? [];
+        $thumb = !empty($vids[0]['thumbnail']) ? (string)$vids[0]['thumbnail'] : (string)$ch['avatar'];
+        $subs = (int)($ch['subscribers'] ?? 0);
+
+        $item = [
+            'handle'   => (string)$ch['handle'],
+            'title'    => (string)($ch['title'] ?? $ch['handle']),
+            'avatar'   => (string)$ch['avatar'],
+            'thumb'    => $thumb,
+            'subs'     => $subs,
+            'subsFmt'  => fmtCompactYtStat($subs) . ' subscribers',
+            'country'  => strtoupper(trim((string)($ch['country'] ?? 'GLOBAL'))),
+        ];
+
+        $global[] = $item;
+        if ($countryCode !== '' && $item['country'] === $countryCode) {
+            $regional[] = $item;
+        }
+    }
+
+    usort($regional, static fn($a, $b) => $b['subs'] <=> $a['subs']);
+    usort($global, static fn($a, $b) => $b['subs'] <=> $a['subs']);
+
+    $picked = array_slice($regional, 0, 5);
+    $pickedHandles = array_column($picked, 'handle');
+    foreach ($global as $g) {
+        if (count($picked) >= 5) break;
+        if (!in_array($g['handle'], $pickedHandles, true)) {
+            $picked[] = $g;
+            $pickedHandles[] = $g['handle'];
+        }
+    }
+
+    $payload = [
+        'ok'       => true,
+        'country'  => $countryCode ?: 'GLOBAL',
+        'creators' => $picked,
+    ];
+    @file_put_contents($heroCacheFile, json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+    jsonOut($payload, 200);
+}
+
 if ($requestedAction === 'top_ai_channels') {
     if ($apiKey === '' or strpos($apiKey, 'REPLACE_WITH') !== false or strpos($apiKey, 'PASTE_YOUR') !== false) {
         jsonOut(['ok' => false, 'error' => 'YouTube API key is not configured in config.php.'], 500);
