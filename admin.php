@@ -815,8 +815,7 @@ require_once __DIR__ . '/header.php';
     outline: 0 !important;
     scrollbar-width: none !important;
     -ms-overflow-style: none !important;
-    background: #ffffff !important;
-  }
+    }
   .dg-adm-sidebar::-webkit-scrollbar,
   aside.dg-adm-sidebar::-webkit-scrollbar,
   .dg-adm-shell > aside::-webkit-scrollbar {
@@ -1057,6 +1056,187 @@ require_once __DIR__ . '/header.php';
     font-size: 11px !important;
     padding-top: 2px !important;
     color: var(--adm-muted) !important;
+  }
+
+
+  /* v2.2.107 — Modern Executive Admin Command Center (Stripe/Linear/Vercel Grade) */
+  @media (min-width: 960px) {
+    .dg-adm-shell {
+      display: grid !important;
+      grid-template-columns: 260px minmax(0, 1fr) !important;
+      min-height: calc(100vh - 110px) !important;
+      align-items: stretch !important;
+      background: #f4f6fb !important;
+    }
+    html:not(.light):not(.light-theme):not([data-theme="light"]) .dg-adm-shell {
+      background: #070b14 !important;
+    }
+    .dg-adm-aside {
+      position: sticky !important;
+      top: 0 !important;
+      left: auto !important;
+      width: 260px !important;
+      height: auto !important;
+      min-height: calc(100vh - 110px) !important;
+      max-height: 100vh !important;
+      overflow-y: auto !important;
+      z-index: 20 !important;
+      padding: 20px 14px !important;
+      background: linear-gradient(180deg, #0f172a 0%, #0b1120 100%) !important;
+      border-right: 1px solid rgba(148, 163, 184, 0.12) !important;
+      box-shadow: 4px 0 24px -12px rgba(2, 6, 23, 0.35) !important;
+    }
+    .dg-adm-content {
+      margin-left: 0 !important;
+      width: 100% !important;
+      min-width: 0 !important;
+    }
+    #dg-global-footer {
+      margin-left: 0 !important;
+      width: 100% !important;
+      position: relative !important;
+      z-index: 30 !important;
+    }
+  }
+
+  /* Modern Dark Sidebar Typography & Active Pills */
+  .dg-adm-brand {
+    padding: 4px 8px 16px !important;
+    margin-bottom: 6px !important;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14) !important;
+  }
+  .dg-adm-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%) !important;
+    color: #ffffff !important;
+    font-size: 12px !important;
+    font-weight: 800 !important;
+    box-shadow: 0 6px 14px -4px rgba(99, 102, 241, 0.55) !important;
+  }
+  .dg-adm-brand div[style*="color:var(--adm-text)"] {
+    color: #f8fafc !important;
+    font-size: 13.5px !important;
+  }
+  .dg-adm-brand div[style*="color:var(--adm-muted)"] {
+    color: #94a3b8 !important;
+    font-size: 11px !important;
+  }
+  .dg-adm-group-label {
+    color: #64748b !important;
+    font-size: 10px !important;
+    font-weight: 800 !important;
+    letter-spacing: 0.1em !important;
+    padding: 16px 10px 6px !important;
+  }
+  .dg-adm-link {
+    color: #cbd5e1 !important;
+    font-size: 13px !important;
+    font-weight: 500 !important;
+    padding: 9px 11px !important;
+    border-radius: 10px !important;
+    margin-bottom: 2px !important;
+    white-space: nowrap !important;
+    transition: all 0.16s ease !important;
+  }
+  .dg-adm-link-left {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+  }
+  .dg-adm-link svg {
+    width: 16px !important;
+    height: 16px !important;
+    opacity: 0.72 !important;
+  }
+  .dg-adm-link:hover {
+    background: rgba(255, 255, 255, 0.06) !important;
+    color: #ffffff !important;
+    transform: translateX(2px) !important;
+  }
+  .dg-adm-link.is-active {
+    background: linear-gradient(90deg, rgba(99, 102, 241, 0.24) 0%, rgba(139, 92, 246, 0.12) 100%) !important;
+    color: #ffffff !important;
+    font-weight: 600 !important;
+    box-shadow: inset 3px 0 0 #818cf8 !important;
+  }
+  .dg-adm-link.is-active svg {
+    color: #a5b4fc !important;
+    opacity: 1 !important;
+  }
+  .dg-adm-badge {
+    background: rgba(148, 163, 184, 0.16) !important;
+    color: #cbd5e1 !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+    padding: 2px 8px !important;
+    border-radius: 999px !important;
+    flex-shrink: 0 !important;
+  }
+  .dg-adm-badge-ok {
+    background: rgba(16, 185, 129, 0.2) !important;
+    color: #34d399 !important;
+  }
+  .dg-adm-badge-alert {
+    background: rgba(244, 63, 94, 0.22) !important;
+    color: #fb7185 !important;
+  }
+  .dg-adm-mode {
+    background: rgba(2, 6, 23, 0.55) !important;
+    border-color: rgba(148, 163, 184, 0.18) !important;
+    border-radius: 10px !important;
+    padding: 4px !important;
+  }
+  .dg-adm-mode span {
+    color: #94a3b8 !important;
+    border-radius: 7px !important;
+    padding: 5px 8px !important;
+  }
+  .dg-adm-mode span.on {
+    background: rgba(245, 158, 11, 0.2) !important;
+    color: #fbbf24 !important;
+  }
+  .dg-adm-mode span.on-live {
+    background: rgba(16, 185, 129, 0.22) !important;
+    color: #34d399 !important;
+  }
+
+  /* Full-width balanced workspace & Location grid */
+  .dg-adm-body {
+    max-width: 1440px !important;
+    padding: 28px !important;
+    gap: 24px !important;
+  }
+  .dg-adm-topbar {
+    padding: 14px 28px !important;
+    background: rgba(255, 255, 255, 0.9) !important;
+    backdrop-filter: blur(10px) !important;
+  }
+  html:not(.light):not(.light-theme):not([data-theme="light"]) .dg-adm-topbar {
+    background: rgba(15, 23, 42, 0.85) !important;
+  }
+  .dg-loc-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)) !important;
+    gap: 16px !important;
+  }
+  .dg-loc-card {
+    border-radius: 16px !important;
+    padding: 18px !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(203, 213, 225, 0.78) !important;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04), 0 12px 24px -18px rgba(15, 23, 42, 0.22) !important;
+  }
+  html:not(.light):not(.light-theme):not([data-theme="light"]) .dg-loc-card {
+    background: linear-gradient(165deg, rgba(30, 41, 59, 0.78) 0%, rgba(15, 23, 42, 0.95) 100%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+  }
+
+  /* Fix Footer column text overlap */
+  #dg-global-footer .grid > div {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
   }
 
 </style>
