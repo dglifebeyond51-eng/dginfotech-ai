@@ -14,6 +14,10 @@ if ($existingUser) {
 }
 
 $mode = (strtolower(trim((string)($_GET['mode'] ?? 'signin'))) === 'signup') ? 'signup' : 'signin';
+$nextParam = trim((string)($_GET['next'] ?? $_POST['next'] ?? ''));
+if ($nextParam !== '' && str_starts_with($nextParam, '/') && !str_starts_with($nextParam, '//')) {
+    $_SESSION['dg_login_next'] = $nextParam;
+}
 $errorMsg = '';
 $fullName = '';
 $email = '';
@@ -83,7 +87,13 @@ function finalizeLoginSession(PDO $pdo, array $row, array $primaryAdminEmails, s
         logUserActivity($loginMethod, '/login', 'Signed in (' . $role . ')', $_SESSION['user']);
     }
 
-    header('Location: ' . ($role === 'admin' ? '/admin' : '/dashboard'));
+    $targetNext = $_SESSION['dg_login_next'] ?? '';
+    unset($_SESSION['dg_login_next']);
+    if ($targetNext !== '' && str_starts_with($targetNext, '/')) {
+        header('Location: ' . $targetNext);
+    } else {
+        header('Location: ' . ($role === 'admin' ? '/admin' : '/dashboard'));
+    }
     exit;
 }
 

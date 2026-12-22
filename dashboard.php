@@ -96,7 +96,13 @@ require_once __DIR__ . '/header.php';
       </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <a href="/affiliate-manager.php" class="rounded-2xl bg-slate-950/80 border border-emerald-500/40 hover:border-emerald-400 p-5 transition block">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-400">New &bull; Paid Tool</p>
+        <h2 class="text-base font-bold text-white mt-1">DG Affiliate Manager</h2>
+        <p class="text-xs text-slate-400 mt-1">Auto-match affiliate links to videos with Hindi/Marathi/English copy &amp; backups.</p>
+      </a>
+
       <a href="/channel/@dgbhaktideep" class="rounded-2xl bg-slate-950/80 border border-slate-800 hover:border-indigo-500/50 p-5 transition block">
         <p class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Quick Audit</p>
         <h2 class="text-base font-bold text-white mt-1">Audit @dgbhaktideep</h2>

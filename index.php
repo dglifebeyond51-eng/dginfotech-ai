@@ -92,6 +92,23 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     </div>
   </div>
 
+
+  <!-- Highlighted Feature: DG Affiliate Manager -->
+  <div class="dg-crisp-card" style="border-radius:20px;background:linear-gradient(135deg,rgba(79,70,229,0.10) 0%,rgba(16,185,129,0.08) 100%);border:1.5px solid rgba(79,70,229,0.28);padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;">
+    <div style="display:flex;flex-direction:column;gap:4px;max-width:680px;">
+      <div style="display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#059669;">
+        <span>&#10024; New Paid Tool</span> &bull; <span>YouTube Affiliate Automation</span>
+      </div>
+      <h2 style="font-size:20px;font-weight:800;margin:0;color:var(--dg-text);">DG Affiliate Manager — Auto-Match Product Links to Your Videos</h2>
+      <p style="font-size:13px;margin:0;color:var(--dg-text-muted);line-height:1.5;">
+        Scan your uploads, match affiliate products by topic, generate Hindi/Marathi/English promo blocks, and preview safely with automatic backups.
+      </p>
+    </div>
+    <a href="/affiliate-manager.php" class="dg-glow-btn" style="padding:11px 20px;border-radius:12px;font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;">
+      Launch Affiliate Manager &rarr;
+    </a>
+  </div>
+
   <!-- Live YouTube Results Container -->
   <div id="yt-results-container" class="hidden space-y-6"></div>
 
