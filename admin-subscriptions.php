@@ -19,6 +19,7 @@ $totalUsers        = 0;
 $uniqueGuestsToday = 0;
 $botHitsToday      = 0;
 $pageQueryCount    = 0;
+$leadsQueuedCount  = 0;
 $mrrCents          = 0;
 
 $bugStoreFile = __DIR__ . '/cache/bug_reports.json';
@@ -44,6 +45,11 @@ try {
     $uniqueGuestsToday = (int)$pdo->query("SELECT COUNT(DISTINCT visitor_uid) FROM user_activity_logs WHERE visitor_type = 'guest' AND DATE(created_at) = CURDATE()")->fetchColumn();
     $botHitsToday      = (int)$pdo->query("SELECT COUNT(*) FROM user_activity_logs WHERE visitor_type = 'bot' AND DATE(created_at) = CURDATE()")->fetchColumn();
     $pageQueryCount    = (int)$pdo->query("SELECT COUNT(DISTINCT action_detail) FROM user_activity_logs WHERE visitor_type <> 'bot' AND (action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check') OR action_detail LIKE 'Queried:%')")->fetchColumn();
+    try {
+        $leadsQueuedCount = (int)$pdo->query("SELECT COUNT(*) FROM auto_leads WHERE status = 'queued'")->fetchColumn();
+    } catch (Throwable $e) {
+        $leadsQueuedCount = 0;
+    }
 } catch (Throwable $e) {
     $dbError = $e->getMessage();
 }
@@ -53,246 +59,7 @@ $pageDescription = 'Manage Dodo Payments subscriptions, buyer details, billing c
 require_once __DIR__ . '/header.php';
 ?>
 
-<style id="dg-dodo-admin-ui">
-  :root {
-    --adm-bg: #0b0f19;
-    --adm-surface: #0f1623;
-    --adm-border: rgba(148, 163, 184, 0.14);
-    --adm-text: #f1f5f9;
-    --adm-muted: #94a3b8;
-    --adm-hover: rgba(148, 163, 184, 0.08);
-    --adm-active-bg: rgba(99, 102, 241, 0.14);
-    --adm-active-text: #818cf8;
-  }
-  html.light, html.light-theme, html[data-theme="light"] {
-    --adm-bg: #f8fafc;
-    --adm-surface: #ffffff;
-    --adm-border: #e5e7eb;
-    --adm-text: #111827;
-    --adm-muted: #6b7280;
-    --adm-hover: #f3f4f6;
-    --adm-active-bg: #f3f4f6;
-    --adm-active-text: #111827;
-  }
-
-  main > section.dg-admin-root {
-    width: 100% !important;
-    max-width: 100% !important;
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-
-  .dg-adm-shell {
-    display: block !important;
-    min-height: calc(100vh - 112px) !important;
-    background: var(--adm-bg) !important;
-    color: var(--adm-text) !important;
-  }
-
-  .dg-adm-aside {
-    background: var(--adm-surface) !important;
-    border-right: 1px solid var(--adm-border) !important;
-    padding: 16px 12px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: space-between !important;
-    gap: 20px !important;
-  }
-
-  .dg-adm-content {
-    min-width: 0 !important;
-    display: flex !important;
-    flex-direction: column !important;
-  }
-
-  @media (min-width: 960px) {
-    .dg-adm-aside {
-      position: fixed !important;
-      top: 112px !important;
-      left: 0 !important;
-      width: 248px !important;
-      height: calc(100vh - 112px) !important;
-      overflow-y: auto !important;
-      z-index: 30 !important;
-    }
-    .dg-adm-content {
-      margin-left: 248px !important;
-      width: calc(100% - 248px) !important;
-    }
-    #dg-global-footer {
-      margin-left: 248px !important;
-      width: calc(100% - 248px) !important;
-    }
-  }
-
-  .dg-adm-brand {
-    display: flex !important;
-    align-items: center !important;
-    gap: 10px !important;
-    padding: 6px 10px 14px !important;
-    border-bottom: 1px solid var(--adm-border) !important;
-  }
-  .dg-adm-avatar {
-    width: 28px !important; height: 28px !important;
-    border-radius: 7px !important;
-    background: #111827 !important; color: #ffffff !important;
-    font-size: 11px !important; font-weight: 800 !important;
-    display: flex !important; align-items: center !important; justify-content: center !important;
-    flex-shrink: 0 !important;
-  }
-  .dg-adm-group-label {
-    font-size: 10px !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.06em !important;
-    color: var(--adm-muted) !important;
-    padding: 12px 10px 4px !important;
-  }
-  .dg-adm-link {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    padding: 7px 10px !important;
-    border-radius: 8px !important;
-    font-size: 13px !important;
-    font-weight: 500 !important;
-    color: var(--adm-muted) !important;
-    text-decoration: none !important;
-    transition: background 0.12s ease, color 0.12s ease !important;
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-  }
-  .dg-adm-link:hover {
-    background: var(--adm-hover) !important;
-    color: var(--adm-text) !important;
-  }
-  .dg-adm-link.is-active {
-    background: var(--adm-active-bg) !important;
-    color: var(--adm-active-text) !important;
-    font-weight: 600 !important;
-  }
-  .dg-adm-link-left {
-    display: flex !important; align-items: center !important; gap: 9px !important; min-width: 0 !important;
-  }
-  .dg-adm-link svg { width: 15px !important; height: 15px !important; flex-shrink: 0 !important; opacity: 0.8 !important; }
-  .dg-adm-badge {
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    padding: 1px 7px !important;
-    border-radius: 999px !important;
-    background: var(--adm-hover) !important;
-    color: var(--adm-muted) !important;
-  }
-  .dg-adm-badge-alert { background: rgba(244, 63, 94, 0.14) !important; color: #e11d48 !important; }
-  .dg-adm-badge-ok { background: rgba(16, 185, 129, 0.14) !important; color: #059669 !important; }
-
-  .dg-adm-mode {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 4px !important;
-    padding: 3px !important;
-    border-radius: 8px !important;
-    border: 1px solid var(--adm-border) !important;
-    background: var(--adm-bg) !important;
-    font-size: 11px !important;
-    font-weight: 600 !important;
-    text-align: center !important;
-  }
-  .dg-adm-mode span { padding: 4px 6px !important; border-radius: 6px !important; color: var(--adm-muted) !important; }
-  .dg-adm-mode span.on { background: #fef3c7 !important; color: #92400e !important; }
-  .dg-adm-mode span.on-live { background: #d1fae5 !important; color: #065f46 !important; }
-
-  .dg-adm-topbar {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 12px !important;
-    padding: 12px 24px !important;
-    background: var(--adm-surface) !important;
-    border-bottom: 1px solid var(--adm-border) !important;
-  }
-  .dg-adm-search {
-    display: flex !important;
-    align-items: center !important;
-    gap: 8px !important;
-    border: 1px solid var(--adm-border) !important;
-    border-radius: 8px !important;
-    padding: 5px 10px !important;
-    background: var(--adm-bg) !important;
-    width: 100% !important;
-    max-width: 300px !important;
-  }
-  .dg-adm-search input {
-    border: none !important;
-    background: transparent !important;
-    outline: none !important;
-    font-size: 13px !important;
-    color: var(--adm-text) !important;
-    width: 100% !important;
-    padding: 0 !important;
-  }
-  .dg-adm-kbd {
-    font-size: 10px !important; font-family: monospace !important;
-    padding: 1px 5px !important; border-radius: 4px !important;
-    border: 1px solid var(--adm-border) !important; color: var(--adm-muted) !important;
-  }
-  .dg-adm-body {
-    padding: 24px !important;
-    max-width: 1200px !important;
-    width: 100% !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 20px !important;
-  }
-  .dg-adm-card {
-    background: var(--adm-surface) !important;
-    border: 1px solid var(--adm-border) !important;
-    border-radius: 12px !important;
-    padding: 20px !important;
-    box-shadow: none !important;
-  }
-  .dg-adm-kpi-grid {
-    display: grid !important;
-    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important;
-    gap: 12px !important;
-  }
-  .dg-adm-kpi {
-    background: var(--adm-surface) !important;
-    border: 1px solid var(--adm-border) !important;
-    border-radius: 12px !important;
-    padding: 16px 18px !important;
-    display: flex !important;
-    flex-direction: column !important;
-    gap: 6px !important;
-  }
-  .dg-adm-kpi-label { font-size: 12px !important; font-weight: 500 !important; color: var(--adm-muted) !important; }
-  .dg-adm-kpi-val { font-size: 26px !important; font-weight: 700 !important; letter-spacing: -0.02em !important; color: var(--adm-text) !important; line-height: 1.1 !important; }
-  .dg-adm-kpi-sub { font-size: 11px !important; color: var(--adm-muted) !important; }
-  .dg-adm-btn {
-    display: inline-flex !important; align-items: center !important; gap: 6px !important;
-    padding: 6px 12px !important; border-radius: 7px !important;
-    border: 1px solid var(--adm-border) !important;
-    background: var(--adm-surface) !important; color: var(--adm-text) !important;
-    font-size: 12px !important; font-weight: 600 !important;
-    cursor: pointer !important; text-decoration: none !important;
-  }
-  .dg-adm-btn:hover { background: var(--adm-hover) !important; }
-  .dg-adm-table { width: 100% !important; border-collapse: collapse !important; font-size: 13px !important; }
-  .dg-adm-table th {
-    text-align: left !important; font-size: 11px !important; font-weight: 600 !important;
-    text-transform: uppercase !important; letter-spacing: 0.04em !important;
-    color: var(--adm-muted) !important; padding: 10px 12px !important;
-    border-bottom: 1px solid var(--adm-border) !important; background: transparent !important;
-  }
-  .dg-adm-table td {
-    padding: 11px 12px !important; border-bottom: 1px solid var(--adm-border) !important;
-    color: var(--adm-text) !important; vertical-align: middle !important;
-  }
-  .dg-adm-table tr:last-child td { border-bottom: none !important; }
-</style>
+<link rel="stylesheet" href="/assets/admin.css?v=<?= @filemtime(__DIR__ . '/assets/admin.css') ?: time() ?>">
 
 <section class="dg-admin-root">
   <div class="dg-adm-shell">
@@ -300,22 +67,16 @@ require_once __DIR__ . '/header.php';
     <!-- FIXED LEFT SIDEBAR -->
     <aside class="dg-adm-aside">
       <div>
-        <div class="dg-adm-brand">
-          <div class="dg-adm-avatar">DG</div>
-          <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:700;color:var(--adm-text);line-height:1.2;">dginfotech.ai</div>
-            <div style="font-size:11px;color:var(--adm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($adminUser['email'], ENT_QUOTES, 'UTF-8') ?></div>
-          </div>
-        </div>
-
         <nav>
-          <div class="dg-adm-group-label">Workspace</div>
+          <div class="dg-adm-group-label">Overview</div>
           <a href="/admin?tab=overview" class="dg-adm-link">
             <span class="dg-adm-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
               Overview
             </span>
           </a>
+
+          <div class="dg-adm-group-label">Growth &amp; Revenue</div>
           <a href="/admin-subscriptions.php" class="dg-adm-link is-active">
             <span class="dg-adm-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
@@ -323,15 +84,15 @@ require_once __DIR__ . '/header.php';
             </span>
             <span class="dg-adm-badge <?= $activeSubsCount > 0 ? 'dg-adm-badge-ok' : '' ?>"><?= number_format($activeSubsCount) ?></span>
           </a>
-          <a href="/admin?tab=bugs" class="dg-adm-link">
+          <a href="/admin?tab=leads" class="dg-adm-link">
             <span class="dg-adm-link-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-              AI Bug Inbox
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 10h16"/><path d="M10 4v16"/></svg>
+              Auto Leads
             </span>
-            <span class="dg-adm-badge <?= $openBugCount > 0 ? 'dg-adm-badge-alert' : '' ?>"><?= $openBugCount ?></span>
+            <span class="dg-adm-badge <?= $leadsQueuedCount > 0 ? 'dg-adm-badge-ok' : '' ?>"><?= number_format($leadsQueuedCount) ?></span>
           </a>
 
-          <div class="dg-adm-group-label">Intelligence</div>
+          <div class="dg-adm-group-label">Audience &amp; Usage</div>
           <a href="/admin?tab=queries" class="dg-adm-link">
             <span class="dg-adm-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -352,6 +113,21 @@ require_once __DIR__ . '/header.php';
               Members
             </span>
             <span class="dg-adm-badge"><?= number_format($totalUsers) ?></span>
+          </a>
+
+          <div class="dg-adm-group-label">System &amp; QA</div>
+          <a href="/admin?tab=bugs" class="dg-adm-link">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              AI Bug Inbox
+            </span>
+            <span class="dg-adm-badge <?= $openBugCount > 0 ? 'dg-adm-badge-alert' : '' ?>"><?= $openBugCount ?></span>
+          </a>
+          <a href="/admin?tab=ui-audit" class="dg-adm-link">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+              UI Audit
+            </span>
           </a>
           <a href="/admin?tab=activity" class="dg-adm-link">
             <span class="dg-adm-link-left">
@@ -518,4 +294,30 @@ require_once __DIR__ . '/header.php';
   });
 </script>
 
+<script>
+(function () {
+  function syncAdminSidebarTop() {
+    var aside = document.querySelector('.dg-adm-aside');
+    var hdr = document.querySelector('header');
+    if (!aside) return;
+    if (window.innerWidth < 960) {
+      aside.style.removeProperty('top');
+      aside.style.removeProperty('padding-top');
+      return;
+    }
+    var h = hdr ? Math.ceil(hdr.getBoundingClientRect().height) : 0;
+    aside.style.setProperty('top', '0px', 'important');
+    aside.style.setProperty('padding-top', (h + 16) + 'px', 'important');
+  }
+  syncAdminSidebarTop();
+  requestAnimationFrame(syncAdminSidebarTop);
+  document.addEventListener('DOMContentLoaded', syncAdminSidebarTop);
+  window.addEventListener('load', syncAdminSidebarTop);
+  window.addEventListener('resize', syncAdminSidebarTop, { passive: true });
+  if (typeof ResizeObserver !== 'undefined') {
+    var hdr = document.querySelector('header');
+    if (hdr) new ResizeObserver(syncAdminSidebarTop).observe(hdr);
+  }
+})();
+</script>
 <?php require_once __DIR__ . '/footer.php'; ?>
