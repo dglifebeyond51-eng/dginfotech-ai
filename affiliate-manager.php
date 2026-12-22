@@ -57,6 +57,13 @@ require_once __DIR__ . '/header.php';
 
     </div>
 
+    <div style="padding:0.75rem 1rem;border-radius:0.85rem;background:var(--dg-surface-2);border:1px solid var(--dg-border);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:0.5rem;">
+      <div style="font-size:0.78rem;color:var(--dg-text-muted);line-height:1.4;">
+        <strong style="color:var(--dg-text);">Auto-build links:</strong> Enter your Amazon Associates Tag (e.g. <code>yourtag-21</code>) once to auto-fill commission links on every product.
+        <a href="https://affiliate-program.amazon.in/" target="_blank" rel="noopener" style="color:#6366f1;font-weight:600;text-decoration:underline;margin-left:0.25rem;">Get free tag &rarr;</a>
+      </div>
+      <input type="text" id="aff-amazon-tag" placeholder="e.g. yourtag-21 (optional)" style="padding:0.45rem 0.75rem;border-radius:0.65rem;border:1px solid var(--dg-border);background:var(--dg-surface);color:var(--dg-text);font-size:0.78rem;min-width:11rem;">
+    </div>
     <form id="aff-discover-form" class="flex flex-wrap gap-2.5">
       <input type="text" id="aff-discover-handle" placeholder="Enter your YouTube @handle (e.g. @dgbhaktideep)" class="flex-1 min-w-[220px] rounded-xl bg-slate-950 border border-slate-700 px-4 py-3 text-sm text-white" required>
       <button type="submit" id="aff-discover-btn" class="px-6 py-3 rounded-xl bg-indigo-600 text-white text-sm font-bold cursor-pointer whitespace-nowrap">
@@ -184,7 +191,11 @@ require_once __DIR__ . '/header.php';
         return;
       }
       status.innerHTML = '&#10003; Found <strong>' + d.suggestions.length + ' high-rated product ideas</strong> for <strong>' + esc(d.channel) + '</strong> (' + esc(d.niche) + ', ' + d.videosScanned + ' videos analyzed). Just paste your affiliate link and click Save:';
+      var savedTag = (document.getElementById('aff-amazon-tag').value || localStorage.getItem('dg_amz_tag') || '').trim();
+      if (savedTag) { try { localStorage.setItem('dg_amz_tag', savedTag); } catch (e) {} }
       grid.innerHTML = d.suggestions.map(function (s, i) {
+        var qTerm = encodeURIComponent(s.search_hint || s.product_name || '');
+        var autoLink = 'https://www.amazon.in/s?k=' + qTerm + (savedTag ? ('&tag=' + encodeURIComponent(savedTag)) : '');
         return (
           '<div class="dg-crisp-card" style="display:flex;flex-direction:column;height:100%;padding:18px;border-radius:16px;background:var(--dg-surface);border:1px solid var(--dg-border);gap:10px;box-shadow:0 4px 14px -6px rgba(15,23,42,0.08);">' +
             '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
@@ -194,7 +205,7 @@ require_once __DIR__ . '/header.php';
             '<div style="font-size:15px;font-weight:800;color:var(--dg-text);line-height:1.3;">' + esc(s.product_name) + '</div>' +
             '<div style="font-size:12px;color:var(--dg-text-muted);line-height:1.45;">' + esc(s.promo_text_en) + '</div>' +
             '<div style="margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px;">' +
-              '<input type="url" id="aff-url-' + i + '" placeholder="Paste affiliate link (https://...)" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--dg-border);background:var(--dg-surface-2);color:var(--dg-text);font-size:12px;outline:none;">' +
+              '<input type="url" id="aff-url-' + i + '" value="' + esc(autoLink) + '" placeholder="Paste affiliate link (https://...)" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--dg-border);background:var(--dg-surface-2);color:var(--dg-text);font-size:12px;outline:none;">' +
               '<button type="button" data-save-idx="' + i + '" style="width:100%;padding:9px 12px;border-radius:10px;background:#4f46e5;color:#ffffff;font-size:12px;font-weight:700;border:none;cursor:pointer;">+ Save to My Catalog</button>' +
             '</div>' +
           '</div>'
