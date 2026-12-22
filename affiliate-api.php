@@ -90,46 +90,76 @@ function affFetchChannelData(string $handle): ?array
 }
 
 // Call Gemini API for dynamic high-converting affiliate suggestions
-function affSuggestWithGemini(string $channelTitle, string $niche, array $videoTitles): array
+function affSuggestWithGemini(string $channelTitle, string $niche, array $videoTitles, ?string &$debugErr = null): array
 {
     $key = defined('GEMINI_API_KEY') ? trim((string)GEMINI_API_KEY) : '';
-    $model = defined('GEMINI_MODEL') ? trim((string)GEMINI_MODEL) : 'gemini-2.0-flash';
     if ($key === '' || strpos($key, 'REPLACE_WITH') !== false || !function_exists('curl_init')) {
+        $debugErr = 'GEMINI_API_KEY missing or cURL disabled.';
         return [];
     }
+
+    $configuredModel = defined('GEMINI_MODEL') ? trim((string)GEMINI_MODEL) : '';
+    $models = array_values(array_unique(array_filter([
+        $configuredModel,
+        'gemini-2.5-flash',
+        'gemini-2.0-flash',
+        'gemini-1.5-flash',
+    ])));
 
     $titlesList = implode("\n", array_slice(array_map(static fn($t) => '- ' . substr((string)$t, 0, 90), $videoTitles), 0, 15));
     $prompt = "You are a YouTube monetization & affiliate expert. Analyze this channel:\n"
         . "Channel: {$channelTitle}\n"
         . "Niche: {$niche}\n"
         . "Recent Videos:\n{$titlesList}\n\n"
-        . "Return ONLY a valid JSON array (no markdown fences) of 6 high-rated, high-converting affiliate product ideas that naturally fit these videos. Each object MUST have these exact keys:\n"
+        . "Return ONLY a valid JSON array (no markdown fences, no extra text) of 6 high-rated, high-converting affiliate product ideas that naturally fit these videos. Each object MUST have these exact keys:\n"
         . "category, product_name, keywords (comma-separated lowercase match words), promo_text_en (short CTA line), promo_text_hi (short Hindi CTA line), promo_text_mr (short Marathi CTA line), avg_rating (e.g. '4.6/5'), search_hint (short Amazon/Flipkart search term).";
 
-    $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . urlencode($model) . ':generateContent?key=' . urlencode($key);
     $payload = json_encode([
         'contents' => [['parts' => [['text' => $prompt]]]],
-        'generationConfig' => ['temperature' => 0.4, 'maxOutputTokens' => 1200],
+        'generationConfig' => ['temperature' => 0.4, 'maxOutputTokens' => 1400],
     ]);
 
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_POST           => true,
-        CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-        CURLOPT_POSTFIELDS     => $payload,
-        CURLOPT_TIMEOUT        => 20,
-    ]);
-    $raw = curl_exec($ch);
-    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
+    $lastErr = '';
+    foreach ($models as $model) {
+        $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . urlencode($model) . ':generateContent?key=' . urlencode($key);
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_POST           => true,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_TIMEOUT        => 25,
+            CURLOPT_SSL_VERIFYPEER => true,
+        ]);
+        $raw = curl_exec($ch);
+        $curlErr = curl_error($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
 
-    if (!is_string($raw) || $code < 200 || $code >= 300) return [];
-    $dec = json_decode($raw, true);
-    $text = (string)($dec['candidates'][0]['content']['parts'][0]['text'] ?? '');
-    $text = trim(preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $text));
-    $items = json_decode($text, true);
-    return is_array($items) ? $items : [];
+        if ($raw === false || $code < 200 || $code >= 300) {
+            $errBody = is_string($raw) ? json_decode($raw, true) : null;
+            $apiMsg = (string)($errBody['error']['message'] ?? $curlErr ?: 'Unknown error');
+            $lastErr = "{$model} (HTTP {$code}): {$apiMsg}";
+            continue;
+        }
+
+        $dec = json_decode((string)$raw, true);
+        $text = (string)($dec['candidates'][0]['content']['parts'][0]['text'] ?? '');
+        $text = trim(preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $text));
+        $start = strpos($text, '[');
+        $end   = strrpos($text, ']');
+        if ($start !== false && $end !== false && $end > $start) {
+            $text = substr($text, $start, $end - $start + 1);
+        }
+        $items = json_decode($text, true);
+        if (is_array($items) && !empty($items)) {
+            return $items;
+        }
+        $lastErr = "{$model}: Returned non-JSON output.";
+    }
+
+    $debugErr = $lastErr ?: 'All Gemini models failed.';
+    return [];
 }
 
 if ($action === 'list_products') {
@@ -160,9 +190,10 @@ if ($action === 'auto_discover') {
     $videos  = is_array($data['videos'] ?? null) ? $data['videos'] : [];
     $titles  = array_column($videos, 'title');
 
-    $suggestions = affSuggestWithGemini($chTitle, $niche, $titles);
+    $geminiErr = null;
+    $suggestions = affSuggestWithGemini($chTitle, $niche, $titles, $geminiErr);
     if (empty($suggestions)) {
-        affJson(['ok' => false, 'error' => 'AI suggestions temporarily unavailable. Please try again in a moment.'], 502);
+        affJson(['ok' => false, 'error' => 'AI error: ' . ($geminiErr ?: 'No suggestions returned.')], 502);
     }
 
     affJson([
