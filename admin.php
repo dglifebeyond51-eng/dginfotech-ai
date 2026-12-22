@@ -297,8 +297,6 @@ require_once __DIR__ . '/header.php';
     position: sticky !important;
     top: 124px !important;
     align-self: start !important;
-    max-height: calc(100vh - 144px) !important;
-    overflow-y: auto !important;
     margin: 20px 0 20px 20px !important;
     padding: 16px 12px !important;
     border-radius: 16px !important;
