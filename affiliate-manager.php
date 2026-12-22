@@ -280,13 +280,39 @@ require_once __DIR__ . '/header.php';
         out.innerHTML = '<div class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400">Scanned ' + d.totalScanned + ' videos — no matching product found yet. Save more products in Step 1.</div>';
         return;
       }
-      out.innerHTML = '<div class="text-xs font-bold text-emerald-400">&#10003; Matched ' + d.matches.length + ' of ' + d.totalScanned + ' videos on ' + esc(d.channel) + ':</div>' +
-        d.matches.map(function (m) {
-          return '<div class="p-4 rounded-2xl bg-slate-950 border border-slate-800 space-y-2">' +
-            '<div class="flex flex-wrap justify-between gap-2"><span class="font-bold text-sm text-white">' + esc(m.video_title) + '</span><span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 text-[11px] font-bold">' + esc(m.product_name) + '</span></div>' +
-            '<pre style="white-space:pre-wrap;font-size:11px;margin:0;" class="text-slate-400">' + esc(m.append_block) + '</pre>' +
+      out.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;padding:0.75rem 1rem;border-radius:0.85rem;background:rgba(16,185,129,0.10);border:1px solid rgba(16,185,129,0.28);margin-bottom:0.75rem;">' +
+          '<div style="font-size:0.8rem;color:var(--dg-text);">' +
+            '<strong style="color:#059669;">&#10003; Matched ' + d.matches.length + ' of ' + d.totalScanned + ' videos on ' + esc(d.channel) + '.</strong> ' +
+            '<span style="color:var(--dg-text-muted);">Next step: click <strong>Copy Block</strong>, then open <strong>YouTube Studio</strong> and paste it at the bottom of your video description.</span>' +
+          '</div>' +
+        '</div>' +
+        d.matches.map(function (m, idx) {
+          var studioUrl = m.video_id ? ('https://studio.youtube.com/video/' + encodeURIComponent(m.video_id) + '/edit') : '#';
+          return '<div class="dg-crisp-card" style="padding:1rem;border-radius:1rem;background:var(--dg-surface);border:1px solid var(--dg-border);display:flex;flex-direction:column;gap:0.65rem;">' +
+            '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.5rem;">' +
+              '<span style="font-weight:700;font-size:0.88rem;color:var(--dg-text);">' + esc(m.video_title) + '</span>' +
+              '<span style="padding:0.2em 0.65em;border-radius:999rem;background:rgba(79,70,229,0.12);color:#4f46e5;font-size:0.72rem;font-weight:700;">' + esc(m.product_name) + '</span>' +
+            '</div>' +
+            '<pre id="aff-block-' + idx + '" style="white-space:pre-wrap;font-size:0.75rem;line-height:1.5;margin:0;padding:0.75rem;border-radius:0.75rem;background:var(--dg-surface-2);border:1px solid var(--dg-border-soft);color:var(--dg-text-muted);">' + esc(m.append_block.trim()) + '</pre>' +
+            '<div style="display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">' +
+              '<button type="button" data-copy-block="' + idx + '" style="padding:0.5em 0.95em;border-radius:0.65rem;background:#4f46e5;color:#fff;font-size:0.75rem;font-weight:700;border:none;cursor:pointer;">Copy Block</button>' +
+              (m.video_id ? '<a href="' + studioUrl + '" target="_blank" rel="noopener" style="padding:0.5em 0.95em;border-radius:0.65rem;background:var(--dg-surface-2);border:1px solid var(--dg-border);color:var(--dg-text);font-size:0.75rem;font-weight:700;text-decoration:none;">Edit in YouTube Studio &rarr;</a>' : '') +
+            '</div>' +
           '</div>';
         }).join('');
+
+      out.querySelectorAll('[data-copy-block]').forEach(function (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          var pre = document.getElementById('aff-block-' + copyBtn.getAttribute('data-copy-block'));
+          if (!pre) return;
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(pre.textContent || '').catch(function () {});
+          }
+          copyBtn.textContent = '✓ Copied!';
+          setTimeout(function () { copyBtn.textContent = 'Copy Block'; }, 1500);
+        });
+      });
     })
     .catch(function () {
       out.innerHTML = '<div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400">Request timed out or failed. Please try again.</div>';
