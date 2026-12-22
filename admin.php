@@ -295,7 +295,6 @@ require_once __DIR__ . '/header.php';
   .dg-adm-aside {
     position: -webkit-sticky !important;
     position: sticky !important;
-    top: 124px !important;
     align-self: start !important;
     margin: 20px 0 20px 20px !important;
     padding: 16px 12px !important;
@@ -470,7 +469,6 @@ require_once __DIR__ . '/header.php';
     }
     .dg-adm-aside {
       position: fixed !important;
-      top: var(--adm-header-h) !important;
       left: 0 !important;
       bottom: 0 !important;
       width: 248px !important;
