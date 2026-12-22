@@ -836,135 +836,227 @@ require_once __DIR__ . '/header.php';
   }
 
 
-  /* v2.2.105 — Modern Linear/Stripe Card Polish */
-  .dg-adm-card {
-    border-radius: 14px !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 20px -12px rgba(15, 23, 42, 0.08) !important;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease !important;
+  
+
+
+  /* v2.2.106 — Rich Executive SaaS Card Design (Light & Dark) */
+  .dg-adm-kpi-grid {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+    gap: 16px !important;
   }
   .dg-adm-kpi {
-    border-radius: 14px !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 16px !important;
+    padding: 20px 20px 18px !important;
+    background: linear-gradient(160deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 1px solid rgba(203, 213, 225, 0.85) !important;
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease !important;
     font-variant-numeric: tabular-nums !important;
   }
-  .dg-adm-kpi:hover {
-    transform: translateY(-2px) !important;
-    box-shadow: 0 10px 24px -14px rgba(79, 70, 229, 0.35) !important;
-    border-color: rgba(99, 102, 241, 0.5) !important;
+  html:not(.light):not(.light-theme):not([data-theme="light"]) .dg-adm-kpi {
+    background: linear-gradient(160deg, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 24px -12px rgba(0, 0, 0, 0.55) !important;
   }
+  .dg-adm-kpi::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 50%, #06b6d4 100%);
+    opacity: 0.75;
+  }
+  .dg-adm-kpi:hover {
+    transform: translateY(-3px) !important;
+    border-color: rgba(99, 102, 241, 0.55) !important;
+    box-shadow: 0 16px 32px -14px rgba(79, 70, 229, 0.28) !important;
+  }
+  .dg-adm-kpi-label {
+    font-size: 12px !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.01em !important;
+    color: var(--adm-muted) !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  .dg-adm-kpi-val {
+    font-size: 32px !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+    margin: 6px 0 4px !important;
+    line-height: 1.05 !important;
+  }
+  .dg-adm-kpi-sub {
+    font-size: 11.5px !important;
+    font-weight: 600 !important;
+    color: #6366f1 !important;
+    opacity: 0.9 !important;
+  }
+
+  /* Rich Section Container */
+  .dg-adm-card {
+    border-radius: 18px !important;
+    padding: 22px !important;
+    background: #ffffff !important;
+    border: 1px solid rgba(203, 213, 225, 0.8) !important;
+    box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.14), 0 1px 3px rgba(15, 23, 42, 0.04) !important;
+  }
+  html:not(.light):not(.light-theme):not([data-theme="light"]) .dg-adm-card {
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.94) 0%, rgba(11, 15, 25, 0.98) 100%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.14) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 14px 32px -18px rgba(0, 0, 0, 0.65) !important;
+  }
+
+  /* Rich Human Visitor Locations Cards */
   .dg-loc-grid {
     display: grid !important;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)) !important;
-    gap: 14px !important;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)) !important;
+    gap: 16px !important;
   }
   .dg-loc-card {
     position: relative !important;
-    padding: 16px !important;
-    border: 1px solid var(--adm-border) !important;
-    border-radius: 14px !important;
-    background: var(--adm-surface) !important;
+    padding: 18px !important;
+    border-radius: 16px !important;
+    background: linear-gradient(165deg, #ffffff 0%, #f8fafc 100%) !important;
+    border: 1px solid rgba(203, 213, 225, 0.85) !important;
     text-decoration: none !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 8px !important;
+    gap: 10px !important;
     overflow: hidden !important;
     font-variant-numeric: tabular-nums !important;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease !important;
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04) !important;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease !important;
+  }
+  html:not(.light):not(.light-theme):not([data-theme="light"]) .dg-loc-card {
+    background: linear-gradient(165deg, rgba(30, 41, 59, 0.68) 0%, rgba(15, 23, 42, 0.92) 100%) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 26px -14px rgba(0, 0, 0, 0.6) !important;
   }
   .dg-loc-card::before {
     content: "";
     position: absolute;
-    left: 0;
-    top: 0;
-    bottom: 0;
-    width: 3px;
-    background: #10b981;
-    opacity: 0.85;
+    top: 0; left: 0; right: 0;
+    height: 3.5px;
+    background: linear-gradient(90deg, #10b981 0%, #06b6d4 100%);
   }
   .dg-loc-card.is-dc::before {
-    background: #f59e0b;
+    background: linear-gradient(90deg, #f59e0b 0%, #f97316 100%);
   }
   .dg-loc-card:hover {
-    transform: translateY(-2px) !important;
-    border-color: rgba(99, 102, 241, 0.45) !important;
-    box-shadow: 0 12px 28px -16px rgba(15, 23, 42, 0.22) !important;
+    transform: translateY(-3px) !important;
+    border-color: rgba(99, 102, 241, 0.5) !important;
+    box-shadow: 0 16px 32px -16px rgba(15, 23, 42, 0.24) !important;
   }
   .dg-loc-top {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    gap: 6px !important;
-    font-size: 10px !important;
+    gap: 8px !important;
+    font-size: 10.5px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.05em !important;
+    letter-spacing: 0.06em !important;
     text-transform: uppercase !important;
     color: var(--adm-muted) !important;
   }
   .dg-loc-dc {
-    padding: 2px 7px !important;
+    padding: 2.5px 8px !important;
     border-radius: 999px !important;
-    background: rgba(245, 158, 11, 0.14) !important;
-    color: #b45309 !important;
-    font-size: 9px !important;
+    background: rgba(245, 158, 11, 0.16) !important;
+    color: #d97706 !important;
+    border: 1px solid rgba(245, 158, 11, 0.28) !important;
+    font-size: 9.5px !important;
     font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
   }
   .dg-loc-human {
-    padding: 2px 7px !important;
+    padding: 2.5px 8px !important;
     border-radius: 999px !important;
-    background: rgba(16, 185, 129, 0.12) !important;
+    background: rgba(16, 185, 129, 0.14) !important;
     color: #059669 !important;
-    font-size: 9px !important;
+    border: 1px solid rgba(16, 185, 129, 0.28) !important;
+    font-size: 9.5px !important;
     font-weight: 800 !important;
+    letter-spacing: 0.04em !important;
   }
   .dg-loc-city {
-    font-size: 15px !important;
-    font-weight: 700 !important;
+    font-size: 16.5px !important;
+    font-weight: 800 !important;
     color: var(--adm-text) !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
-    letter-spacing: -0.01em !important;
+    letter-spacing: -0.02em !important;
+    line-height: 1.25 !important;
   }
   .dg-loc-stats {
     font-size: 12px !important;
     color: var(--adm-muted) !important;
     display: flex !important;
-    align-items: baseline !important;
-    gap: 6px !important;
-    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
   }
-  .dg-loc-stats strong { color: var(--adm-text) !important; font-weight: 700 !important; }
+  .dg-loc-stats strong {
+    color: var(--adm-text) !important;
+    font-weight: 800 !important;
+  }
+  .dg-loc-bar-wrap {
+    height: 5px !important;
+    width: 100% !important;
+    border-radius: 999px !important;
+    background: rgba(148, 163, 184, 0.18) !important;
+    overflow: hidden !important;
+  }
+  .dg-loc-bar-fill {
+    height: 100% !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #10b981, #06b6d4) !important;
+  }
+  .dg-loc-card.is-dc .dg-loc-bar-fill {
+    background: linear-gradient(90deg, #f59e0b, #f97316) !important;
+  }
   .dg-loc-meta {
-    border-top: 1px dashed var(--adm-border) !important;
-    padding-top: 8px !important;
+    border-top: 1px solid var(--adm-border) !important;
+    padding-top: 10px !important;
     display: flex !important;
     flex-direction: column !important;
-    gap: 4px !important;
-    font-size: 11px !important;
+    gap: 6px !important;
+    font-size: 11.5px !important;
     color: var(--adm-muted) !important;
   }
   .dg-loc-pill {
     display: inline-flex !important;
     align-items: center !important;
-    padding: 2px 7px !important;
-    border-radius: 6px !important;
-    background: var(--adm-hover) !important;
-    font-family: monospace !important;
+    padding: 2.5px 8px !important;
+    border-radius: 7px !important;
+    background: rgba(99, 102, 241, 0.1) !important;
+    border: 1px solid rgba(99, 102, 241, 0.2) !important;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
     font-size: 10.5px !important;
+    font-weight: 600 !important;
     color: #4f46e5 !important;
     max-width: 100% !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
   }
+  html:not(.light):not(.light-theme):not([data-theme="light"]) .dg-loc-pill {
+    color: #a5b4fc !important;
+    background: rgba(99, 102, 241, 0.18) !important;
+    border-color: rgba(129, 140, 248, 0.3) !important;
+  }
   .dg-loc-foot {
     display: flex !important;
     justify-content: space-between !important;
     align-items: center !important;
-    font-size: 10.5px !important;
+    font-size: 11px !important;
     padding-top: 2px !important;
+    color: var(--adm-muted) !important;
   }
 
 </style>
@@ -1174,7 +1266,8 @@ require_once __DIR__ . '/header.php';
                     <strong><?= number_format($tHits) ?></strong> hits
                     <span style="opacity:0.8;">(<?= $avgHits ?>/user)</span>
                   </div>
-                  <div style="border-top:1px solid var(--adm-border);padding-top:6px;display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--adm-muted);">
+                  <div class="dg-loc-bar-wrap" title="Mobile traffic: <?= $mobPct ?>%"><div class="dg-loc-bar-fill" style="width:<?= max(6, $mobPct) ?>%;"></div></div>
+                  <div class="dg-loc-meta">
                     <?php if ($isp !== ''): ?>
                       <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="<?= htmlspecialchars($isp, ENT_QUOTES, 'UTF-8') ?>">
                         ISP: <span style="color:var(--adm-text);"><?= htmlspecialchars($isp, ENT_QUOTES, 'UTF-8') ?></span>
