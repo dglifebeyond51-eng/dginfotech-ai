@@ -460,6 +460,44 @@ require_once __DIR__ . '/header.php';
   .dg-adm-table td { padding: 12px 14px !important; border-bottom: 1px solid var(--adm-border) !important; color: var(--adm-text) !important; vertical-align: middle !important; }
   .dg-adm-table tbody tr:hover { background: var(--adm-surface-2) !important; }
   #dg-global-footer { margin-left: 0 !important; width: 100% !important; }
+
+  /* v2.2.111 — True Dodo Payments Fixed Left Sidebar (no scroll, pinned bottom toggle) */
+  @media (min-width: 960px) {
+    .dg-adm-shell {
+      display: block !important;
+      padding-left: 248px !important;
+      min-height: calc(100vh - 112px) !important;
+    }
+    .dg-adm-aside {
+      position: fixed !important;
+      top: 112px !important;
+      left: 0 !important;
+      bottom: 0 !important;
+      width: 248px !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      border-top: none !important;
+      border-bottom: none !important;
+      border-left: none !important;
+      border-right: 1px solid var(--adm-border) !important;
+      box-shadow: none !important;
+      padding: 14px 12px 16px !important;
+      display: flex !important;
+      flex-direction: column !important;
+      justify-content: space-between !important;
+      overflow: hidden !important;
+      z-index: 40 !important;
+    }
+    .dg-adm-content {
+      width: 100% !important;
+      margin: 0 !important;
+    }
+    #dg-global-footer {
+      margin-left: 248px !important;
+      width: calc(100% - 248px) !important;
+    }
+  }
+
 </style>
 
 <section class="dg-admin-root">
