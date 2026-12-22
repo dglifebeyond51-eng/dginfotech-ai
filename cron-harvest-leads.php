@@ -188,9 +188,13 @@ foreach ($domains as $domain) {
 $inserted = 0;
 if (!empty($toInsert)) {
     $pdo = getDB();
+    $alive = false;
     try {
-        $pdo->query('SELECT 1');
-    } catch (PDOException $e) {
+        $alive = (@$pdo->query('SELECT 1') !== false);
+    } catch (Throwable $e) {
+        $alive = false;
+    }
+    if (!$alive) {
         if (defined('DB_HOST') && defined('DB_NAME') && defined('DB_USER')) {
             $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
             $pdo = new PDO($dsn, DB_USER, defined('DB_PASS') ? DB_PASS : '', [
@@ -198,7 +202,8 @@ if (!empty($toInsert)) {
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
             ]);
         } else {
-            throw $e;
+            // Re-run db.php bootstrap if constants are named differently
+            $pdo = getDB();
         }
     }
     $insertStmt = $pdo->prepare("
