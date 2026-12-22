@@ -106,7 +106,12 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
         'gemini-1.5-flash',
     ])));
 
-    $titlesList = implode("\n", array_slice(array_map(static fn($t) => '- ' . mb_substr((string)$t, 0, 90, 'UTF-8'), $videoTitles), 0, 15));
+    $cleanTitles = array_map(static function ($t) {
+        $s = @iconv('UTF-8', 'UTF-8//IGNORE', (string)$t);
+        if ($s === false) $s = '';
+        return '- ' . (function_exists('mb_substr') ? mb_substr($s, 0, 90, 'UTF-8') : substr($s, 0, 90));
+    }, array_slice($videoTitles, 0, 15));
+    $titlesList = implode("\n", $cleanTitles);
     $prompt = "You are a YouTube monetization & affiliate expert. Analyze this channel:\n"
         . "Channel: {$channelTitle}\n"
         . "Niche: {$niche}\n"
@@ -114,10 +119,24 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
         . "Return ONLY a valid JSON array (no markdown fences, no extra text) of 6 high-rated, high-converting affiliate product ideas that naturally fit these videos. Each object MUST have these exact keys:\n"
         . "category, product_name, keywords (comma-separated lowercase match words), promo_text_en (short CTA line), promo_text_hi (short Hindi CTA line), promo_text_mr (short Marathi CTA line), avg_rating (e.g. '4.6/5'), search_hint (short Amazon/Flipkart search term).";
 
+    $safePrompt = @iconv('UTF-8', 'UTF-8//IGNORE', $prompt);
+    if (!is_string($safePrompt) || trim($safePrompt) === '') {
+        $safePrompt = "Suggest 6 high-rated YouTube affiliate products for niche: {$niche}. Return ONLY a JSON array with keys: category, product_name, keywords, promo_text_en, promo_text_hi, promo_text_mr, avg_rating, search_hint.";
+    }
     $payload = json_encode([
-        'contents' => [['parts' => [['text' => $prompt]]]],
-        'generationConfig' => ['temperature' => 0.4, 'maxOutputTokens' => 1400],
-    ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+        'contents' => [
+            ['parts' => [['text' => $safePrompt]]]
+        ],
+        'generationConfig' => [
+            'temperature' => 0.4,
+            'maxOutputTokens' => 1400,
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+
+    if (!is_string($payload) || strlen($payload) < 20) {
+        $debugErr = 'JSON encode failed: ' . json_last_error_msg();
+        return [];
+    }
 
     $lastErr = '';
     foreach ($models as $model) {
@@ -126,7 +145,7 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_POST           => true,
-            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json', 'Content-Length: ' . strlen($payload)],
             CURLOPT_POSTFIELDS     => $payload,
             CURLOPT_TIMEOUT        => 25,
             CURLOPT_SSL_VERIFYPEER => true,
