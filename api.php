@@ -847,7 +847,7 @@ if ($requestedAction === 'hero_creators') {
                 FROM searched_entities
                 WHERE platform = ?
                 ORDER BY last_seen_at DESC
-                LIMIT 5
+                LIMIT 30
             ");
             $stmt->execute([$platform]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -887,6 +887,7 @@ if ($requestedAction === 'hero_creators') {
             }
 
             foreach ($rows as $row) {
+                if (count($picked) >= 5) break;
                 $display = trim((string)($row['display_target'] ?? ''));
                 $norm    = strtolower(ltrim(trim((string)($row['normalized_target'] ?? '')), '@'));
                 $cnt     = max(1, (int)($row['search_count'] ?? 1));
@@ -917,6 +918,7 @@ if ($requestedAction === 'hero_creators') {
                     ];
                 } else {
                     $meta = $ytCache[$norm] ?? null;
+                    if (!$meta || (empty($meta['thumb']) && empty($meta['avatar']))) continue;
                     $picked[] = [
                         'handle'  => $display,
                         'title'   => $meta['title'] ?? $display,
