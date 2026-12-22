@@ -53,6 +53,23 @@ function ensureAdminSchema(PDO $pdo): void
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
     ");
 
+
+    $pdo->exec("
+        CREATE TABLE IF NOT EXISTS searched_entities (
+            id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            platform VARCHAR(24) NOT NULL DEFAULT 'youtube',
+            normalized_target VARCHAR(190) NOT NULL,
+            display_target VARCHAR(190) NOT NULL,
+            search_count INT UNSIGNED NOT NULL DEFAULT 1,
+            last_source_page VARCHAR(255) NOT NULL DEFAULT '/',
+            first_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            last_seen_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY uniq_platform_target (platform, normalized_target),
+            INDEX idx_platform (platform),
+            INDEX idx_last_seen (last_seen_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+    ");
+
     $cols = [];
     foreach ($pdo->query('SHOW COLUMNS FROM user_activity_logs')->fetchAll(PDO::FETCH_ASSOC) as $c) {
         $cols[$c['Field']] = true;
@@ -598,5 +615,43 @@ function logUserActivity(string $actionType, string $pagePath = '/', string $det
         backfillMissingGeoLocations($pdo);
     } catch (Throwable $e) {
         // Never break frontend rendering if logging fails
+    }
+}
+
+function recordSearchedEntity(string $platform, string $rawTarget, string $sourcePage = '/'): void
+{
+    $platform = strtolower(trim($platform));
+    if (!in_array($platform, ['youtube', 'instagram', 'website'], true)) {
+        $platform = 'youtube';
+    }
+    $clean = trim($rawTarget);
+    if ($clean === '') return;
+
+    if ($platform === 'website') {
+        $norm = strtolower(preg_replace('~^https?://(www\.)?~i', '', $clean));
+        $norm = preg_replace('~/.*$~', '', (string)$norm);
+        $norm = preg_replace('/:\d+$/', '', (string)$norm);
+        $display = $norm;
+    } else {
+        $norm = strtolower(ltrim(preg_replace('/\s+/', '', $clean), '@'));
+        $display = '@' . $norm;
+    }
+    if ($norm === '' || strlen($norm) > 180) return;
+
+    try {
+        $pdo = getDB();
+        ensureAdminSchema($pdo);
+        $stmt = $pdo->prepare("
+            INSERT INTO searched_entities (platform, normalized_target, display_target, search_count, last_source_page)
+            VALUES (?, ?, ?, 1, ?)
+            ON DUPLICATE KEY UPDATE
+                display_target   = VALUES(display_target),
+                search_count     = search_count + 1,
+                last_source_page = VALUES(last_source_page),
+                last_seen_at     = CURRENT_TIMESTAMP
+        ");
+        $stmt->execute([$platform, $norm, $display, resolveEffectivePagePath($sourcePage)]);
+    } catch (Throwable $e) {
+        // Never break frontend if tracking fails
     }
 }

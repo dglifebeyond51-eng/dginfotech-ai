@@ -91,7 +91,7 @@ if (file_exists($bugStoreFile)) {
 }
 $openBugCount = count(array_filter($capturedBugs, static fn($b): bool => (($b['status'] ?? 'open') === 'open')));
 
-$allowedTabs = ['overview', 'leads', 'bugs', 'queries', 'guests', 'users', 'activity', 'ui-audit'];
+$allowedTabs = ['overview', 'leads', 'bugs', 'queries', 'handles', 'guests', 'users', 'activity', 'ui-audit'];
 $activeTab   = strtolower(trim((string)($_GET['tab'] ?? 'overview')));
 if (!in_array($activeTab, $allowedTabs, true)) $activeTab = 'overview';
 
@@ -171,6 +171,28 @@ try {
         WHERE visitor_type = 'guest' AND visitor_uid != ''
         GROUP BY visitor_uid ORDER BY last_seen_at DESC LIMIT 60
     ")->fetchAll(PDO::FETCH_ASSOC);
+
+
+    $uniqueHandlesReport = [];
+    try {
+        $hPlat = strtolower(trim((string)($_GET['platform'] ?? '')));
+        $hQ    = trim((string)($_GET['visitor'] ?? ''));
+        $hw = []; $hp = [];
+        if (in_array($hPlat, ['youtube', 'instagram', 'website'], true)) {
+            $hw[] = 'platform = ?'; $hp[] = $hPlat;
+        }
+        if ($hQ !== '') {
+            $hw[] = '(display_target LIKE ? OR normalized_target LIKE ? OR last_source_page LIKE ?)';
+            $hl = '%' . $hQ . '%';
+            $hp[] = $hl; $hp[] = $hl; $hp[] = $hl;
+        }
+        $hSql = 'SELECT * FROM searched_entities' . ($hw ? ' WHERE ' . implode(' AND ', $hw) : '') . ' ORDER BY last_seen_at DESC LIMIT 500';
+        $hStmt = $pdo->prepare($hSql);
+        $hStmt->execute($hp);
+        $uniqueHandlesReport = $hStmt->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $e) {
+        $uniqueHandlesReport = [];
+    }
 
     $pageQueryBreakdown = $pdo->query("
         SELECT page_path, action_detail, COUNT(*) AS query_count,
@@ -283,6 +305,13 @@ require_once __DIR__ . '/header.php';
             </span>
             <span class="dg-adm-badge"><?= count($pageQueryBreakdown) ?></span>
           </a>
+          <a href="/admin?tab=handles" class="dg-adm-link <?= $activeTab === 'handles' ? 'is-active' : '' ?>">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M16 8h-6a2 2 0 100 4h4a2 2 0 110 4H8"/><path d="M12 18V6"/></svg>
+              Unique Handles
+            </span>
+            <span class="dg-adm-badge"><?= count($uniqueHandlesReport ?? []) ?></span>
+          </a>
           <a href="/admin?tab=guests" class="dg-adm-link <?= $activeTab === 'guests' ? 'is-active' : '' ?>">
             <span class="dg-adm-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
@@ -341,7 +370,7 @@ require_once __DIR__ . '/header.php';
           <input type="hidden" name="tab" value="activity">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--adm-muted);flex-shrink:0;"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
           <input id="dg-adm-search-input" type="text" name="visitor" value="<?= htmlspecialchars($filterVisitor, ENT_QUOTES, 'UTF-8') ?>" placeholder="Search guests, emails, @handles...">
-          <button type="button" id="dg-adm-search-go" style="padding:0.4rem 0.85rem;border-radius:0.55rem;background:#4f46e5;color:#fff;font-size:0.78rem;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">Search</button>
+          <button type="submit" id="dg-adm-search-go" style="padding:0.4rem 0.85rem;border-radius:0.55rem;background:#4f46e5;color:#fff;font-size:0.78rem;font-weight:700;border:none;cursor:pointer;white-space:nowrap;">Search</button>
         </form>
 
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -1287,17 +1316,3 @@ async function runAdminHealthCheck(btn) {
 })();
 </script>
 <?php require_once __DIR__ . '/footer.php'; ?>
-
-
-<script>
-document.addEventListener('click', function (e) {
-  if (e.target && e.target.id === 'dg-adm-search-go') {
-    var inp = document.querySelector('input[placeholder*="Search guests"]');
-    if (inp) {
-      inp.dispatchEvent(new Event('input', { bubbles: true }));
-      inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
-      inp.focus();
-    }
-  }
-});
-</script>

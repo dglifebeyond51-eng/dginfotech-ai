@@ -74,6 +74,11 @@ try {
             if ($dt !== '') {
                 $act = (strpos($pg, '/compare') === 0) ? 'compare_query' : ((strpos($pg, '/top-websites') === 0) ? 'domain_check' : 'tool_query');
                 logUserActivity($act, $pg, $dt);
+                if (function_exists('recordSearchedEntity')) {
+                    $plat = ($act === 'domain_check') ? 'website' : ((stripos($pg, 'insta') !== false) ? 'instagram' : 'youtube');
+                    $cleanDt = preg_replace('/^Queried:\s*/i', '', $dt);
+                    recordSearchedEntity($plat, (string)$cleanDt, $pg);
+                }
             }
             jsonOut(['ok' => true]);
         }
@@ -151,6 +156,7 @@ if ($requestedAction === 'ig_audit') {
         }
     }
 
+    if (function_exists('recordSearchedEntity')) { recordSearchedEntity('instagram', $username, '/instagram'); }
     if ($igToken !== '' && $igUserId !== '' && strpos($igToken, 'REPLACE_WITH') === false && function_exists('curl_init')) {
         $fields = 'business_discovery.username(' . $username . '){username,name,biography,profile_picture_url,followers_count,media_count,media.limit(24){id,caption,media_type,permalink,timestamp,like_count,comments_count}}';
         $graphUrl = 'https://graph.facebook.com/v27.0/' . urlencode($igUserId) . '?fields=' . urlencode($fields) . '&access_token=' . urlencode($igToken);
@@ -542,6 +548,7 @@ if ($rawDomainParam !== '' or $requestedAction === 'domain' or $requestedAction 
     if (function_exists('logUserActivity')) {
         try {
             logUserActivity('domain_probe', '/top-websites', 'Probed domain: ' . $host);
+            if (function_exists('recordSearchedEntity')) { recordSearchedEntity('website', $host, '/top-websites'); }
         } catch (Throwable $e) {}
     }
 
@@ -1299,6 +1306,7 @@ if ($enforcePlanLimits) {
 if (function_exists('logUserActivity')) {
     try {
         logUserActivity('channel_audit', '/', 'Audited channel: ' . $rawQuery . ' (plan: ' . $entitlements['plan_code'] . ')');
+        if (function_exists('recordSearchedEntity')) { recordSearchedEntity('youtube', $handle ?: $rawQuery, '/'); }
     } catch (Throwable $e) {}
 }
 
