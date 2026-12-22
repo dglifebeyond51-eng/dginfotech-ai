@@ -341,4 +341,7 @@ if ($action === 'list_backups') {
     affJson(['ok' => true, 'jobs' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
 }
 
+if ($action === '') {
+    affJson(['ok' => true, 'service' => 'affiliate-api', 'status' => 'ready'], 200);
+}
 affJson(['ok' => false, 'error' => 'Invalid action.'], 400);
