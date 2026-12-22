@@ -500,6 +500,18 @@ function resolveEffectivePagePath(string $pagePath): string
 
 function logUserActivity(string $actionType, string $pagePath = '/', string $detail = '', ?array $user = null, array $extra = []): void
 {
+
+    // Deduplicate identical page_view events within 30 seconds
+    if ($action === 'page_view' && session_status() === PHP_SESSION_ACTIVE) {
+        $pvKey = md5($action . '|' . ($page ?? '') . '|' . ($detail ?? ''));
+        $nowTs = time();
+        if (($_SESSION['dg_last_pv_dedupe_key'] ?? '') === $pvKey && ($nowTs - (int)($_SESSION['dg_last_pv_dedupe_ts'] ?? 0)) < 30) {
+            return;
+        }
+        $_SESSION['dg_last_pv_dedupe_key'] = $pvKey;
+        $_SESSION['dg_last_pv_dedupe_ts'] = $nowTs;
+    }
+
     // Never log admin dashboard refreshes or internal admin endpoints as bot/crawler hits
     $reqPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? $pagePath), PHP_URL_PATH) ?? '');
     if (stripos($reqPath, '/admin') === 0 || stripos($pagePath, '/admin') === 0) {

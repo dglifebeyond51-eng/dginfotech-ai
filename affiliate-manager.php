@@ -186,15 +186,17 @@ require_once __DIR__ . '/header.php';
       status.innerHTML = '&#10003; Found <strong>' + d.suggestions.length + ' high-rated product ideas</strong> for <strong>' + esc(d.channel) + '</strong> (' + esc(d.niche) + ', ' + d.videosScanned + ' videos analyzed). Just paste your affiliate link and click Save:';
       grid.innerHTML = d.suggestions.map(function (s, i) {
         return (
-          '<div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col gap-2.5">' +
-            '<div class="flex items-center justify-between gap-2">' +
-              '<span class="px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 text-[10px] font-bold uppercase">' + esc(s.category) + '</span>' +
-              '<span class="text-[11px] font-bold text-amber-400">&#9733; ' + esc(s.avg_rating || '4.5/5') + '</span>' +
+          '<div class="dg-crisp-card" style="display:flex;flex-direction:column;height:100%;padding:18px;border-radius:16px;background:var(--dg-surface);border:1px solid var(--dg-border);gap:10px;box-shadow:0 4px 14px -6px rgba(15,23,42,0.08);">' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+              '<span style="padding:3px 9px;border-radius:999px;background:rgba(79,70,229,0.10);color:#4f46e5;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;">' + esc(s.category) + '</span>' +
+              '<span style="font-size:11px;font-weight:700;color:#d97706;white-space:nowrap;">&#9733; ' + esc(s.avg_rating || '4.5/5') + '</span>' +
             '</div>' +
-            '<div class="text-sm font-bold text-white">' + esc(s.product_name) + '</div>' +
-            '<div class="text-[11px] text-slate-400 leading-relaxed">' + esc(s.promo_text_en) + '</div>' +
-            '<input type="url" id="aff-url-' + i + '" placeholder="Paste your affiliate link (https://...)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">' +
-            '<button type="button" data-save-idx="' + i + '" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">+ Save to My Catalog</button>' +
+            '<div style="font-size:15px;font-weight:800;color:var(--dg-text);line-height:1.3;">' + esc(s.product_name) + '</div>' +
+            '<div style="font-size:12px;color:var(--dg-text-muted);line-height:1.45;">' + esc(s.promo_text_en) + '</div>' +
+            '<div style="margin-top:auto;padding-top:10px;display:flex;flex-direction:column;gap:8px;">' +
+              '<input type="url" id="aff-url-' + i + '" placeholder="Paste affiliate link (https://...)" style="width:100%;box-sizing:border-box;padding:9px 12px;border-radius:10px;border:1px solid var(--dg-border);background:var(--dg-surface-2);color:var(--dg-text);font-size:12px;outline:none;">' +
+              '<button type="button" data-save-idx="' + i + '" style="width:100%;padding:9px 12px;border-radius:10px;background:#4f46e5;color:#ffffff;font-size:12px;font-weight:700;border:none;cursor:pointer;">+ Save to My Catalog</button>' +
+            '</div>' +
           '</div>'
         );
       }).join('');

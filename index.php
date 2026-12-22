@@ -94,7 +94,7 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
 
 
   <!-- Highlighted Feature: DG Affiliate Manager -->
-  <div class="dg-crisp-card" style="border-radius:20px;background:var(--dg-surface);border:1.5px solid var(--dg-border);padding:22px 26px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;box-shadow:0 8px 24px -12px rgba(15,23,42,0.12);">
+  <div class="dg-crisp-card" style="border-radius:20px;background:var(--dg-surface);border:1px solid var(--dg-border);padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;box-shadow:0 4px 16px -8px rgba(15,23,42,0.08);">
     <div style="display:flex;align-items:flex-start;gap:14px;max-width:720px;">
       <div style="width:42px;height:42px;border-radius:12px;background:rgba(79,70,229,0.12);border:1px solid rgba(79,70,229,0.24);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;">
         &#10024;
