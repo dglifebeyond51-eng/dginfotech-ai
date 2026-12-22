@@ -2072,6 +2072,77 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
       }
 
 
+
+      function renderSponsorshipRateCard(payload) {
+        if (!payload || !payload.ok || !payload.sponsorshipRates || !isChannelAuditPage()) return;
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var rc = payload.sponsorshipRates;
+        var sec = document.getElementById('dg-sponsorship-rate-card');
+        if (!sec) {
+          sec = document.createElement('section');
+          sec.id = 'dg-sponsorship-rate-card';
+          var rlSec = document.getElementById('dg-revenue-leak-section');
+          if (rlSec && rlSec.nextSibling) {
+            mainEl.insertBefore(sec, rlSec.nextSibling);
+          } else {
+            mainEl.appendChild(sec);
+          }
+        }
+
+        function fmtRange(obj) {
+          return '$' + fmtNum(Number((obj && obj.min) || 0)) + ' – $' + fmtNum(Number((obj && obj.max) || 0));
+        }
+
+        sec.innerHTML =
+          '<div class="w-full rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-5">' +
+            '<div class="flex flex-wrap items-start justify-between gap-4">' +
+              '<div>' +
+                '<span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-[11px] font-bold uppercase tracking-wider mb-1.5">AI Sponsorship Rate Card</span>' +
+                '<h2 class="text-lg sm:text-xl font-extrabold text-white">Estimated Brand-Deal Pricing</h2>' +
+                '<p class="text-xs text-slate-400 mt-1">Modeled on ~' + fmtNum(Number(rc.expectedViews || 0)) + ' expected views/upload at an effective $' + Number(rc.effectiveCpm || 0).toFixed(2) + ' brand CPM.</p>' +
+              '</div>' +
+              '<a href="/kit.php?handle=' + encodeURIComponent((payload.channel && payload.channel.handle) || '') + '" class="inline-flex items-center px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">Open Full Media Kit &rarr;</a>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">' +
+              '<div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">' +
+                '<div class="text-[11px] font-semibold text-slate-400 uppercase">60s Mid-Roll</div>' +
+                '<div class="text-lg font-extrabold text-white mt-1">' + fmtRange(rc.midRoll) + '</div>' +
+              '</div>' +
+              '<div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">' +
+                '<div class="text-[11px] font-semibold text-slate-400 uppercase">Dedicated Video</div>' +
+                '<div class="text-lg font-extrabold text-emerald-400 mt-1">' + fmtRange(rc.dedicated) + '</div>' +
+              '</div>' +
+              '<div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">' +
+                '<div class="text-[11px] font-semibold text-slate-400 uppercase">YouTube Short</div>' +
+                '<div class="text-lg font-extrabold text-white mt-1">' + fmtRange(rc.short) + '</div>' +
+              '</div>' +
+              '<div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800">' +
+                '<div class="text-[11px] font-semibold text-slate-400 uppercase">1 Video + 2 Shorts Bundle</div>' +
+                '<div class="text-lg font-extrabold text-indigo-400 mt-1">' + fmtRange(rc.bundle) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Ready-to-Send Brand Pitch Email</span>' +
+                '<button type="button" id="dg-copy-pitch-btn" class="dg-nav-pill px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Copy Pitch</button>' +
+              '</div>' +
+              '<pre id="dg-pitch-email-text" style="white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.55;margin:0;" class="text-slate-300">' + escHtml(rc.pitchEmail || '') + '</pre>' +
+            '</div>' +
+          '</div>';
+
+        var copyBtn = document.getElementById('dg-copy-pitch-btn');
+        if (copyBtn) {
+          copyBtn.onclick = function () {
+            var txt = document.getElementById('dg-pitch-email-text').textContent || '';
+            if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(function () {});
+            copyBtn.textContent = 'Copied!';
+            setTimeout(function () { copyBtn.textContent = 'Copy Pitch'; }, 1200);
+          };
+        }
+      }
+
       function renderRevenueLeakDiagnostic(payload) {
         if (!payload || !payload.ok || !payload.revenueLeaks || !isChannelAuditPage()) return;
         var mainEl = document.querySelector('main');
@@ -2126,7 +2197,7 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
             '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">' + cardsHtml + '</div>' +
             '<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80">' +
               '<span class="text-xs text-slate-400">Want step-by-step AI rewrites for every leaked video?</span>' +
-              '<a href="#dg-title-optimizer-section" class="inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Open AI Optimizer &rarr;</a>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;"><a href="/pricing" class="inline-flex items-center px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Fix My Leaked Videos &rarr;</a><a href="#dg-title-optimizer-section" class="inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Open AI Optimizer &rarr;</a></div>' +
             '</div>' +
           '</div>';
       }
@@ -2437,6 +2508,7 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
           });
 
           renderRevenueLeakDiagnostic(payload);
+          renderSponsorshipRateCard(payload);
           renderRetentionTools(payload);
           renderFormatAndTopVideosSection(payload);
           renderGrowthChartSection(payload);

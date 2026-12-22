@@ -1259,7 +1259,7 @@ if (preg_match('~youtube\.com/channel/(UC[a-zA-Z0-9_-]{20,})~i', $rawQuery, $m))
     $handle = preg_replace('/[^a-zA-Z0-9@._-]/', '', $rawQuery);
 }
 
-$cacheKey = 'yt_audit_v18_' . md5(strtolower($channelId ?: ($handle ?: $cleanQuery)));
+$cacheKey = 'yt_audit_v19_' . md5(strtolower($channelId ?: ($handle ?: $cleanQuery)));
 $cacheFile = $cacheDir . '/' . $cacheKey . '.json';
 $forceRefresh = (isset($_GET['refresh']) and $_GET['refresh'] === '1');
 
@@ -1584,6 +1584,73 @@ if ($isYppAdEligible) {
 $handleDisplay = $customUrl !== '' ? $customUrl : ('@' . preg_replace('/\s+/', '', strtolower($title)));
 
 
+
+function computeSponsorshipRateCard(
+    int $subscribers,
+    int $medianViews,
+    int $avgViewsPerVideo,
+    float $engagementRate,
+    string $country,
+    string $niche,
+    float $longFormRpm,
+    float $shortsViewShare,
+    string $title,
+    string $handle
+): array {
+    // Use blended realistic view expectation (median weighted higher than average to exclude outliers)
+    $expectedViews = max(250, (int)round(($medianViews * 0.65) + ($avgViewsPerVideo * 0.35)));
+
+    // Market CPM multiplier by audience country & niche
+    $tier1 = ['US', 'CA', 'GB', 'AU', 'DE', 'CH', 'NO', 'SE', 'NL', 'SG', 'AE'];
+    $midTier = ['BR', 'MX', 'ES', 'FR', 'IT', 'JP', 'KR', 'SA', 'ZA', 'MY'];
+    if (in_array($country, $tier1, true)) {
+        $baseCpm = 24.0;
+    } elseif (in_array($country, $midTier, true)) {
+        $baseCpm = 14.0;
+    } elseif ($country === 'IN') {
+        $baseCpm = 7.5;
+    } else {
+        $baseCpm = 10.0;
+    }
+
+    if (stripos($niche, 'Finance') !== false) $baseCpm *= 1.55;
+    elseif (stripos($niche, 'Tech') !== false) $baseCpm *= 1.35;
+    elseif (stripos($niche, 'Education') !== false) $baseCpm *= 1.15;
+
+    // Engagement multiplier (0.85x to 1.45x)
+    $engMult = min(1.45, max(0.85, 0.90 + ($engagementRate * 0.08)));
+    $effectiveCpm = round($baseCpm * $engMult, 2);
+
+    $midRollBase = max(40, (int)round(($expectedViews / 1000) * $effectiveCpm));
+    $dedicatedBase = max(90, (int)round($midRollBase * 2.15));
+    $shortBase = max(25, (int)round($midRollBase * 0.42));
+    $bundleBase = max(110, (int)round(($midRollBase + ($shortBase * 2)) * 0.88));
+
+    $round5 = static fn(float $v): int => max(25, (int)(round($v / 5) * 5));
+
+    $pitch = "Hi [Brand Name] Team,\n\n"
+        . "I'm reaching out from {$title} ({$handle}) — a {$niche} channel averaging "
+        . number_format($expectedViews) . " views per upload with a "
+        . number_format($engagementRate, 2) . "% engagement rate and "
+        . number_format($subscribers) . " subscribers.\n\n"
+        . "I'd love to feature [Product Name] in an upcoming video. My standard creator rates are:\n"
+        . "• 60-sec Mid-Roll Integration: $" . number_format($round5($midRollBase * 0.85)) . " – $" . number_format($round5($midRollBase * 1.25)) . "\n"
+        . "• Dedicated Video: $" . number_format($round5($dedicatedBase * 0.85)) . " – $" . number_format($round5($dedicatedBase * 1.25)) . "\n"
+        . "• YouTube Short: $" . number_format($round5($shortBase * 0.85)) . " – $" . number_format($round5($shortBase * 1.25)) . "\n\n"
+        . "Happy to share audience demographics and book a slot for next month. Let me know if you'd like to collaborate!\n\n"
+        . "Best,\n{$title}";
+
+    return [
+        'expectedViews' => $expectedViews,
+        'effectiveCpm' => $effectiveCpm,
+        'midRoll' => ['min' => $round5($midRollBase * 0.85), 'max' => $round5($midRollBase * 1.25)],
+        'dedicated' => ['min' => $round5($dedicatedBase * 0.85), 'max' => $round5($dedicatedBase * 1.25)],
+        'short' => ['min' => $round5($shortBase * 0.85), 'max' => $round5($shortBase * 1.25)],
+        'bundle' => ['min' => $round5($bundleBase * 0.85), 'max' => $round5($bundleBase * 1.25)],
+        'pitchEmail' => $pitch,
+    ];
+}
+
 function computeRevenueLeakDiagnostic(
     array $videos,
     int $subscribers,
@@ -1686,6 +1753,19 @@ function computeRevenueLeakDiagnostic(
         'leaks' => $leaks,
     ];
 }
+
+$sponsorshipRates = computeSponsorshipRateCard(
+    $subscribers,
+    $medianViews,
+    $avgViewsPerVideo,
+    $engagementRate,
+    $country,
+    $niche,
+    $longFormRpm,
+    $shortsViewShare,
+    $title,
+    $handleDisplay
+);
 
 $revenueLeaks = computeRevenueLeakDiagnostic(
     $videos,
@@ -1920,6 +2000,7 @@ $response = [
         'avgSeoScore' => $avgSeoScore,
         'outlierCount' => $outlierCount,
     ],
+    'sponsorshipRates' => $sponsorshipRates,
     'revenueLeaks' => $revenueLeaks,
     'history' => $historyLedger,
     'forecast' => $forecast,
