@@ -496,6 +496,81 @@ require_once __DIR__ . '/header.php';
     }
   }
 
+
+  /* v2.2.121 — Crisp fixed-size action icon buttons across all admin tables */
+  .dg-icon-btn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 32px !important;
+    height: 32px !important;
+    padding: 0 !important;
+    border-radius: 9px !important;
+    border: 1px solid var(--adm-border) !important;
+    background: var(--adm-surface) !important;
+    color: var(--adm-muted) !important;
+    text-decoration: none !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+    flex-shrink: 0 !important;
+  }
+  .dg-icon-btn svg {
+    width: 15px !important;
+    height: 15px !important;
+    display: block !important;
+    flex-shrink: 0 !important;
+  }
+  .dg-icon-btn.is-sky {
+    background: rgba(14, 165, 233, 0.10) !important;
+    color: #0284c7 !important;
+    border-color: rgba(14, 165, 233, 0.28) !important;
+  }
+  .dg-icon-btn.is-sky:hover {
+    background: #0284c7 !important;
+    color: #ffffff !important;
+    border-color: #0284c7 !important;
+  }
+  .dg-icon-btn.is-indigo {
+    background: rgba(99, 102, 241, 0.10) !important;
+    color: #4f46e5 !important;
+    border-color: rgba(99, 102, 241, 0.28) !important;
+  }
+  .dg-icon-btn.is-indigo:hover {
+    background: #4f46e5 !important;
+    color: #ffffff !important;
+    border-color: #4f46e5 !important;
+  }
+  .dg-icon-btn.is-success {
+    background: rgba(16, 185, 129, 0.12) !important;
+    color: #059669 !important;
+    border-color: rgba(16, 185, 129, 0.28) !important;
+  }
+  .dg-icon-btn.is-success:hover {
+    background: #059669 !important;
+    color: #ffffff !important;
+    border-color: #059669 !important;
+  }
+  .dg-icon-btn.is-amber {
+    background: rgba(245, 158, 11, 0.12) !important;
+    color: #d97706 !important;
+    border-color: rgba(245, 158, 11, 0.30) !important;
+  }
+  .dg-icon-btn.is-amber:hover {
+    background: #d97706 !important;
+    color: #ffffff !important;
+    border-color: #d97706 !important;
+  }
+  .dg-icon-btn.is-danger {
+    background: rgba(244, 63, 94, 0.10) !important;
+    color: #e11d48 !important;
+    border-color: rgba(244, 63, 94, 0.28) !important;
+  }
+  .dg-icon-btn.is-danger:hover {
+    background: #e11d48 !important;
+    color: #ffffff !important;
+    border-color: #e11d48 !important;
+  }
+
 </style>
 
 <section class="dg-admin-root">
@@ -504,13 +579,6 @@ require_once __DIR__ . '/header.php';
     <!-- LEFT SIDEBAR -->
     <aside class="dg-adm-aside">
       <div>
-        <div class="dg-adm-brand">
-          <div class="dg-adm-avatar">DG</div>
-          <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:700;color:var(--adm-text);line-height:1.2;">dginfotech.ai</div>
-            <div style="font-size:11px;color:var(--adm-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($adminUser['email'], ENT_QUOTES, 'UTF-8') ?></div>
-          </div>
-        </div>
 
         <nav>
           <div class="dg-adm-group-label">Workspace</div>
