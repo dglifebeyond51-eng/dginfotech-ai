@@ -352,7 +352,7 @@ require_once __DIR__ . '/header.php';
         '<td class="py-3 pr-3 font-semibold text-indigo-400">' + esc(p.category) + '</td>' +
         '<td class="py-3 px-3"><div class="font-bold text-white">' + esc(p.product_name) + '</div><div class="text-[11px] text-slate-400 truncate max-w-[260px]">' + esc(p.affiliate_url) + '</div></td>' +
         '<td class="py-3 px-3 text-slate-300 text-xs">' + esc(p.keywords) + '</td>' +
-        '<td class="py-3 pl-3 text-right"><button type="button" onclick="delAffProd(' + p.id + ')" class="text-xs text-rose-400 font-semibold cursor-pointer">Delete</button></td>' +
+        '<td class="py-3 pl-3 text-right"><button type="button" data-del-trigger="' + esc(item.id) + '" title="Delete product" style="display:inline-flex;align-items:center;gap:0.35rem;padding:0.4em 0.7em;border-radius:0.55rem;border:1px solid rgba(244,63,94,0.3);background:rgba(244,63,94,0.08);color:#e11d48;font-size:0.75rem;font-weight:700;cursor:pointer;white-space:nowrap;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg><span>Delete</span></button></td>' +
       '</tr>';
     }).join('');
   }
@@ -404,6 +404,61 @@ require_once __DIR__ . '/header.php';
 
   loadProducts();
 })();
+
+  // v2.2.153: Inline same-page delete confirmation with trash icon
+  document.addEventListener('click', function (e) {
+    var trig = e.target.closest('[data-del-trigger]');
+    if (trig) {
+      e.preventDefault();
+      var id = trig.getAttribute('data-del-trigger');
+      var cell = trig.parentElement;
+      if (!cell) return;
+      cell.dataset.origHtml = cell.innerHTML;
+      cell.innerHTML =
+        '<div style="display:inline-flex;align-items:center;gap:0.35rem;white-space:nowrap;">' +
+          '<button type="button" data-del-confirm="' + esc(id) + '" style="padding:0.35em 0.65em;border-radius:0.5rem;background:#e11d48;color:#fff;font-size:0.72rem;font-weight:700;border:none;cursor:pointer;">Yes</button>' +
+          '<button type="button" data-del-cancel="1" style="padding:0.35em 0.65em;border-radius:0.5rem;background:var(--dg-surface-2);color:var(--dg-text);border:1px solid var(--dg-border);font-size:0.72rem;font-weight:700;cursor:pointer;">No</button>' +
+        '</div>';
+      return;
+    }
+
+    var cancelBtn = e.target.closest('[data-del-cancel]');
+    if (cancelBtn) {
+      var wrap = cancelBtn.closest('td, div');
+      var cell = wrap && wrap.parentElement ? wrap.parentElement : wrap;
+      if (cell && cell.dataset.origHtml) {
+        cell.innerHTML = cell.dataset.origHtml;
+      }
+      return;
+    }
+
+    var confirmBtn = e.target.closest('[data-del-confirm]');
+    if (confirmBtn) {
+      var delId = confirmBtn.getAttribute('data-del-confirm');
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = '...';
+      fetch('/affiliate-api.php?action=delete_product', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: delId })
+      })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.ok) {
+          var row = confirmBtn.closest('tr');
+          if (row) row.remove();
+        } else {
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = 'Yes';
+        }
+      })
+      .catch(function () {
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Yes';
+      });
+    }
+  });
+
 </script>
 
 <?php require_once __DIR__ . '/footer.php'; ?>
