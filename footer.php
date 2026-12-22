@@ -48,11 +48,11 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
         <div class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Creator Tools</h3>
           <ul class="space-y-2.5 text-xs sm:text-sm">
-            <li><a href="/" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Channel Audit &amp; Analyzer</a></li>
-            <li><a href="/compare" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Compare Channels Side-by-Side</a></li>
-            <li><a href="/revenue-estimator" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">YouTube Revenue &amp; RPM Estimator</a></li>
-            <li><a href="/outliers-seo" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Viral Outliers &amp; SEO Scanner</a></li>
-            <li><a href="/growth-forecaster" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">1/3/5-Year Growth Forecaster</a></li>
+            <li><a href="/" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Channel Audit &amp; Analyzer</a></li>
+            <li><a href="/compare" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Compare Channels Side-by-Side</a></li>
+            <li><a href="/revenue-estimator" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">YouTube Revenue &amp; RPM Estimator</a></li>
+            <li><a href="/outliers-seo" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Viral Outliers &amp; SEO Scanner</a></li>
+            <li><a href="/growth-forecaster" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">1/3/5-Year Growth Forecaster</a></li>
           </ul>
         </div>
 
@@ -60,11 +60,11 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
         <div class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Rankings &amp; Intelligence</h3>
           <ul class="space-y-2.5 text-xs sm:text-sm">
-            <li><a href="/directory" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Audited Channels Directory</a></li>
-            <li><a href="/top-channels" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Top YouTube Channels</a></li>
-            <li><a href="/niche-benchmarks" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Niche &amp; Country RPM Benchmarks</a></li>
-            <li><a href="/top-websites" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Live Domain &amp; Website Checker</a></li>
-            <li><a href="/sitemap.xml" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">XML Sitemap</a></li>
+            <li><a href="/directory" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Audited Channels Directory</a></li>
+            <li><a href="/top-channels" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Top YouTube Channels</a></li>
+            <li><a href="/niche-benchmarks" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Niche &amp; Country RPM Benchmarks</a></li>
+            <li><a href="/top-websites" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Live Domain &amp; Website Checker</a></li>
+            <li><a href="/sitemap.xml" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">XML Sitemap</a></li>
           </ul>
         </div>
 
@@ -72,14 +72,14 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
         <div class="space-y-3">
           <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Account &amp; Legal</h3>
           <ul class="space-y-2.5 text-xs sm:text-sm">
-            <li><a href="/login" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Sign In / Sign Up</a></li>
-            <li><a href="/dashboard" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Dashboard &amp; Watchlist</a></li>
-            <li><a href="/methodology" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Analytics Methodology</a></li>
-            <li><a href="/pricing" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
-            <li><a href="/privacy-policy" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Privacy Policy</a></li>
-            <li><a href="/terms" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Terms of Service</a></li>
-<li><a href="/contact" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap hover:text-indigo-400 transition">Contact Support</a></li>
-            <li><a href="mailto:<?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?>" class="dg-footer-link inline-flex items-center gap-1.5 whitespace-nowrap text-indigo-400 hover:text-indigo-300 transition"><?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?></a></li>
+            <li><a href="/login" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Sign In / Sign Up</a></li>
+            <li><a href="/dashboard" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Dashboard &amp; Watchlist</a></li>
+            <li><a href="/methodology" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Analytics Methodology</a></li>
+            <li><a href="/pricing" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Pricing &amp; Plans</a></li>
+            <li><a href="/privacy-policy" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Privacy Policy</a></li>
+            <li><a href="/terms" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Terms of Service</a></li>
+<li><a href="/contact" class="dg-footer-link inline-flex items-center gap-1.5 hover:text-indigo-400 transition">Contact Support</a></li>
+            <li><a href="mailto:<?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?>" class="dg-footer-link inline-flex items-center gap-1.5 text-indigo-400 hover:text-indigo-300 transition"><?= htmlspecialchars($supportEmail, ENT_QUOTES, 'UTF-8') ?></a></li>
           </ul>
         </div>
       </div>
@@ -238,6 +238,21 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
       background-color: rgba(15, 23, 42, 0.72) !important;
       box-shadow: 0 12px 30px -10px rgba(2, 6, 23, 0.55) !important;
     }
+    
+    html.dark .dg-static-faq-card,
+    html.dark main .dg-static-faq-card,
+    html[data-theme="dark"] .dg-static-faq-card {
+      background-color: rgba(15, 23, 42, 0.85) !important;
+      border-color: rgba(51, 65, 85, 0.85) !important;
+      color: #f1f5f9 !important;
+    }
+    html.dark .dg-static-faq-card summary,
+    html.dark .dg-static-faq-card p,
+    html.dark .dg-static-faq-card h2,
+    html.dark .dg-static-faq-card h3 {
+      color: #e2e8f0 !important;
+    }
+
     html.light .dg-static-faq-card,
     html.light main .dg-static-faq-card,
     html.light-theme .dg-static-faq-card,
@@ -1137,8 +1152,8 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
               card.classList.add('dg-static-faq-card', 'rounded-3xl', 'border', 'shadow-xl');
               card.style.setProperty('padding', '2rem', 'important');
               card.style.setProperty('border-radius', '1.5rem', 'important');
-              card.style.setProperty('background-color', isLight ? '#ffffff' : 'rgba(15, 23, 42, 0.72)', 'important');
-              card.style.setProperty('border-color', isLight ? '#e2e8f0' : 'rgba(30, 41, 59, 0.9)', 'important');
+              card.style.removeProperty('background-color');
+              card.style.removeProperty('border-color');
             }
           }
         }

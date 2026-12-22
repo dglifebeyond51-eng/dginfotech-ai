@@ -1188,6 +1188,36 @@ $svgFaviconDataUri = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/sv
             }
           }
 
+      
+          // v2.2.144: Auto-report Dark Mode white-card / low-contrast & footer collision to AI Bug Inbox
+          var isDarkNow = document.documentElement.classList.contains('dark') || document.documentElement.getAttribute('data-theme') === 'dark';
+          if (isDarkNow) {
+            document.querySelectorAll('main section, main details, .dg-static-faq-card').forEach(function (el) {
+              var bg = window.getComputedStyle(el).backgroundColor || '';
+              if (bg === 'rgb(255, 255, 255)' || bg === 'rgba(255, 255, 255, 1)') {
+                sendBugReport({
+                  type: 'ux_dark_mode_white_bg',
+                  severity: 'high',
+                  message: 'White background detected in Dark Mode on ' + window.location.pathname,
+                  selector: el.id ? ('#' + el.id) : el.className.toString().slice(0, 80)
+                });
+              }
+            });
+          }
+          var ftrCols = document.querySelectorAll('#dg-global-footer .grid > div');
+          if (ftrCols.length >= 2) {
+            var c0 = ftrCols[0].getBoundingClientRect();
+            var c1 = ftrCols[1].getBoundingClientRect();
+            if (Math.abs(c0.top - c1.top) < 20 && c0.right > c1.left + 4) {
+              sendBugReport({
+                type: 'ux_footer_overlap',
+                severity: 'medium',
+                message: 'Footer column overlap detected on ' + window.location.pathname,
+                selector: '#dg-global-footer'
+              });
+            }
+          }
+
       window.addEventListener('load', function () {
         setTimeout(scanDisplayBugs, 1200);
         setTimeout(scanDisplayBugs, 3500);
