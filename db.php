@@ -12,6 +12,9 @@ if (session_status() === PHP_SESSION_NONE) {
 function getDB(bool $forceReconnect = false): PDO
 {
     static $pdo = null;
+    if ($forceReconnect) {
+        $pdo = null;
+    }
     if ($pdo instanceof PDO) {
         return $pdo;
     }
