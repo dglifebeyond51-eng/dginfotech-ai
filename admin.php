@@ -251,13 +251,15 @@ require_once __DIR__ . '/header.php';
       <div>
 
         <nav>
-          <div class="dg-adm-group-label">Workspace</div>
+          <div class="dg-adm-group-label">Overview</div>
           <a href="/admin?tab=overview" class="dg-adm-link <?= $activeTab === 'overview' ? 'is-active' : '' ?>">
             <span class="dg-adm-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
               Overview
             </span>
           </a>
+
+          <div class="dg-adm-group-label">Growth &amp; Revenue</div>
           <a href="/admin-subscriptions.php" class="dg-adm-link">
             <span class="dg-adm-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
@@ -272,15 +274,8 @@ require_once __DIR__ . '/header.php';
             </span>
             <span class="dg-adm-badge <?= $leadsQueuedCount > 0 ? 'dg-adm-badge-ok' : '' ?>"><?= number_format($leadsQueuedCount) ?></span>
           </a>
-          <a href="/admin?tab=bugs" class="dg-adm-link <?= $activeTab === 'bugs' ? 'is-active' : '' ?>">
-            <span class="dg-adm-link-left">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-              AI Bug Inbox
-            </span>
-            <span class="dg-adm-badge <?= $openBugCount > 0 ? 'dg-adm-badge-alert' : '' ?>"><?= $openBugCount ?></span>
-          </a>
 
-          <div class="dg-adm-group-label">Intelligence</div>
+          <div class="dg-adm-group-label">Audience &amp; Usage</div>
           <a href="/admin?tab=queries" class="dg-adm-link <?= $activeTab === 'queries' ? 'is-active' : '' ?>">
             <span class="dg-adm-link-left">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
@@ -301,6 +296,15 @@ require_once __DIR__ . '/header.php';
               Members
             </span>
             <span class="dg-adm-badge"><?= number_format($totalUsers) ?></span>
+          </a>
+
+          <div class="dg-adm-group-label">System &amp; QA</div>
+          <a href="/admin?tab=bugs" class="dg-adm-link <?= $activeTab === 'bugs' ? 'is-active' : '' ?>">
+            <span class="dg-adm-link-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+              AI Bug Inbox
+            </span>
+            <span class="dg-adm-badge <?= $openBugCount > 0 ? 'dg-adm-badge-alert' : '' ?>"><?= $openBugCount ?></span>
           </a>
           <a href="/admin?tab=ui-audit" class="dg-adm-link <?= $activeTab === 'ui-audit' ? 'is-active' : '' ?>">
             <span class="dg-adm-link-left">
