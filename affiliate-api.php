@@ -1,5 +1,5 @@
 <?php
-// affiliate-api.php — Backend API for DG Affiliate Manager (Products, Matching, Backups & Restore)
+// affiliate-api.php — Dynamic AI Affiliate Manager (YouTube + Gemini Auto-Discovery, Products, Backups & Jobs)
 ob_start();
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
@@ -25,7 +25,6 @@ if (!$user) {
 $userId = (int)$user['id'];
 $pdo = getDB();
 
-// Ensure tables exist
 $pdo->exec("
     CREATE TABLE IF NOT EXISTS affiliate_products (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -79,10 +78,100 @@ $action = strtolower(trim((string)($_GET['action'] ?? $_POST['action'] ?? '')));
 $input = json_decode((string)file_get_contents('php://input'), true);
 if (!is_array($input)) $input = $_POST;
 
+// Fetch channel videos via existing /api.php
+function affFetchChannelData(string $handle): ?array
+{
+    $base = defined('SITE_URL') ? rtrim(SITE_URL, '/') : 'https://dginfotech.ai';
+    $url = $base . '/api.php?q=' . urlencode($handle);
+    $ctx = stream_context_create(['http' => ['timeout' => 15, 'ignore_errors' => true]]);
+    $raw = @file_get_contents($url, false, $ctx);
+    $data = is_string($raw) ? json_decode($raw, true) : null;
+    return (is_array($data) && !empty($data['ok'])) ? $data : null;
+}
+
+// Call Gemini API for dynamic high-converting affiliate suggestions
+function affSuggestWithGemini(string $channelTitle, string $niche, array $videoTitles): array
+{
+    $key = defined('GEMINI_API_KEY') ? trim((string)GEMINI_API_KEY) : '';
+    $model = defined('GEMINI_MODEL') ? trim((string)GEMINI_MODEL) : 'gemini-2.0-flash';
+    if ($key === '' || strpos($key, 'REPLACE_WITH') !== false || !function_exists('curl_init')) {
+        return [];
+    }
+
+    $titlesList = implode("\n", array_slice(array_map(static fn($t) => '- ' . substr((string)$t, 0, 90), $videoTitles), 0, 15));
+    $prompt = "You are a YouTube monetization & affiliate expert. Analyze this channel:\n"
+        . "Channel: {$channelTitle}\n"
+        . "Niche: {$niche}\n"
+        . "Recent Videos:\n{$titlesList}\n\n"
+        . "Return ONLY a valid JSON array (no markdown fences) of 6 high-rated, high-converting affiliate product ideas that naturally fit these videos. Each object MUST have these exact keys:\n"
+        . "category, product_name, keywords (comma-separated lowercase match words), promo_text_en (short CTA line), promo_text_hi (short Hindi CTA line), promo_text_mr (short Marathi CTA line), avg_rating (e.g. '4.6/5'), search_hint (short Amazon/Flipkart search term).";
+
+    $url = 'https://generativelanguage.googleapis.com/v1beta/models/' . urlencode($model) . ':generateContent?key=' . urlencode($key);
+    $payload = json_encode([
+        'contents' => [['parts' => [['text' => $prompt]]]],
+        'generationConfig' => ['temperature' => 0.4, 'maxOutputTokens' => 1200],
+    ]);
+
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_POST           => true,
+        CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+        CURLOPT_POSTFIELDS     => $payload,
+        CURLOPT_TIMEOUT        => 20,
+    ]);
+    $raw = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if (!is_string($raw) || $code < 200 || $code >= 300) return [];
+    $dec = json_decode($raw, true);
+    $text = (string)($dec['candidates'][0]['content']['parts'][0]['text'] ?? '');
+    $text = trim(preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $text));
+    $items = json_decode($text, true);
+    return is_array($items) ? $items : [];
+}
+
 if ($action === 'list_products') {
     $stmt = $pdo->prepare('SELECT * FROM affiliate_products WHERE user_id = ? ORDER BY id DESC');
     $stmt->execute([$userId]);
-    affJson(['ok' => true, 'products' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
+    $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $catStmt = $pdo->prepare('SELECT DISTINCT category FROM affiliate_products WHERE user_id = ? ORDER BY category ASC');
+    $catStmt->execute([$userId]);
+    $categories = $catStmt->fetchAll(PDO::FETCH_COLUMN);
+
+    affJson(['ok' => true, 'products' => $products, 'categories' => $categories]);
+}
+
+if ($action === 'auto_discover') {
+    $handle = trim((string)($input['handle'] ?? ''));
+    if ($handle === '') {
+        affJson(['ok' => false, 'error' => 'Enter a YouTube @handle to auto-detect best affiliate products.'], 400);
+    }
+
+    $data = affFetchChannelData($handle);
+    if (!$data) {
+        affJson(['ok' => false, 'error' => 'Could not fetch videos for ' . $handle . '.'], 404);
+    }
+
+    $chTitle = (string)($data['channel']['title'] ?? $handle);
+    $niche   = (string)($data['channel']['niche'] ?? 'General');
+    $videos  = is_array($data['videos'] ?? null) ? $data['videos'] : [];
+    $titles  = array_column($videos, 'title');
+
+    $suggestions = affSuggestWithGemini($chTitle, $niche, $titles);
+    if (empty($suggestions)) {
+        affJson(['ok' => false, 'error' => 'AI suggestions temporarily unavailable. Please try again in a moment.'], 502);
+    }
+
+    affJson([
+        'ok' => true,
+        'channel' => $chTitle,
+        'niche' => $niche,
+        'videosScanned' => count($videos),
+        'suggestions' => $suggestions,
+    ]);
 }
 
 if ($action === 'add_product') {
@@ -95,11 +184,11 @@ if ($action === 'add_product') {
     $mr    = substr(trim((string)($input['promo_text_mr'] ?? '')), 0, 300);
 
     if ($name === '' || $url === '' || !preg_match('~^https?://~i', $url)) {
-        affJson(['ok' => false, 'error' => 'Product name and a valid https:// affiliate URL are required.'], 400);
+        affJson(['ok' => false, 'error' => 'Product name and a valid https:// affiliate link are required.'], 400);
     }
 
     $ins = $pdo->prepare('INSERT INTO affiliate_products (user_id, category, keywords, product_name, affiliate_url, promo_text_en, promo_text_hi, promo_text_mr) VALUES (?, ?, ?, ?, ?, ?, ?, ?)');
-    $ins->execute([$userId, $cat, $kw, $name, $url, $en, $hi, $mr]);
+    $ins->execute([$userId, $cat, $kw !== '' ? $kw : strtolower($cat), $name, $url, $en, $hi, $mr]);
     affJson(['ok' => true, 'id' => (int)$pdo->lastInsertId()]);
 }
 
@@ -120,15 +209,11 @@ if ($action === 'preview_matches') {
     $stmt->execute([$userId]);
     $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
     if (empty($products)) {
-        affJson(['ok' => false, 'error' => 'Add at least one affiliate product first.'], 400);
+        affJson(['ok' => false, 'error' => 'Save at least one affiliate product in Step 1 first.'], 400);
     }
 
-    // Reuse existing /api.php audit engine over HTTP for the channel's recent videos
-    $apiUrl = (defined('SITE_URL') ? SITE_URL : 'https://dginfotech.ai') . '/api.php?q=' . urlencode($channelHandle);
-    $ctx = stream_context_create(['http' => ['timeout' => 15, 'ignore_errors' => true]]);
-    $raw = @file_get_contents($apiUrl, false, $ctx);
-    $data = is_string($raw) ? json_decode($raw, true) : null;
-    if (!is_array($data) || empty($data['ok']) || empty($data['videos'])) {
+    $data = affFetchChannelData($channelHandle);
+    if (!$data || empty($data['videos'])) {
         affJson(['ok' => false, 'error' => 'Could not fetch videos for ' . $channelHandle . '.'], 404);
     }
 
@@ -164,10 +249,8 @@ if ($action === 'preview_matches') {
                 'product_name' => $bestProd['product_name'],
                 'affiliate_url' => $bestProd['affiliate_url'],
                 'append_block' => $block,
-                'already_exists' => false,
             ];
 
-            // Save backup & preview job record safely
             $bkp = $pdo->prepare('INSERT IGNORE INTO video_description_backups (user_id, video_id, original_title, original_description) VALUES (?, ?, ?, ?)');
             $bkp->execute([$userId, $vidId, $vTitle, '']);
 
