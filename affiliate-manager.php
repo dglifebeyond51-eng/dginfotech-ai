@@ -54,7 +54,7 @@ require_once __DIR__ . '/header.php';
   <div id="aff-panel-discover" class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-5">
     <div>
       <h2 class="text-lg font-bold text-white">Auto-Discover High-Rated Affiliate Products</h2>
-      <p class="text-xs text-slate-400 mt-0.5">Nothing is hardcoded. We read your actual channel niche and recent video titles, then suggest top-converting products automatically.</p>
+
     </div>
 
     <form id="aff-discover-form" class="flex flex-wrap gap-2.5">
@@ -185,7 +185,6 @@ require_once __DIR__ . '/header.php';
       }
       status.innerHTML = '&#10003; Found <strong>' + d.suggestions.length + ' high-rated product ideas</strong> for <strong>' + esc(d.channel) + '</strong> (' + esc(d.niche) + ', ' + d.videosScanned + ' videos analyzed). Just paste your affiliate link and click Save:';
       grid.innerHTML = d.suggestions.map(function (s, i) {
-        var amzSearch = 'https://www.amazon.in/s?k=' + encodeURIComponent(s.search_hint || s.product_name);
         return (
           '<div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col gap-2.5">' +
             '<div class="flex items-center justify-between gap-2">' +
@@ -194,7 +193,6 @@ require_once __DIR__ . '/header.php';
             '</div>' +
             '<div class="text-sm font-bold text-white">' + esc(s.product_name) + '</div>' +
             '<div class="text-[11px] text-slate-400 leading-relaxed">' + esc(s.promo_text_en) + '</div>' +
-            '<a href="' + amzSearch + '" target="_blank" rel="noopener" class="text-[11px] font-semibold text-indigo-400 hover:underline">Find on Amazon.in &rarr;</a>' +
             '<input type="url" id="aff-url-' + i + '" placeholder="Paste your affiliate link (https://...)" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white">' +
             '<button type="button" data-save-idx="' + i + '" class="w-full py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">+ Save to My Catalog</button>' +
           '</div>'
@@ -207,7 +205,7 @@ require_once __DIR__ . '/header.php';
           var item = d.suggestions[idx];
           var urlVal = (document.getElementById('aff-url-' + idx).value || '').trim();
           if (!urlVal) {
-            alert('Please paste your affiliate link first (click "Find on Amazon.in" if you need one).');
+            alert('Please paste your affiliate link first.');
             return;
           }
           fetch('/affiliate-api.php?action=add_product', {
