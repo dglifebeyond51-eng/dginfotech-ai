@@ -1,6 +1,7 @@
 <?php
 // affiliate-api.php — Dynamic AI Affiliate Manager (YouTube + Gemini Auto-Discovery, Products, Backups & Jobs)
 ob_start();
+@set_time_limit(45);
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 header('Content-Type: application/json; charset=UTF-8');
@@ -132,7 +133,7 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
         $discovered = json_decode((string)@file_get_contents($modelCache), true) ?: [];
     } else {
         $lmCh = curl_init('https://generativelanguage.googleapis.com/v1beta/models?key=' . urlencode($key));
-        curl_setopt_array($lmCh, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+        curl_setopt_array($lmCh, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_CONNECTTIMEOUT => 3]);
         $lmRaw = curl_exec($lmCh);
         curl_close($lmCh);
         $lmDec = is_string($lmRaw) ? json_decode($lmRaw, true) : null;
@@ -152,7 +153,7 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
     }
     foreach ($discovered as $dm) { $models[] = $dm; }
     foreach (['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'] as $fb) { $models[] = $fb; }
-    $models = array_values(array_unique(array_filter($models)));
+    $models = array_slice(array_values(array_unique(array_filter($models))), 0, 3);
 
     $cleanTitles = array_map(static function ($t) {
         $s = @iconv('UTF-8', 'UTF-8//IGNORE', (string)$t);
@@ -195,7 +196,8 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
             CURLOPT_POST           => true,
             CURLOPT_HTTPHEADER     => ['Content-Type: application/json', 'Content-Length: ' . strlen($payload)],
             CURLOPT_POSTFIELDS     => $payload,
-            CURLOPT_TIMEOUT        => 25,
+            CURLOPT_TIMEOUT        => 10,
+            CURLOPT_CONNECTTIMEOUT => 4,
             CURLOPT_SSL_VERIFYPEER => true,
         ]);
         $raw = curl_exec($ch);

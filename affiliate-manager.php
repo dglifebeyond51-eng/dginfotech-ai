@@ -178,13 +178,18 @@ require_once __DIR__ . '/header.php';
     status.textContent = 'Scanning ' + handle + ' videos & asking AI for high-rated affiliate products...';
     grid.innerHTML = '';
 
+    var affCtrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var affTimer = affCtrl ? setTimeout(function () { affCtrl.abort(); }, 25000) : null;
+
     fetch('/affiliate-api.php?action=auto_discover', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: affCtrl ? affCtrl.signal : undefined,
       body: JSON.stringify({ handle: handle })
     })
     .then(function (r) { return r.json(); })
     .then(function (d) {
+      if (affTimer) clearTimeout(affTimer);
       btn.disabled = false;
       if (!d.ok) {
         status.textContent = d.error || 'Could not auto-discover products.';
@@ -248,8 +253,9 @@ require_once __DIR__ . '/header.php';
       });
     })
     .catch(function () {
+      if (affTimer) clearTimeout(affTimer);
       btn.disabled = false;
-      status.textContent = 'Network error. Please try again.';
+      status.textContent = 'Request timed out. Please try again.';
     });
   });
 
