@@ -2071,6 +2071,66 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
         });
       }
 
+
+      function renderRevenueLeakDiagnostic(payload) {
+        if (!payload || !payload.ok || !payload.revenueLeaks || !isChannelAuditPage()) return;
+        var mainEl = document.querySelector('main');
+        if (!mainEl) return;
+
+        var rl = payload.revenueLeaks;
+        var leaks = Array.isArray(rl.leaks) ? rl.leaks : [];
+        if (leaks.length === 0) return;
+
+        var sec = document.getElementById('dg-revenue-leak-section');
+        if (!sec) {
+          sec = document.createElement('section');
+          sec.id = 'dg-revenue-leak-section';
+          var optSec = document.getElementById('dg-title-optimizer-section');
+          if (optSec && optSec.parentElement === mainEl) {
+            mainEl.insertBefore(sec, optSec);
+          } else {
+            mainEl.appendChild(sec);
+          }
+        }
+
+        var cardsHtml = leaks.map(function (l) {
+          var sevBadge = l.severity === 'high'
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-500/15 border border-rose-500/30 text-rose-400">High Impact</span>'
+            : '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/15 border border-amber-500/30 text-amber-400">Medium</span>';
+          return (
+            '<div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 flex flex-col gap-2">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                sevBadge +
+                '<span class="text-xs font-extrabold text-emerald-400">+$' + fmtNum(Math.round(Number(l.monthlyUpside || 0))) + '/mo</span>' +
+              '</div>' +
+              '<div class="text-sm font-bold text-white">' + escHtml(l.title || '') + '</div>' +
+              '<p class="text-xs text-slate-400 leading-relaxed">' + escHtml(l.impact || '') + '</p>' +
+              '<div class="text-xs text-indigo-300 font-semibold mt-auto pt-1">Fix: ' + escHtml(l.fix || '') + '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        sec.innerHTML =
+          '<div class="w-full rounded-3xl bg-slate-900/70 border border-slate-800 p-6 sm:p-8 shadow-xl space-y-5">' +
+            '<div class="flex flex-wrap items-start justify-between gap-4">' +
+              '<div>' +
+                '<span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[11px] font-bold uppercase tracking-wider mb-1.5">AI Revenue Leak Diagnostic</span>' +
+                '<h2 class="text-lg sm:text-xl font-extrabold text-white">Estimated Money Left on the Table</h2>' +
+                '<p class="text-xs text-slate-400 mt-1">' + leaks.length + ' fixable revenue gap(s) detected from your live uploads &amp; RPM mix.</p>' +
+              '</div>' +
+              '<div class="text-left sm:text-right">' +
+                '<div class="text-2xl sm:text-3xl font-extrabold text-emerald-400">+$' + fmtNum(Math.round(Number(rl.totalMonthlyUpside || 0))) + '<span class="text-sm font-semibold text-slate-400">/mo</span></div>' +
+                '<div class="text-xs text-slate-400">~+$' + fmtNum(Math.round(Number(rl.totalAnnualUpside || 0))) + '/year upside</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">' + cardsHtml + '</div>' +
+            '<div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80">' +
+              '<span class="text-xs text-slate-400">Want step-by-step AI rewrites for every leaked video?</span>' +
+              '<a href="#dg-title-optimizer-section" class="inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Open AI Optimizer &rarr;</a>' +
+            '</div>' +
+          '</div>';
+      }
+
       function renderRetentionTools(payload) {
         if (!payload || !payload.ok || !payload.channel) return;
         var mainEl = document.querySelector('main');
@@ -2376,6 +2436,7 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
             }
           });
 
+          renderRevenueLeakDiagnostic(payload);
           renderRetentionTools(payload);
           renderFormatAndTopVideosSection(payload);
           renderGrowthChartSection(payload);

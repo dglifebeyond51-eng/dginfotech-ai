@@ -1259,7 +1259,7 @@ if (preg_match('~youtube\.com/channel/(UC[a-zA-Z0-9_-]{20,})~i', $rawQuery, $m))
     $handle = preg_replace('/[^a-zA-Z0-9@._-]/', '', $rawQuery);
 }
 
-$cacheKey = 'yt_audit_v17_' . md5(strtolower($channelId ?: ($handle ?: $cleanQuery)));
+$cacheKey = 'yt_audit_v18_' . md5(strtolower($channelId ?: ($handle ?: $cleanQuery)));
 $cacheFile = $cacheDir . '/' . $cacheKey . '.json';
 $forceRefresh = (isset($_GET['refresh']) and $_GET['refresh'] === '1');
 
@@ -1583,6 +1583,122 @@ if ($isYppAdEligible) {
 
 $handleDisplay = $customUrl !== '' ? $customUrl : ('@' . preg_replace('/\s+/', '', strtolower($title)));
 
+
+function computeRevenueLeakDiagnostic(
+    array $videos,
+    int $subscribers,
+    int $monthlyViews,
+    float $longFormRpm,
+    float $shortsRpm,
+    float $shortsViewShare,
+    int $avgSeoScore,
+    bool $isYppAdEligible,
+    float $potentialMonthlyRevenue
+): array {
+    $leaks = [];
+    $totalMonthlyUpside = 0.0;
+
+    $longCount = 0;
+    $shortMidrollMissed = 0;
+    $lowSeoCount = 0;
+    $noLinkCount = 0;
+    foreach ($videos as $v) {
+        if (empty($v['isShort'])) {
+            $longCount++;
+            $dur = (int)($v['durationSec'] ?? 0);
+            if ($dur >= 180 && $dur < 480) {
+                $shortMidrollMissed++;
+            }
+        }
+        if ((int)($v['seoScore'] ?? 0) < 72) {
+            $lowSeoCount++;
+        }
+    }
+
+    // Leak 1: Sub-8-Minute Videos (Missing Mid-Roll Ads)
+    if ($longCount >= 3 && $shortMidrollMissed >= 2) {
+        $ratio = $shortMidrollMissed / max(1, $longCount);
+        $baseRev = $isYppAdEligible ? (($monthlyViews * (1 - $shortsViewShare)) / 1000 * $longFormRpm) : $potentialMonthlyRevenue;
+        $upside = round(max(15.0, $baseRev * 0.28 * $ratio), 2);
+        $totalMonthlyUpside += $upside;
+        $leaks[] = [
+            'id' => 'midroll_gap',
+            'severity' => 'high',
+            'title' => $shortMidrollMissed . ' long-form video(s) under 8 minutes',
+            'impact' => 'Missing YouTube mid-roll ad slots (typically 25–35% higher RPM).',
+            'fix' => 'Extend core tutorials/stories past 8:05 with natural chapter transitions.',
+            'monthlyUpside' => $upside,
+        ];
+    }
+
+    // Leak 2: Low SEO / Discoverability Score
+    if ($avgSeoScore < 76 && count($videos) > 0) {
+        $gapPts = 82 - $avgSeoScore;
+        $upliftPct = min(0.35, max(0.08, $gapPts * 0.012));
+        $baseRev = max(25.0, $potentialMonthlyRevenue);
+        $upside = round($baseRev * $upliftPct, 2);
+        $totalMonthlyUpside += $upside;
+        $leaks[] = [
+            'id' => 'seo_gap',
+            'severity' => $avgSeoScore < 60 ? 'high' : 'medium',
+            'title' => 'Average SEO score is ' . $avgSeoScore . '/100 (' . $lowSeoCount . ' videos under 72)',
+            'impact' => 'Weaker titles, descriptions, and tags limit browse & search impressions.',
+            'fix' => 'Use the High-CTR Title & Tag Generator below to refresh your top 10 uploads.',
+            'monthlyUpside' => $upside,
+        ];
+    }
+
+    // Leak 3: Shorts-Heavy RPM Dilution
+    if ($shortsViewShare >= 0.60 && $monthlyViews >= 10000) {
+        $shiftViews = $monthlyViews * 0.15;
+        $rpmDiff = max(0.40, $longFormRpm - $shortsRpm);
+        $upside = round(($shiftViews / 1000) * $rpmDiff, 2);
+        $totalMonthlyUpside += $upside;
+        $leaks[] = [
+            'id' => 'shorts_dilution',
+            'severity' => 'medium',
+            'title' => round($shortsViewShare * 100) . '% of views come from Shorts ($' . number_format($shortsRpm, 2) . ' RPM)',
+            'impact' => 'Long-form pays ~' . number_format($longFormRpm / max(0.01, $shortsRpm), 1) . 'x more per 1,000 views.',
+            'fix' => 'Link top Shorts to related 8+ minute long-form videos using Related Video pins.',
+            'monthlyUpside' => $upside,
+        ];
+    }
+
+    // Leak 4: Pre-YPP Monetization Unlock
+    if (!$isYppAdEligible && $subscribers < 1000) {
+        $remaining = 1000 - $subscribers;
+        $upside = round(max(20.0, $potentialMonthlyRevenue), 2);
+        $totalMonthlyUpside += $upside;
+        $leaks[] = [
+            'id' => 'ypp_unlock',
+            'severity' => 'high',
+            'title' => number_format($remaining) . ' subscribers away from YPP ad revenue',
+            'impact' => 'AdSense sharing is locked until 1,000 subscribers (plus 4K watch hrs or 10M Shorts views).',
+            'fix' => 'Add affiliate/product links in descriptions now to monetize before YPP.',
+            'monthlyUpside' => $upside,
+        ];
+    }
+
+    return [
+        'leakCount' => count($leaks),
+        'totalMonthlyUpside' => round($totalMonthlyUpside, 2),
+        'totalAnnualUpside' => round($totalMonthlyUpside * 12, 2),
+        'leaks' => $leaks,
+    ];
+}
+
+$revenueLeaks = computeRevenueLeakDiagnostic(
+    $videos,
+    $subscribers,
+    $monthlyViews,
+    $longFormRpm,
+    $shortsRpm,
+    $shortsViewShare,
+    $avgSeoScore,
+    $isYppAdEligible,
+    $potentialMonthlyRevenue
+);
+
 $historyLedger = buildChannelHistoryLedger(
     $resolvedId,
     $subscribers,
@@ -1804,6 +1920,7 @@ $response = [
         'avgSeoScore' => $avgSeoScore,
         'outlierCount' => $outlierCount,
     ],
+    'revenueLeaks' => $revenueLeaks,
     'history' => $historyLedger,
     'forecast' => $forecast,
     'projections' => $forecastSeries,
