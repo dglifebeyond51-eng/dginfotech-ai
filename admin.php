@@ -786,6 +786,52 @@ require_once __DIR__ . '/header.php';
             </table>
           </div>
 
+        <?php elseif ($activeTab === 'handles'):
+          $hPlat = strtolower(trim((string)($_GET['platform'] ?? '')));
+        ?>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+            <div>
+              <h1 style="font-size:22px;font-weight:700;margin:0;">Unique Searched Handles &amp; Domains</h1>
+              <p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Every unique YouTube @handle, Instagram @handle, and website domain searched across your site.</p>
+            </div>
+            <form method="GET" action="/admin" style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="hidden" name="tab" value="handles">
+              <input type="hidden" name="visitor" value="<?= htmlspecialchars($filterVisitor, ENT_QUOTES, 'UTF-8') ?>">
+              <select name="platform" class="dg-adm-btn" style="padding-right:24px;">
+                <option value="">All Platforms</option>
+                <option value="youtube" <?= $hPlat === 'youtube' ? 'selected' : '' ?>>YouTube</option>
+                <option value="instagram" <?= $hPlat === 'instagram' ? 'selected' : '' ?>>Instagram</option>
+                <option value="website" <?= $hPlat === 'website' ? 'selected' : '' ?>>Website</option>
+              </select>
+              <button type="submit" class="dg-adm-btn dg-adm-btn-dark">Filter</button>
+              <?php if ($hPlat !== '' || $filterVisitor !== ''): ?>
+                <a href="/admin?tab=handles" class="dg-adm-btn">Reset</a>
+              <?php endif; ?>
+            </form>
+          </div>
+          <div class="dg-adm-card" style="padding:0;overflow-x:auto;">
+            <table class="dg-adm-table">
+              <thead><tr><th>Platform</th><th>Handle / Domain</th><th>Searches</th><th>Last Page</th><th>First Seen</th><th>Last Seen</th></tr></thead>
+              <tbody>
+                <?php if (empty($uniqueHandlesReport)): ?>
+                  <tr><td colspan="6" style="text-align:center;color:var(--adm-muted);padding:32px;">No unique handles or domains tracked yet.</td></tr>
+                <?php else: foreach ($uniqueHandlesReport as $uh):
+                  $pl = (string)($uh['platform'] ?? 'youtube');
+                  $badgeStyle = $pl === 'youtube' ? 'background:#fee2e2;color:#b91c1c;' : ($pl === 'instagram' ? 'background:#fce7f3;color:#be185d;' : 'background:#e0f2fe;color:#0369a1;');
+                ?>
+                  <tr>
+                    <td><span class="dg-adm-badge" style="text-transform:uppercase;<?= $badgeStyle ?>"><?= htmlspecialchars($pl, ENT_QUOTES, 'UTF-8') ?></span></td>
+                    <td style="font-weight:700;"><?= htmlspecialchars((string)$uh['display_target'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><strong><?= number_format((int)$uh['search_count']) ?></strong></td>
+                    <td style="font-family:monospace;font-size:12px;"><?= htmlspecialchars((string)$uh['last_source_page'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="font-size:12px;color:var(--adm-muted);font-family:monospace;"><?= htmlspecialchars((string)$uh['first_seen_at'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td style="font-size:12px;color:var(--adm-muted);font-family:monospace;"><?= htmlspecialchars((string)$uh['last_seen_at'], ENT_QUOTES, 'UTF-8') ?></td>
+                  </tr>
+                <?php endforeach; endif; ?>
+              </tbody>
+            </table>
+          </div>
+
         <?php elseif ($activeTab === 'guests'): ?>
           <div><h1 style="font-size:22px;font-weight:700;margin:0;">Human Guests</h1><p style="font-size:13px;color:var(--adm-muted);margin:4px 0 0;">Unique visitor profiles with bots excluded.</p>
 
