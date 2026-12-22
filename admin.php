@@ -571,6 +571,22 @@ require_once __DIR__ . '/header.php';
     border-color: #e11d48 !important;
   }
 
+
+  /* v2.2.123 — Keep table action buttons horizontal with even spacing */
+  .dg-act-group {
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 6px !important;
+    flex-wrap: nowrap !important;
+    white-space: nowrap !important;
+  }
+  .dg-act-group form {
+    display: inline-flex !important;
+    margin: 0 !important;
+  }
+
 </style>
 
 <section class="dg-admin-root">
