@@ -116,6 +116,13 @@ function affFetchChannelData(string $handle): ?array
 // Call Gemini API for dynamic high-converting affiliate suggestions
 function affSuggestWithGemini(string $channelTitle, string $niche, array $videoTitles, ?string &$debugErr = null): array
 {
+    $affCacheFile = __DIR__ . '/cache/aff_suggest_' . md5(strtolower(trim($channelTitle . '|' . $niche))) . '.json';
+    if (file_exists($affCacheFile) && (time() - filemtime($affCacheFile)) < 21600) {
+        $cachedItems = json_decode((string)@file_get_contents($affCacheFile), true);
+        if (is_array($cachedItems) && !empty($cachedItems)) {
+            return $cachedItems;
+        }
+    }
     $key = defined('GEMINI_API_KEY') ? trim((string)GEMINI_API_KEY) : '';
     if ($key === '' || strpos($key, 'REPLACE_WITH') !== false || !function_exists('curl_init')) {
         $debugErr = 'GEMINI_API_KEY missing or cURL disabled.';
@@ -127,7 +134,7 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
     if ($configuredModel !== '') $models[] = $configuredModel;
 
     // Auto-discover currently available generateContent Flash models from Google API (cached 24h)
-    $modelCache = __DIR__ . '/cache/gemini_models_cache.json';
+    $modelCache = __DIR__ . '/cache/gemini_models_cache_v2.json';
     $discovered = [];
     if (file_exists($modelCache) && (time() - filemtime($modelCache)) < 86400) {
         $discovered = json_decode((string)@file_get_contents($modelCache), true) ?: [];
@@ -141,7 +148,7 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
             foreach ($lmDec['models'] as $mObj) {
                 $methods = $mObj['supportedGenerationMethods'] ?? [];
                 $mName = preg_replace('~^models/~', '', (string)($mObj['name'] ?? ''));
-                if ($mName !== '' && in_array('generateContent', $methods, true) && stripos($mName, 'flash') !== false && stripos($mName, 'tts') === false && stripos($mName, 'image') === false && stripos($mName, 'lite') === false) {
+                if ($mName !== '' && in_array('generateContent', $methods, true) && stripos($mName, 'flash') !== false && stripos($mName, 'tts') === false && stripos($mName, 'image') === false && stripos($mName, 'lite') === false && stripos($mName, 'latest') === false) {
                     $discovered[] = $mName;
                 }
             }
@@ -210,6 +217,9 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
             $errBody = is_string($raw) ? json_decode($raw, true) : null;
             $apiMsg = (string)($errBody['error']['message'] ?? $curlErr ?: 'Unknown error');
             $lastErr = "{$model} (HTTP {$code}): {$apiMsg}";
+            if ($code === 503 || $code === 429) {
+                usleep(800000);
+            }
             continue;
         }
 
@@ -226,6 +236,8 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
             if (isset($items['products']) && is_array($items['products'])) $items = $items['products'];
             if (isset($items['suggestions']) && is_array($items['suggestions'])) $items = $items['suggestions'];
             if (!empty($items) && isset($items[0]['product_name'])) {
+                @mkdir(__DIR__ . '/cache', 0755, true);
+                @file_put_contents($affCacheFile, json_encode($items, JSON_UNESCAPED_UNICODE));
                 return $items;
             }
         }
