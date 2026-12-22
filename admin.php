@@ -198,7 +198,14 @@ try {
                COALESCE(NULLIF(region_name, ''), '') AS region_name,
                COALESCE(NULLIF(country_name, ''), 'Unknown') AS country_name,
                COALESCE(NULLIF(country_code, ''), 'UN') AS country_code,
-               COUNT(DISTINCT visitor_uid) AS unique_visitors, COUNT(*) AS total_hits
+               COUNT(DISTINCT visitor_uid) AS unique_visitors,
+               COUNT(*) AS total_hits,
+               MAX(NULLIF(isp_name, '')) AS top_isp,
+               SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(page_path, '') ORDER BY id DESC SEPARATOR '||'), '||', 1) AS top_page,
+               SUBSTRING_INDEX(GROUP_CONCAT(NULLIF(referrer_url, '') ORDER BY id DESC SEPARATOR '||'), '||', 1) AS top_ref,
+               SUM(CASE WHEN device_info LIKE 'iPhone%' OR device_info LIKE 'Android%' OR device_info LIKE 'iPad%' THEN 1 ELSE 0 END) AS mobile_hits,
+               SUM(CASE WHEN action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check') OR action_detail LIKE 'Queried:%' THEN 1 ELSE 0 END) AS query_hits,
+               MAX(created_at) AS last_seen_at
         FROM user_activity_logs WHERE visitor_type <> 'bot'
         GROUP BY city_name, region_name, country_name, country_code
         ORDER BY unique_visitors DESC, total_hits DESC LIMIT 8
@@ -1001,17 +1008,56 @@ require_once __DIR__ . '/header.php';
 
           <div class="dg-adm-card">
             <div style="font-size:14px;font-weight:600;margin-bottom:14px;color:var(--adm-text);">Human Visitor Locations</div>
-            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;">
+            <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;">
               <?php foreach ($topLocations as $loc):
                 $placeLabel = trim($loc['city_name'] . ($loc['region_name'] !== '' ? ', ' . $loc['region_name'] : ''));
+                $uCount = max(1, (int)$loc['unique_visitors']);
+                $tHits  = (int)$loc['total_hits'];
+                $avgHits = round($tHits / $uCount, 1);
+                $isp = trim((string)($loc['top_isp'] ?? ''));
+                $isDc = $isp !== '' && (bool)preg_match('/(google|amazon|aws|microsoft|azure|digitalocean|linode|vultr|hetzner|ovh|oracle|cloudflare|fastly|hostinger)/i', $isp);
+                $topPage = trim((string)($loc['top_page'] ?? '/'));
+                $rawRef  = trim((string)($loc['top_ref'] ?? ''));
+                $refHost = $rawRef !== '' ? (string)(parse_url($rawRef, PHP_URL_HOST) ?: '') : '';
+                if ($refHost === '' || stripos($refHost, 'dginfotech.ai') !== false) { $refHost = 'Direct'; }
+                $mobPct = $tHits > 0 ? (int)round(((int)$loc['mobile_hits'] / $tHits) * 100) : 0;
+                $qHits  = (int)($loc['query_hits'] ?? 0);
+                $lastSeen = !empty($loc['last_seen_at']) ? date('M j, H:i', strtotime((string)$loc['last_seen_at'])) : '—';
               ?>
-                <a href="/admin?tab=activity&visitor=<?= urlencode((string)$loc['city_name']) ?>" style="padding:12px;border:1px solid var(--adm-border);border-radius:10px;text-decoration:none;display:block;background:var(--adm-bg);">
-                  <div style="display:flex;justify-content:space-between;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--adm-muted);">
+                <a href="/admin?tab=activity&visitor=<?= urlencode((string)$loc['city_name']) ?>" style="padding:14px;border:1px solid var(--adm-border);border-radius:12px;text-decoration:none;display:flex;flex-direction:column;gap:6px;background:var(--adm-bg);">
+                  <div style="display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:600;text-transform:uppercase;color:var(--adm-muted);">
                     <span><?= htmlspecialchars($loc['country_name'], ENT_QUOTES, 'UTF-8') ?></span>
-                    <span style="font-family:monospace;"><?= htmlspecialchars($loc['country_code'], ENT_QUOTES, 'UTF-8') ?></span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                      <?php if ($isDc): ?>
+                        <span style="padding:1px 6px;border-radius:999px;background:rgba(245,158,11,0.14);color:#b45309;font-size:9px;font-weight:700;">Cloud/DC</span>
+                      <?php endif; ?>
+                      <span style="font-family:monospace;"><?= htmlspecialchars($loc['country_code'], ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
                   </div>
-                  <div style="font-size:14px;font-weight:600;color:var(--adm-text);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($placeLabel, ENT_QUOTES, 'UTF-8') ?></div>
-                  <div style="font-size:11px;color:var(--adm-muted);margin-top:2px;"><?= number_format((int)$loc['unique_visitors']) ?> unique &bull; <?= number_format((int)$loc['total_hits']) ?> hits</div>
+                  <div style="font-size:14px;font-weight:700;color:var(--adm-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"><?= htmlspecialchars($placeLabel, ENT_QUOTES, 'UTF-8') ?></div>
+                  <div style="font-size:11px;color:var(--adm-muted);">
+                    <strong style="color:var(--adm-text);"><?= number_format((int)$loc['unique_visitors']) ?></strong> unique &bull;
+                    <strong><?= number_format($tHits) ?></strong> hits
+                    <span style="opacity:0.8;">(<?= $avgHits ?>/user)</span>
+                  </div>
+                  <div style="border-top:1px solid var(--adm-border);padding-top:6px;display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--adm-muted);">
+                    <?php if ($isp !== ''): ?>
+                      <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="<?= htmlspecialchars($isp, ENT_QUOTES, 'UTF-8') ?>">
+                        ISP: <span style="color:var(--adm-text);"><?= htmlspecialchars($isp, ENT_QUOTES, 'UTF-8') ?></span>
+                      </div>
+                    <?php endif; ?>
+                    <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
+                      Page: <span style="font-family:monospace;color:#4f46e5;"><?= htmlspecialchars($topPage, ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;gap:6px;">
+                      <span>Ref: <strong style="color:var(--adm-text);"><?= htmlspecialchars($refHost, ENT_QUOTES, 'UTF-8') ?></strong></span>
+                      <span><?= $mobPct ?>% mob</span>
+                    </div>
+                    <div style="display:flex;justify-content:space-between;gap:6px;font-size:10px;opacity:0.85;">
+                      <span><?= $qHits ?> audit queries</span>
+                      <span style="font-family:monospace;"><?= htmlspecialchars($lastSeen, ENT_QUOTES, 'UTF-8') ?></span>
+                    </div>
+                  </div>
                 </a>
               <?php endforeach; ?>
             </div>
