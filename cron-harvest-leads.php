@@ -188,6 +188,19 @@ foreach ($domains as $domain) {
 $inserted = 0;
 if (!empty($toInsert)) {
     $pdo = getDB();
+    try {
+        $pdo->query('SELECT 1');
+    } catch (PDOException $e) {
+        if (defined('DB_HOST') && defined('DB_NAME') && defined('DB_USER')) {
+            $dsn = 'mysql:host=' . DB_HOST . ';dbname=' . DB_NAME . ';charset=utf8mb4';
+            $pdo = new PDO($dsn, DB_USER, defined('DB_PASS') ? DB_PASS : '', [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            ]);
+        } else {
+            throw $e;
+        }
+    }
     $insertStmt = $pdo->prepare("
         INSERT IGNORE INTO auto_leads (domain, email, company_name, status)
         VALUES (?, ?, ?, 'queued')
