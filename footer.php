@@ -2123,12 +2123,18 @@ $supportEmail = defined('SUPPORT_EMAIL') ? SUPPORT_EMAIL : 'support@dginfotech.a
                 '<div class="text-lg font-extrabold text-indigo-400 mt-1">' + fmtRange(rc.bundle) + '</div>' +
               '</div>' +
             '</div>' +
-            '<div class="p-4 rounded-2xl bg-slate-950/80 border border-slate-800 space-y-2">' +
-              '<div class="flex items-center justify-between gap-2">' +
-                '<span class="text-xs font-bold uppercase tracking-wider text-indigo-400">Ready-to-Send Brand Pitch Email</span>' +
-                '<button type="button" id="dg-copy-pitch-btn" class="dg-nav-pill px-3 py-1 rounded-lg bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer">Copy Pitch</button>' +
+            '<div class="relative p-4 rounded-2xl bg-slate-950/80 border border-slate-800 overflow-hidden">' +
+              '<div style="filter:blur(4px);opacity:0.45;user-select:none;pointer-events:none;">' +
+                '<div class="text-xs font-bold uppercase tracking-wider text-indigo-400 mb-1.5">Ready-to-Send Brand Pitch Email</div>' +
+                '<pre style="white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.5;margin:0;" class="text-slate-300">' + escHtml((rc.pitchEmail || '').slice(0, 260)) + '...</pre>' +
               '</div>' +
-              '<pre id="dg-pitch-email-text" style="white-space:pre-wrap;font-family:inherit;font-size:12px;line-height:1.55;margin:0;" class="text-slate-300">' + escHtml(rc.pitchEmail || '') + '</pre>' +
+              '<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;">' +
+                '<div class="text-xs sm:text-sm font-bold text-white">Unlock Ready-to-Send Brand Pitch Email</div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;">' +
+                  '<a href="/signup" class="inline-flex items-center px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Sign Up Free to Copy &rarr;</a>' +
+                  '<a href="/pricing" class="inline-flex items-center px-4 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-slate-200">View Plans</a>' +
+                '</div>' +
+              '</div>' +
             '</div>' +
           '</div>';
 
