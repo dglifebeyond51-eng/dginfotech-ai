@@ -468,6 +468,7 @@ require_once __DIR__ . '/header.php';
     }
     .dg-adm-aside {
       position: fixed !important;
+      top: 0 !important;
       left: 0 !important;
       bottom: 0 !important;
       width: 248px !important;
@@ -1365,21 +1366,22 @@ async function runAdminHealthCheck(btn) {
 (function () {
   function syncAdminSidebarTop() {
     var aside = document.querySelector('.dg-adm-aside');
+    var hdr = document.querySelector('header');
     if (!aside) return;
     if (window.innerWidth < 960) {
       aside.style.removeProperty('top');
+      aside.style.removeProperty('padding-top');
       return;
     }
-    var h = document.querySelector('header');
-    var topPx = h ? Math.max(0, Math.round(h.getBoundingClientRect().bottom)) : 0;
-    aside.style.setProperty('top', topPx + 'px', 'important');
+    var h = hdr ? Math.ceil(hdr.getBoundingClientRect().height) : 0;
+    aside.style.setProperty('top', '0px', 'important');
+    aside.style.setProperty('padding-top', (h + 16) + 'px', 'important');
   }
   syncAdminSidebarTop();
   requestAnimationFrame(syncAdminSidebarTop);
   document.addEventListener('DOMContentLoaded', syncAdminSidebarTop);
   window.addEventListener('load', syncAdminSidebarTop);
   window.addEventListener('resize', syncAdminSidebarTop, { passive: true });
-  window.addEventListener('scroll', syncAdminSidebarTop, { passive: true });
   if (typeof ResizeObserver !== 'undefined') {
     var hdr = document.querySelector('header');
     if (hdr) new ResizeObserver(syncAdminSidebarTop).observe(hdr);
