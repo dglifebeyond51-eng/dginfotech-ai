@@ -106,7 +106,7 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
         'gemini-1.5-flash',
     ])));
 
-    $titlesList = implode("\n", array_slice(array_map(static fn($t) => '- ' . substr((string)$t, 0, 90), $videoTitles), 0, 15));
+    $titlesList = implode("\n", array_slice(array_map(static fn($t) => '- ' . mb_substr((string)$t, 0, 90, 'UTF-8'), $videoTitles), 0, 15));
     $prompt = "You are a YouTube monetization & affiliate expert. Analyze this channel:\n"
         . "Channel: {$channelTitle}\n"
         . "Niche: {$niche}\n"
@@ -117,7 +117,7 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
     $payload = json_encode([
         'contents' => [['parts' => [['text' => $prompt]]]],
         'generationConfig' => ['temperature' => 0.4, 'maxOutputTokens' => 1400],
-    ]);
+    ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 
     $lastErr = '';
     foreach ($models as $model) {
