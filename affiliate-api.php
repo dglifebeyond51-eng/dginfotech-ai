@@ -81,12 +81,35 @@ if (!is_array($input)) $input = $_POST;
 // Fetch channel videos via existing /api.php
 function affFetchChannelData(string $handle): ?array
 {
+    // 1. Fast path: read local audit cache directly to avoid loopback HTTP timeouts
+    $clean = strtolower(preg_replace('/[^a-zA-Z0-9@._-]/', '', trim($handle)));
+    $cacheFiles = glob(__DIR__ . '/cache/yt_audit_*_' . md5($clean) . '.json');
+    if (!empty($cacheFiles)) {
+        usort($cacheFiles, static fn($a, $b) => filemtime($b) <=> filemtime($a));
+        $cached = json_decode((string)@file_get_contents($cacheFiles[0]), true);
+        if (is_array($cached) && !empty($cached['ok'])) {
+            return $cached;
+        }
+    }
+
+    // 2. Fallback: cURL request with strict timeout
     $base = defined('SITE_URL') ? rtrim(SITE_URL, '/') : 'https://dginfotech.ai';
     $url = $base . '/api.php?q=' . urlencode($handle);
-    $ctx = stream_context_create(['http' => ['timeout' => 15, 'ignore_errors' => true]]);
-    $raw = @file_get_contents($url, false, $ctx);
-    $data = is_string($raw) ? json_decode($raw, true) : null;
-    return (is_array($data) && !empty($data['ok'])) ? $data : null;
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_TIMEOUT        => 12,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_SSL_VERIFYPEER => false,
+        ]);
+        $raw = curl_exec($ch);
+        curl_close($ch);
+        $data = is_string($raw) ? json_decode($raw, true) : null;
+        return (is_array($data) && !empty($data['ok'])) ? $data : null;
+    }
+    return null;
 }
 
 // Call Gemini API for dynamic high-converting affiliate suggestions

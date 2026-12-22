@@ -9,7 +9,7 @@ if (!$user) {
 }
 
 $pageTitle = 'DG Affiliate Manager — AI Auto-Discover & Match | dginfotech.ai';
-$pageDescription = 'Enter your YouTube @handle and let AI auto-discover high-rated affiliate products, generate Hindi/Marathi/English copy, and match videos safely.';
+$pageDescription = 'Enter your YouTube @handle and let AI auto-discover high-rated affiliate products, generate multilingual copy, and match videos safely.';
 require_once __DIR__ . '/header.php';
 ?>
 
@@ -18,11 +18,11 @@ require_once __DIR__ . '/header.php';
   <div class="rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 shadow-xl flex flex-wrap items-center justify-between gap-4">
     <div>
       <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-bold uppercase tracking-wider mb-2">
-        100% Dynamic AI &bull; Zero Manual Typing
+        Creator Monetization Suite
       </span>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-white">DG Affiliate Manager</h1>
       <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-2xl">
-        Enter your YouTube channel handle — our AI scans your real videos, recommends high-rated products in English, Hindi &amp; Marathi, and lets you paste your affiliate link in one click.
+        Enter your YouTube channel handle — our AI scans your real videos, recommends high-rated products in your audience's language, and lets you paste your affiliate link in one click.
       </p>
     </div>
     <div class="flex flex-wrap gap-2">
@@ -33,17 +33,17 @@ require_once __DIR__ . '/header.php';
 
   <!-- 3-Step Visual Stepper -->
   <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-    <button type="button" data-aff-tab="discover" class="text-left p-4 rounded-2xl bg-indigo-600 text-white shadow cursor-pointer transition">
+    <button type="button" data-aff-tab="discover" class="text-left p-4 rounded-2xl dg-crisp-card bg-indigo-500/10 border-2 border-indigo-500 text-indigo-600 dark:text-indigo-300 cursor-pointer transition">
       <div class="text-[10px] font-bold uppercase tracking-wider opacity-80">Step 1</div>
       <div class="text-sm font-extrabold mt-0.5">AI Auto-Discover Products</div>
       <div class="text-[11px] opacity-85 mt-0.5">Scan channel &amp; pick high-rated items.</div>
     </button>
-    <button type="button" data-aff-tab="preview" class="dg-nav-pill text-left p-4 rounded-2xl bg-slate-800 border border-slate-700 text-slate-200 cursor-pointer transition">
+    <button type="button" data-aff-tab="preview" class="dg-crisp-card text-left p-4 rounded-2xl bg-slate-900/60 border border-slate-700/60 text-slate-300 cursor-pointer transition">
       <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 2</div>
       <div class="text-sm font-extrabold mt-0.5">Match With Videos</div>
       <div class="text-[11px] text-slate-400 mt-0.5">Safe dry-run preview.</div>
     </button>
-    <button type="button" data-aff-tab="backups" class="dg-nav-pill text-left p-4 rounded-2xl bg-slate-800 border border-slate-700 text-slate-200 cursor-pointer transition">
+    <button type="button" data-aff-tab="backups" class="dg-crisp-card text-left p-4 rounded-2xl bg-slate-900/60 border border-slate-700/60 text-slate-300 cursor-pointer transition">
       <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Step 3</div>
       <div class="text-sm font-extrabold mt-0.5">Saved Products &amp; Backups</div>
       <div class="text-[11px] text-slate-400 mt-0.5">Manage catalog &amp; job history.</div>
@@ -72,11 +72,11 @@ require_once __DIR__ . '/header.php';
   <div id="aff-panel-preview" class="hidden rounded-3xl bg-slate-900/80 border border-slate-800 p-6 sm:p-8 space-y-5">
     <div>
       <h2 class="text-lg font-bold text-white">Match Saved Products to Your Videos</h2>
-      <p class="text-xs text-slate-400 mt-1">Preview which videos match each saved product and inspect the exact multilingual block before changing anything.</p>
+      <p class="text-xs text-slate-400 mt-1">Preview which videos match each saved product before updating anything.</p>
     </div>
     <form id="aff-scan-form" class="flex flex-wrap gap-2.5">
       <input type="text" id="aff-handle-input" placeholder="Enter YouTube @handle (e.g. @dgbhaktideep)" class="flex-1 min-w-[220px] rounded-xl bg-slate-950 border border-slate-700 px-4 py-2.5 text-sm text-white" required>
-      <button type="submit" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-bold cursor-pointer">Find Matching Videos &rarr;</button>
+      <button type="submit" id="aff-scan-btn" class="dg-glow-btn px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer whitespace-nowrap">Find Matching Videos &rarr;</button>
     </form>
     <div id="aff-scan-results" class="space-y-3"></div>
   </div>
@@ -144,8 +144,8 @@ require_once __DIR__ . '/header.php';
       tabs.forEach(function (b) {
         var active = b.getAttribute('data-aff-tab') === target;
         b.className = active
-          ? 'text-left p-4 rounded-2xl bg-indigo-600 text-white shadow cursor-pointer transition'
-          : 'dg-nav-pill text-left p-4 rounded-2xl bg-slate-800 border border-slate-700 text-slate-200 cursor-pointer transition';
+          ? 'text-left p-4 rounded-2xl dg-crisp-card bg-indigo-500/10 border-2 border-indigo-500 text-indigo-600 dark:text-indigo-300 cursor-pointer transition'
+          : 'dg-crisp-card text-left p-4 rounded-2xl bg-slate-900/60 border border-slate-700/60 text-slate-300 cursor-pointer transition';
       });
       Object.keys(panels).forEach(function (k) {
         panels[k].classList.toggle('hidden', k !== target);
@@ -254,7 +254,7 @@ require_once __DIR__ . '/header.php';
     .then(function (r) { return r.json(); })
     .then(function (d) {
       if (!d.ok) {
-        out.innerHTML = '<div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-300">' + esc(d.error) + '</div>';
+        out.innerHTML = '<div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400">' + esc(d.error || 'Could not match videos.') + '</div>';
         return;
       }
       if (!d.matches.length) {
@@ -268,6 +268,9 @@ require_once __DIR__ . '/header.php';
             '<pre style="white-space:pre-wrap;font-size:11px;margin:0;" class="text-slate-400">' + esc(m.append_block) + '</pre>' +
           '</div>';
         }).join('');
+    })
+    .catch(function () {
+      out.innerHTML = '<div class="p-4 rounded-xl bg-rose-500/10 border border-rose-500/30 text-xs text-rose-400">Request timed out or failed. Please try again.</div>';
     });
   });
 
