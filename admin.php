@@ -174,29 +174,37 @@ try {
 
 
     
-    // One-time backfill from existing user_activity_logs if searched_entities is empty
+    // v2.2.163: Strictly backfill ONLY real @handles and real domains (purge junk entries once)
+    $seCleanFlag = __DIR__ . '/cache/se_clean_v163.flag';
     try {
-        $seCount = (int)$pdo->query("SELECT COUNT(*) FROM searched_entities")->fetchColumn();
-        if ($seCount === 0 && function_exists('recordSearchedEntity')) {
+        if (!file_exists($seCleanFlag) && function_exists('recordSearchedEntity')) {
+            $pdo->exec("TRUNCATE TABLE searched_entities");
             $histRows = $pdo->query("
                 SELECT page_path, action_detail
                 FROM user_activity_logs
                 WHERE visitor_type <> 'bot'
-                  AND (action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check', 'domain_probe') OR action_detail LIKE 'Queried:%' OR action_detail LIKE 'Audited channel:%' OR action_detail LIKE 'Probed domain:%')
                   AND action_detail <> ''
                 ORDER BY id ASC
-                LIMIT 1000
+                LIMIT 2000
             ")->fetchAll(PDO::FETCH_ASSOC);
             foreach ($histRows as $hr) {
                 $dt = trim((string)$hr['action_detail']);
                 $pg = trim((string)$hr['page_path']);
-                $dt = preg_replace('/^(Queried|Audited channel|Probed domain):\s*/i', '', $dt);
-                $dt = preg_replace('/\s*\(plan:.*$/i', '', (string)$dt);
-                if ($dt === '') continue;
-                $plat = (stripos($pg, 'website') !== false || stripos($pg, 'domain') !== false) ? 'website'
-                      : ((stripos($pg, 'insta') !== false) ? 'instagram' : 'youtube');
-                recordSearchedEntity($plat, (string)$dt, $pg);
+                // 1) Extract @handles (e.g. @dgbhaktideep, @archanadeshmukh22)
+                if (preg_match_all('/@[a-zA-Z0-9._-]{3,40}/', $dt, $hm)) {
+                    $plat = (stripos($pg, 'insta') !== false) ? 'instagram' : 'youtube';
+                    foreach ($hm[0] as $h) {
+                        recordSearchedEntity($plat, $h, $pg);
+                    }
+                    continue;
+                }
+                // 2) Extract real probed domains (e.g. dginfotech.ai, example.com)
+                if (preg_match('/(?:Probed domain:\s*|Queried:\s*)(?:https?:\/\/)?(?:www\.)?([a-zA-Z0-9-]+\.[a-zA-Z]{2,}(?:\.[a-zA-Z]{2,})?)/i', $dt, $dm)) {
+                    recordSearchedEntity('website', strtolower($dm[1]), $pg);
+                }
             }
+            @mkdir(__DIR__ . '/cache', 0755, true);
+            @file_put_contents($seCleanFlag, date('c'));
         }
     } catch (Throwable $e) {}
 
