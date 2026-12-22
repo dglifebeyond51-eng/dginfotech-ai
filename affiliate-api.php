@@ -122,12 +122,37 @@ function affSuggestWithGemini(string $channelTitle, string $niche, array $videoT
     }
 
     $configuredModel = defined('GEMINI_MODEL') ? trim((string)GEMINI_MODEL) : '';
-    $models = array_values(array_unique(array_filter([
-        $configuredModel,
-        'gemini-2.5-flash',
-        'gemini-2.0-flash',
-        'gemini-1.5-flash',
-    ])));
+    $models = [];
+    if ($configuredModel !== '') $models[] = $configuredModel;
+
+    // Auto-discover currently available generateContent Flash models from Google API (cached 24h)
+    $modelCache = __DIR__ . '/cache/gemini_models_cache.json';
+    $discovered = [];
+    if (file_exists($modelCache) && (time() - filemtime($modelCache)) < 86400) {
+        $discovered = json_decode((string)@file_get_contents($modelCache), true) ?: [];
+    } else {
+        $lmCh = curl_init('https://generativelanguage.googleapis.com/v1beta/models?key=' . urlencode($key));
+        curl_setopt_array($lmCh, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10]);
+        $lmRaw = curl_exec($lmCh);
+        curl_close($lmCh);
+        $lmDec = is_string($lmRaw) ? json_decode($lmRaw, true) : null;
+        if (!empty($lmDec['models']) && is_array($lmDec['models'])) {
+            foreach ($lmDec['models'] as $mObj) {
+                $methods = $mObj['supportedGenerationMethods'] ?? [];
+                $mName = preg_replace('~^models/~', '', (string)($mObj['name'] ?? ''));
+                if ($mName !== '' && in_array('generateContent', $methods, true) && stripos($mName, 'flash') !== false && stripos($mName, 'tts') === false && stripos($mName, 'image') === false) {
+                    $discovered[] = $mName;
+                }
+            }
+            if (!empty($discovered)) {
+                @mkdir(__DIR__ . '/cache', 0755, true);
+                @file_put_contents($modelCache, json_encode($discovered));
+            }
+        }
+    }
+    foreach ($discovered as $dm) { $models[] = $dm; }
+    foreach (['gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-2.5-flash-lite'] as $fb) { $models[] = $fb; }
+    $models = array_values(array_unique(array_filter($models)));
 
     $cleanTitles = array_map(static function ($t) {
         $s = @iconv('UTF-8', 'UTF-8//IGNORE', (string)$t);
