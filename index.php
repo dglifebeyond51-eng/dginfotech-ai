@@ -532,35 +532,8 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
-  function renderInstantFallback(mode) {
-    if (mode === 'geo') {
-      return [
-        { handle: 'dginfotech.ai', score: 94, tags: ['SSL ✓', 'Schema ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=dginfotech.ai', href: '/geo-audit?url=dginfotech.ai' },
-        { handle: 'youtube.com', score: 91, tags: ['AI Ready', 'Fast ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=youtube.com', href: '/geo-audit?url=youtube.com' },
-        { handle: 'github.com', score: 89, tags: ['SSL ✓', 'OG Tags ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=github.com', href: '/geo-audit?url=github.com' },
-        { handle: 'openai.com', score: 87, tags: ['Schema ✓', 'Sitemap ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=openai.com', href: '/geo-audit?url=openai.com' },
-        { handle: 'stripe.com', score: 96, tags: ['SSL ✓', 'Robots ✓'], avatar: 'https://www.google.com/s2/favicons?sz=128&domain=stripe.com', href: '/geo-audit?url=stripe.com' }
-      ];
-    }
-    if (mode === 'instagram') {
-      return [
-        { handle: '@natgeo', subsFmt: '280M followers', er: '2.8% ER', href: '/instagram/@natgeo' },
-        { handle: '@instagram', subsFmt: '670M followers', er: '1.9% ER', href: '/instagram/@instagram' },
-        { handle: '@virat.kohli', subsFmt: '270M followers', er: '4.4% ER', href: '/instagram/@virat.kohli' },
-        { handle: '@mrbeast', subsFmt: '60M followers', er: '5.1% ER', href: '/instagram/@mrbeast' },
-        { handle: '@nike', subsFmt: '300M followers', er: '1.6% ER', href: '/instagram/@nike' }
-      ];
-    }
-    return [
-      { handle: '@dgbhaktideep', subsFmt: 'Bhakti & Stories', badge: 'BD', href: '/?q=%40dgbhaktideep' },
-      { handle: '@TSeries', subsFmt: '285M subscribers', badge: 'TS', href: '/?q=%40TSeries' },
-      { handle: '@dhruvrathee', subsFmt: '27M subscribers', badge: 'DR', href: '/?q=%40dhruvrathee' },
-      { handle: '@MrBeast', subsFmt: '340M subscribers', badge: 'MB', href: '/?q=%40MrBeast' },
-      { handle: '@MarquesBrownlee', subsFmt: '19M subscribers', badge: 'MK', href: '/?q=%40MarquesBrownlee' }
-    ];
-  }
-
   function paintCards(mode, items) {
+    wrap.style.opacity = '1';
     wrap.innerHTML = items.slice(0, 5).map(function (c, i) {
       var safeH = escHtml(c.handle || '');
       var safeS = escHtml(c.subsFmt || '');
@@ -644,19 +617,22 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
       centerBadge.textContent = mode === 'geo' ? 'AI' : (mode === 'instagram' ? 'IG' : 'DG');
     }
 
-    // 1) Switch cards IMMEDIATELY so there's zero lag or stale mode
-    paintCards(mode, renderInstantFallback(mode));
+    wrap.style.transition = 'opacity 0.15s ease';
+    wrap.style.opacity = '0.55';
 
-    // 2) Then hydrate with live data from api.php (cache-busted)
     fetch('/api.php?action=hero_creators&mode=' + encodeURIComponent(mode) + '&_t=' + Date.now())
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (reqId !== activeReq) return;
         if (d && d.ok && Array.isArray(d.creators) && d.creators.length) {
           paintCards(mode, d.creators);
+        } else {
+          wrap.style.opacity = '1';
         }
       })
-      .catch(function () {});
+      .catch(function () {
+        if (reqId === activeReq) wrap.style.opacity = '1';
+      });
   }
 
   window.dgLoadHeroCollage = loadHeroCollage;
