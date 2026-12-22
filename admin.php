@@ -1366,40 +1366,24 @@ async function runAdminHealthCheck(btn) {
 (function () {
   function syncAdminSidebarTop() {
     var aside = document.querySelector('.dg-adm-aside');
-    var root  = document.querySelector('.dg-admin-root');
-    if (!aside || !root) return;
+    var content = document.querySelector('.dg-adm-content');
+    if (!aside) return;
     if (window.innerWidth < 960) {
       aside.style.removeProperty('top');
       return;
     }
-    var candidates = document.querySelectorAll('header, nav, .dg-site-header, .dg-navbar');
-    var maxBottom = 0;
-    candidates.forEach(function (el) {
-      var st = window.getComputedStyle(el);
-      if (st.position === 'fixed' || st.position === 'sticky' || el.tagName === 'HEADER') {
-        var b = Math.round(el.getBoundingClientRect().bottom);
-        if (b > maxBottom && b < window.innerHeight * 0.45) {
-          maxBottom = b;
-        }
-      }
-    });
-    var rootTop = Math.max(0, Math.round(root.getBoundingClientRect().top));
-    var finalTop = Math.max(maxBottom, rootTop);
-    aside.style.setProperty('top', finalTop + 'px', 'important');
+    var ref = content || document.querySelector('.dg-admin-root');
+    var topPx = ref ? Math.max(0, Math.round(ref.getBoundingClientRect().top)) : 0;
+    aside.style.setProperty('top', topPx + 'px', 'important');
   }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncAdminSidebarTop);
-  } else {
-    syncAdminSidebarTop();
-  }
+  syncAdminSidebarTop();
+  requestAnimationFrame(syncAdminSidebarTop);
+  setTimeout(syncAdminSidebarTop, 100);
+  setTimeout(syncAdminSidebarTop, 300);
+  document.addEventListener('DOMContentLoaded', syncAdminSidebarTop);
   window.addEventListener('load', syncAdminSidebarTop);
   window.addEventListener('resize', syncAdminSidebarTop, { passive: true });
   window.addEventListener('scroll', syncAdminSidebarTop, { passive: true });
-  if (typeof ResizeObserver !== 'undefined') {
-    document.querySelectorAll('header, nav').forEach(function (el) {
-      new ResizeObserver(syncAdminSidebarTop).observe(el);
-    });
-  }
 })();
 </script>
 <?php require_once __DIR__ . '/footer.php'; ?>
