@@ -262,9 +262,11 @@ try {
                SUM(CASE WHEN device_info LIKE 'iPhone%' OR device_info LIKE 'Android%' OR device_info LIKE 'iPad%' THEN 1 ELSE 0 END) AS mobile_hits,
                SUM(CASE WHEN action_type IN ('channel_audit', 'tool_query', 'compare_query', 'domain_check') OR action_detail LIKE 'Queried:%' THEN 1 ELSE 0 END) AS query_hits,
                MAX(created_at) AS last_seen_at
-        FROM user_activity_logs WHERE visitor_type <> 'bot'
+        FROM user_activity_logs
+        WHERE visitor_type <> 'bot'
+          AND (isp_name = '' OR isp_name NOT REGEXP '(google|amazon|aws|microsoft|azure|digitalocean|linode|vultr|hetzner|ovh|oracle|cloudflare|fastly|hostinger)')
         GROUP BY city_name, region_name, country_name, country_code
-        ORDER BY unique_visitors DESC, total_hits DESC LIMIT 8
+        ORDER BY MAX(created_at) DESC, unique_visitors DESC LIMIT 8
     ")->fetchAll(PDO::FETCH_ASSOC);
 
     $whereClauses = []; $params = [];

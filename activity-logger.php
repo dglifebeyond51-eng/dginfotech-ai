@@ -183,8 +183,8 @@ function fetchGeoJson(string $url): ?array
         $ch = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_TIMEOUT        => 1,
-            CURLOPT_CONNECTTIMEOUT => 1,
+            CURLOPT_TIMEOUT        => 3,
+            CURLOPT_CONNECTTIMEOUT => 2,
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_USERAGENT      => 'dginfotech-geo/1.1',
         ]);
@@ -200,7 +200,7 @@ function fetchGeoJson(string $url): ?array
 
     $ctx = stream_context_create([
         'http' => [
-            'timeout' => 1,
+            'timeout' => 3,
             'header'  => "User-Agent: dginfotech-geo/1.1\r\n",
         ],
     ]);
@@ -426,7 +426,7 @@ function saveIpGeoCache(PDO $pdo, string $ip, array $geo): void
 function backfillMissingGeoLocations(PDO $pdo): void
 {
     $lockFile = sys_get_temp_dir() . '/dg_geo_backfill.lock';
-    if (file_exists($lockFile) and (time() - (int)@filemtime($lockFile)) < 300) {
+    if (file_exists($lockFile) and (time() - (int)@filemtime($lockFile)) < 60) {
         return;
     }
     @touch($lockFile);
@@ -456,7 +456,7 @@ function backfillMissingGeoLocations(PDO $pdo): void
                   OR country_name = ''
                   OR country_name = 'Unknown'
               )
-            LIMIT 3
+            LIMIT 15
         ")->fetchAll(PDO::FETCH_COLUMN);
 
         if (!$ips) {
