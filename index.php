@@ -930,10 +930,10 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   <div class="dg-aff-split">
     <!-- Left Column: Copy & CTA -->
     <div class="dg-aff-left">
-      <span class="dg-aff-badge">New &bull; Creator Monetization</span>
-      <h2 class="dg-aff-title">DG Affiliate Manager</h2>
+      <span class="dg-aff-badge">New &bull; Amazon + YouTube Monetization</span>
+      <h2 class="dg-aff-title">Earn Extra Money from Amazon with Your YouTube Channel</h2>
       <p class="dg-aff-desc">
-        Automatically discover matching affiliate products for every YouTube video, attach your tracking tag with safe backups, and deploy in one click.
+        DG Affiliate Manager automatically finds matching Amazon products for your videos, attaches your tracking tag with safe backups, and deploys in one click.
       </p>
       <div class="dg-aff-pills">
         <span class="dg-aff-pill">&#10024; AI Product Match</span>
