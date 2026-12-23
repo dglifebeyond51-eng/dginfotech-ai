@@ -448,6 +448,118 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     text-overflow: ellipsis;
   }
 
+
+  /* v2.2.176: Crisp Executive SaaS Backgrounds for Light & Dark Theme */
+  .dg-home-wrap {
+    position: relative;
+  }
+  .dg-hero-focus {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 8% 12%, rgba(99, 102, 241, 0.10) 0%, transparent 42%),
+      radial-gradient(circle at 92% 88%, rgba(236, 72, 153, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 55% 0%, rgba(16, 185, 129, 0.06) 0%, transparent 38%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.94) 100%);
+    border: 1px solid rgba(99, 102, 241, 0.16);
+    box-shadow:
+      0 20px 45px -24px rgba(15, 23, 42, 0.16),
+      0 1px 0 0 rgba(255, 255, 255, 0.9) inset;
+  }
+  .dg-hero-focus::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgba(100, 116, 139, 0.14) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.45) 0%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.45) 0%, transparent 78%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .dg-hero-focus > * {
+    position: relative;
+    z-index: 1;
+  }
+  .dark .dg-hero-focus,
+  [data-theme="dark"] .dg-hero-focus {
+    background:
+      radial-gradient(circle at 12% 14%, rgba(99, 102, 241, 0.22) 0%, transparent 45%),
+      radial-gradient(circle at 90% 85%, rgba(236, 72, 153, 0.14) 0%, transparent 42%),
+      radial-gradient(circle at 55% 0%, rgba(16, 185, 129, 0.10) 0%, transparent 40%),
+      linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(2, 6, 23, 0.98) 100%);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow:
+      0 24px 55px -26px rgba(0, 0, 0, 0.65),
+      0 1px 0 0 rgba(255, 255, 255, 0.06) inset;
+  }
+  .dark .dg-hero-focus::before,
+  [data-theme="dark"] .dg-hero-focus::before {
+    background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
+  }
+
+  /* Frosted Command Shell */
+  .dg-cmd-shell {
+    background: rgba(255, 255, 255, 0.82);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.30);
+    box-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.20);
+  }
+  .dark .dg-cmd-shell,
+  [data-theme="dark"] .dg-cmd-shell {
+    background: rgba(15, 23, 42, 0.72);
+    border-color: rgba(148, 163, 184, 0.22);
+    box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.70);
+  }
+
+  /* Affiliate Manager Strip — subtle crisp gradient card */
+  .dg-aff-strip {
+    background:
+      radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 48%),
+      radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
+      linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid rgba(99, 102, 241, 0.22);
+    box-shadow:
+      0 12px 30px -20px rgba(79, 70, 229, 0.28),
+      0 1px 0 0 rgba(255, 255, 255, 0.9) inset;
+  }
+  .dark .dg-aff-strip,
+  [data-theme="dark"] .dg-aff-strip {
+    background:
+      radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.22) 0%, transparent 50%),
+      radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+      linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.85) 100%);
+    border-color: rgba(99, 102, 241, 0.32);
+    box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.65);
+  }
+
+  /* Popular Channel Cards — crisp elevation & hover glow */
+  .dg-chan-card {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.92) 100%);
+    border: 1px solid rgba(148, 163, 184, 0.26);
+    box-shadow: 0 6px 18px -14px rgba(15, 23, 42, 0.22);
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .dg-chan-card:hover {
+    transform: translateY(-2px);
+    border-color: rgba(99, 102, 241, 0.48);
+    box-shadow: 0 14px 26px -14px rgba(79, 70, 229, 0.30);
+  }
+  .dark .dg-chan-card,
+  [data-theme="dark"] .dg-chan-card {
+    background:
+      linear-gradient(180deg, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.86) 100%);
+    border-color: rgba(148, 163, 184, 0.18);
+    box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.55);
+  }
+  .dark .dg-chan-card:hover,
+  [data-theme="dark"] .dg-chan-card:hover {
+    border-color: rgba(129, 140, 248, 0.55);
+    box-shadow: 0 14px 28px -14px rgba(99, 102, 241, 0.40);
+  }
+
 </style>
 
 <section class="dg-home-wrap">
