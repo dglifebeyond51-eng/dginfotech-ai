@@ -449,156 +449,183 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   }
 
 
-  /* v2.2.177: Bold Gradient & Frosted-Glass SaaS Cards (Light & Dark) */
+  /* v2.2.178: Precision SaaS Theme (Clean Obsidian / Crisp Slate — Light & Dark) */
   .dg-hero-focus {
     position: relative;
     overflow: hidden;
-    border-radius: 1.75rem;
+    border-radius: 1.5rem;
     background:
-      radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.22) 0%, transparent 40%),
-      radial-gradient(circle at 85% 90%, rgba(253, 186, 116, 0.35) 0%, transparent 45%),
-      linear-gradient(135deg, #818cf8 0%, #7c6cf6 48%, #a5b4fc 100%);
-    border: 1px solid rgba(255, 255, 255, 0.35);
+      radial-gradient(600px circle at 82% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 70%),
+      radial-gradient(500px circle at 12% 0%, rgba(14, 165, 233, 0.06) 0%, transparent 65%),
+      #ffffff;
+    border: 1px solid #e2e8f0;
     box-shadow:
-      0 26px 56px -22px rgba(79, 70, 229, 0.42),
-      0 1px 0 0 rgba(255, 255, 255, 0.45) inset;
+      0 1px 2px rgba(15, 23, 42, 0.04),
+      0 18px 40px -24px rgba(15, 23, 42, 0.14);
   }
   .dg-hero-focus::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
-    background-size: 38px 38px;
-    mask-image: radial-gradient(ellipse at 70% 50%, rgba(0,0,0,0.6) 0%, transparent 80%);
-    -webkit-mask-image: radial-gradient(ellipse at 70% 50%, rgba(0,0,0,0.6) 0%, transparent 80%);
+    background-image: radial-gradient(rgba(15, 23, 42, 0.09) 1px, transparent 1px);
+    background-size: 24px 24px;
+    mask-image: radial-gradient(ellipse at 75% 50%, rgba(0,0,0,0.5) 0%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse at 75% 50%, rgba(0,0,0,0.5) 0%, transparent 75%);
     pointer-events: none;
     z-index: 0;
   }
   .dg-hero-focus > * { position: relative; z-index: 1; }
-  .dg-hero-focus .dg-hero-h1 { color: #ffffff; text-shadow: 0 2px 14px rgba(30, 27, 75, 0.18); }
+  .dg-hero-focus .dg-hero-h1 { color: #0f172a; text-shadow: none; letter-spacing: -0.035em; }
   .dg-hero-focus .dg-grad-text {
-    background: linear-gradient(90deg, #fef08a 0%, #ffffff 55%, #e0f2fe 100%);
+    background: linear-gradient(90deg, #4f46e5 0%, #2563eb 55%, #0ea5e9 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
-  .dg-hero-focus .dg-hero-sub { color: rgba(255, 255, 255, 0.90); }
+  .dg-hero-focus .dg-hero-sub { color: #475569; }
 
-  /* Frosted Glass Command Bar */
+  /* Command Shell — Clean Recessed Bar */
   .dg-cmd-shell {
-    background: rgba(255, 255, 255, 0.24);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1.5px solid rgba(255, 255, 255, 0.52);
-    border-radius: 1.25rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 1rem;
     box-shadow:
-      0 18px 40px -16px rgba(30, 27, 75, 0.30),
-      0 1px 0 0 rgba(255, 255, 255, 0.55) inset;
+      0 1px 2px rgba(15, 23, 42, 0.04) inset,
+      0 10px 24px -18px rgba(15, 23, 42, 0.18);
   }
   .dg-cmd-input {
-    background: rgba(255, 255, 255, 0.96) !important;
+    background: #ffffff !important;
     color: #0f172a !important;
-    border: 1px solid rgba(255, 255, 255, 0.8) !important;
-    border-radius: 0.9rem !important;
-    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 0.75rem !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+  }
+  .dg-cmd-input:focus {
+    outline: none !important;
+    border-color: #4f46e5 !important;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14) !important;
   }
   .dg-mode-tab {
-    background: rgba(255, 255, 255, 0.22);
-    color: #ffffff;
-    border: 1px solid rgba(255, 255, 255, 0.32);
+    background: transparent;
+    color: #475569;
+    border: 1px solid transparent;
     border-radius: 999rem;
     font-weight: 700;
+    transition: all 0.15s ease;
   }
-  .dg-mode-tab.is-active-yt { background: #dc2626 !important; color: #fff !important; border-color: rgba(255,255,255,0.5) !important; }
-  .dg-mode-tab.is-active-ig { background: linear-gradient(135deg,#db2777,#f59e0b) !important; color: #fff !important; border-color: rgba(255,255,255,0.5) !important; }
-  .dg-mode-tab.is-active-geo { background: #ffffff !important; color: #4f46e5 !important; border-color: #ffffff !important; }
+  .dg-mode-tab:hover { background: #e2e8f0; color: #0f172a; }
+  .dg-mode-tab.is-active-yt  { background: #dc2626 !important; color: #ffffff !important; box-shadow: 0 4px 12px -4px rgba(220, 38, 38, 0.5); }
+  .dg-mode-tab.is-active-ig  { background: linear-gradient(135deg,#db2777,#f59e0b) !important; color: #ffffff !important; box-shadow: 0 4px 12px -4px rgba(219, 39, 119, 0.45); }
+  .dg-mode-tab.is-active-geo { background: #4f46e5 !important; color: #ffffff !important; box-shadow: 0 4px 12px -4px rgba(79, 70, 229, 0.5); }
 
-  /* Keep the 5-petal Venn cluster crisp on a soft frosted backing */
+  /* Float the 5-petal Venn cluster directly on the hero canvas (no boxy card) */
   .dg-hero-collage {
-    background: rgba(255, 255, 255, 0.92);
-    border-radius: 1.5rem;
-    border: 2px solid rgba(255, 255, 255, 0.9);
-    box-shadow: 0 24px 48px -20px rgba(30, 27, 75, 0.35);
-    padding: 0.5rem;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
   }
 
-  /* Dark Mode Hero */
+  /* Dark Mode — Carbon Obsidian + Subtle Top Indigo Light */
   .dark .dg-hero-focus,
   [data-theme="dark"] .dg-hero-focus {
     background:
-      radial-gradient(circle at 12% 14%, rgba(129, 140, 248, 0.42) 0%, transparent 46%),
-      radial-gradient(circle at 88% 88%, rgba(236, 72, 153, 0.26) 0%, transparent 44%),
-      linear-gradient(135deg, #1e1b4b 0%, #312e81 52%, #0f172a 100%);
-    border-color: rgba(165, 180, 252, 0.28);
+      radial-gradient(650px circle at 80% 48%, rgba(99, 102, 241, 0.16) 0%, transparent 68%),
+      radial-gradient(500px circle at 10% 0%, rgba(14, 165, 233, 0.10) 0%, transparent 60%),
+      linear-gradient(180deg, #0f172a 0%, #0b0f19 100%);
+    border-color: rgba(255, 255, 255, 0.08);
     box-shadow:
-      0 26px 60px -24px rgba(0, 0, 0, 0.78),
-      0 1px 0 0 rgba(255, 255, 255, 0.12) inset;
+      0 24px 55px -28px rgba(0, 0, 0, 0.85),
+      0 1px 0 0 rgba(255, 255, 255, 0.06) inset;
   }
+  .dark .dg-hero-focus::before,
+  [data-theme="dark"] .dg-hero-focus::before {
+    background-image: radial-gradient(rgba(255, 255, 255, 0.10) 1px, transparent 1px);
+  }
+  .dark .dg-hero-focus .dg-hero-h1,
+  [data-theme="dark"] .dg-hero-focus .dg-hero-h1 { color: #f8fafc; }
+  .dark .dg-hero-focus .dg-grad-text,
+  [data-theme="dark"] .dg-hero-focus .dg-grad-text {
+    background: linear-gradient(90deg, #818cf8 0%, #38bdf8 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .dg-hero-focus .dg-hero-sub,
+  [data-theme="dark"] .dg-hero-focus .dg-hero-sub { color: #94a3b8; }
+
   .dark .dg-cmd-shell,
   [data-theme="dark"] .dg-cmd-shell {
-    background: rgba(15, 23, 42, 0.55);
-    border-color: rgba(165, 180, 252, 0.30);
+    background: rgba(2, 6, 23, 0.55);
+    border-color: rgba(255, 255, 255, 0.09);
   }
   .dark .dg-cmd-input,
   [data-theme="dark"] .dg-cmd-input {
-    background: rgba(15, 23, 42, 0.92) !important;
+    background: #0f172a !important;
     color: #f8fafc !important;
-    border-color: rgba(148, 163, 184, 0.28) !important;
+    border-color: rgba(148, 163, 184, 0.22) !important;
   }
+  .dark .dg-mode-tab,
+  [data-theme="dark"] .dg-mode-tab { color: #94a3b8; }
+  .dark .dg-mode-tab:hover,
+  [data-theme="dark"] .dg-mode-tab:hover { background: rgba(255, 255, 255, 0.08); color: #f8fafc; }
   .dark .dg-hero-collage,
   [data-theme="dark"] .dg-hero-collage {
-    background: rgba(15, 23, 42, 0.78);
-    border-color: rgba(148, 163, 184, 0.22);
-    box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.65);
+    background: transparent;
+    border: none;
+    box-shadow: none;
   }
 
-  /* Vibrant Affiliate Manager Card */
+  /* Executive Affiliate Manager Strip — High-Contrast Graphite */
   .dg-aff-strip {
-    border-radius: 1.5rem;
+    border-radius: 1.25rem;
     background:
-      radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.26) 0%, transparent 42%),
-      linear-gradient(135deg, #6366f1 0%, #8b5cf6 58%, #ec4899 100%);
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    box-shadow: 0 20px 44px -20px rgba(99, 102, 241, 0.45);
+      radial-gradient(480px circle at 95% 50%, rgba(99, 102, 241, 0.28) 0%, transparent 65%),
+      #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.9);
+    box-shadow: 0 18px 36px -22px rgba(15, 23, 42, 0.55);
   }
-  .dg-aff-strip h2,
-  .dg-aff-strip p,
-  .dg-aff-strip span { color: #ffffff !important; }
+  .dg-aff-strip h2 { color: #ffffff !important; }
+  .dg-aff-strip p { color: #cbd5e1 !important; }
+  .dg-aff-strip span { color: #818cf8 !important; }
   .dg-aff-strip a.dg-glow-btn {
     background: #ffffff !important;
-    color: #4f46e5 !important;
-    border-radius: 999rem !important;
-    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.28) !important;
+    color: #0f172a !important;
+    border-radius: 0.75rem !important;
     font-weight: 800 !important;
+    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.4) !important;
   }
   .dark .dg-aff-strip,
   [data-theme="dark"] .dg-aff-strip {
     background:
-      radial-gradient(circle at 90% 10%, rgba(167, 139, 250, 0.28) 0%, transparent 45%),
-      linear-gradient(135deg, #312e81 0%, #4c1d95 58%, #831843 100%);
-    border-color: rgba(167, 139, 250, 0.28);
+      radial-gradient(480px circle at 95% 50%, rgba(99, 102, 241, 0.22) 0%, transparent 65%),
+      #111827;
+    border-color: rgba(255, 255, 255, 0.10);
   }
 
-  /* Crisp Elevated Popular Channel Cards */
+  /* Popular Channel Cards — Crisp Minimalist Elevation */
   .dg-chan-card {
-    border-radius: 1.15rem;
-    background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
-    border: 1px solid rgba(99, 102, 241, 0.18);
-    box-shadow: 0 10px 24px -16px rgba(79, 70, 229, 0.28);
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    border-radius: 1rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
   }
   .dg-chan-card:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: #6366f1;
-    box-shadow: 0 16px 32px -14px rgba(79, 70, 229, 0.38);
+    box-shadow: 0 12px 24px -16px rgba(79, 70, 229, 0.35);
   }
   .dark .dg-chan-card,
   [data-theme="dark"] .dg-chan-card {
-    background: linear-gradient(180deg, rgba(30, 41, 59, 0.88) 0%, rgba(30, 27, 75, 0.65) 100%);
-    border-color: rgba(129, 140, 248, 0.24);
-    box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.60);
+    background: #111827;
+    border-color: rgba(255, 255, 255, 0.08);
+    box-shadow: none;
+  }
+  .dark .dg-chan-card:hover,
+  [data-theme="dark"] .dg-chan-card:hover {
+    border-color: rgba(129, 140, 248, 0.55);
+    box-shadow: 0 12px 26px -14px rgba(99, 102, 241, 0.35);
   }
 
 </style>
