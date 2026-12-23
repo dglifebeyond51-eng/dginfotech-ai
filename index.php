@@ -879,7 +879,7 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   }
 
 
-  /* v2.2.182: Subtle Animated Falling Dollars Inside Affiliate Manager Card */
+  /* v2.2.183: Falling Dollar Currency Notes Inside Affiliate Manager Card */
   .dg-aff-split {
     position: relative;
     overflow: hidden;
@@ -895,37 +895,85 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     pointer-events: none;
     z-index: 1;
   }
-  .dg-dollar {
+  .dg-bill {
     position: absolute;
-    top: -18%;
+    top: -64px;
+    width: 68px;
+    height: 32px;
+    border-radius: 4px;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(22, 163, 74, 0.28) 0%, rgba(22, 163, 74, 0.14) 55%, rgba(21, 128, 61, 0.22) 100%),
+      linear-gradient(135deg, #dcfce7 0%, #bbf7d0 50%, #86efac 100%);
+    border: 1.5px solid #16a34a;
+    box-shadow:
+      0 0 0 2px rgba(255, 255, 255, 0.55) inset,
+      0 4px 10px -4px rgba(21, 128, 61, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 5px;
+    font-family: ui-serif, Georgia, serif;
     font-weight: 900;
-    color: rgba(16, 185, 129, 0.28);
-    text-shadow: 0 2px 10px rgba(16, 185, 129, 0.18);
+    color: #14532d;
+    opacity: 0.42;
     user-select: none;
-    animation: dgDollarFall linear infinite;
+    animation: dgBillFall linear infinite;
     will-change: transform, opacity;
   }
-  .dark .dg-dollar,
-  [data-theme="dark"] .dg-dollar {
-    color: rgba(52, 211, 153, 0.24);
+  .dg-bill::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 18px;
+    height: 18px;
+    border-radius: 999rem;
+    transform: translate(-50%, -50%);
+    border: 1px solid rgba(20, 83, 45, 0.45);
+    background: rgba(255, 255, 255, 0.38);
   }
-  .dg-dollar.is-gold {
-    color: rgba(245, 158, 11, 0.28);
-    text-shadow: 0 2px 10px rgba(245, 158, 11, 0.18);
+  .dg-bill-c {
+    position: relative;
+    z-index: 1;
+    font-size: 0.72rem;
+    line-height: 1;
+    font-weight: 900;
   }
-  .dark .dg-dollar.is-gold,
-  [data-theme="dark"] .dg-dollar.is-gold {
-    color: rgba(251, 191, 36, 0.24);
+  .dg-bill-s {
+    position: relative;
+    z-index: 1;
+    font-size: 0.52rem;
+    opacity: 0.85;
+    line-height: 1;
   }
-  @keyframes dgDollarFall {
+  .dark .dg-bill,
+  [data-theme="dark"] .dg-bill {
+    background: linear-gradient(135deg, #14532d 0%, #166534 55%, #15803d 100%);
+    border-color: #4ade80;
+    color: #dcfce7;
+    box-shadow:
+      0 0 0 2px rgba(74, 222, 128, 0.25) inset,
+      0 6px 14px -4px rgba(0, 0, 0, 0.45);
+    opacity: 0.36;
+  }
+  .dark .dg-bill::before,
+  [data-theme="dark"] .dg-bill::before {
+    border-color: rgba(187, 247, 208, 0.45);
+    background: rgba(255, 255, 255, 0.12);
+  }
+  @keyframes dgBillFall {
     0% {
-      transform: translateY(-20px) rotate(-14deg) scale(0.95);
+      transform: translateY(-40px) translateX(0px) rotate(-18deg) scale(0.9);
       opacity: 0;
     }
-    12% { opacity: 1; }
-    85% { opacity: 0.9; }
+    12% { opacity: 0.42; }
+    50% {
+      transform: translateY(150px) translateX(14px) rotate(12deg) scale(1);
+      opacity: 0.40;
+    }
+    88% { opacity: 0.36; }
     100% {
-      transform: translateY(340px) rotate(18deg) scale(1.05);
+      transform: translateY(350px) translateX(-10px) rotate(28deg) scale(0.95);
       opacity: 0;
     }
   }
@@ -981,17 +1029,15 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   <!-- COMPACT AFFILIATE MANAGER STRIP -->
   <div class="dg-aff-split">
     <div class="dg-dollar-rain" aria-hidden="true">
-      <span class="dg-dollar" style="left:4%;  font-size:1.35rem; animation-duration:6.5s; animation-delay:0s;">$</span>
-      <span class="dg-dollar is-gold" style="left:12%; font-size:1.05rem; animation-duration:5.4s; animation-delay:1.8s;">$</span>
-      <span class="dg-dollar" style="left:21%; font-size:1.55rem; animation-duration:7.2s; animation-delay:0.9s;">$</span>
-      <span class="dg-dollar is-gold" style="left:31%; font-size:1.15rem; animation-duration:6.0s; animation-delay:2.6s;">$</span>
-      <span class="dg-dollar" style="left:40%; font-size:1.4rem;  animation-duration:5.8s; animation-delay:0.3s;">$</span>
-      <span class="dg-dollar is-gold" style="left:49%; font-size:1.1rem;  animation-duration:6.9s; animation-delay:3.2s;">$</span>
-      <span class="dg-dollar" style="left:58%; font-size:1.5rem;  animation-duration:5.6s; animation-delay:1.4s;">$</span>
-      <span class="dg-dollar is-gold" style="left:67%; font-size:1.25rem; animation-duration:6.4s; animation-delay:2.1s;">$</span>
-      <span class="dg-dollar" style="left:76%; font-size:1.15rem; animation-duration:7.0s; animation-delay:0.6s;">$</span>
-      <span class="dg-dollar is-gold" style="left:85%; font-size:1.45rem; animation-duration:5.9s; animation-delay:2.9s;">$</span>
-      <span class="dg-dollar" style="left:93%; font-size:1.2rem;  animation-duration:6.7s; animation-delay:1.1s;">$</span>
+      <div class="dg-bill" style="left:2%;  transform:scale(0.92); animation-duration:6.8s; animation-delay:0s;"><span class="dg-bill-s">100</span><span class="dg-bill-c">$</span><span class="dg-bill-s">100</span></div>
+      <div class="dg-bill" style="left:11%; transform:scale(0.76); animation-duration:5.6s; animation-delay:2.1s;"><span class="dg-bill-s">50</span><span class="dg-bill-c">$</span><span class="dg-bill-s">50</span></div>
+      <div class="dg-bill" style="left:21%; transform:scale(1.0);  animation-duration:7.4s; animation-delay:0.8s;"><span class="dg-bill-s">100</span><span class="dg-bill-c">$</span><span class="dg-bill-s">100</span></div>
+      <div class="dg-bill" style="left:32%; transform:scale(0.82); animation-duration:6.1s; animation-delay:3.0s;"><span class="dg-bill-s">20</span><span class="dg-bill-c">$</span><span class="dg-bill-s">20</span></div>
+      <div class="dg-bill" style="left:42%; transform:scale(0.95); animation-duration:5.9s; animation-delay:0.4s;"><span class="dg-bill-s">100</span><span class="dg-bill-c">$</span><span class="dg-bill-s">100</span></div>
+      <div class="dg-bill" style="left:53%; transform:scale(0.80); animation-duration:7.1s; animation-delay:1.6s;"><span class="dg-bill-s">50</span><span class="dg-bill-c">$</span><span class="dg-bill-s">50</span></div>
+      <div class="dg-bill" style="left:64%; transform:scale(0.98); animation-duration:6.3s; animation-delay:2.5s;"><span class="dg-bill-s">100</span><span class="dg-bill-c">$</span><span class="dg-bill-s">100</span></div>
+      <div class="dg-bill" style="left:75%; transform:scale(0.78); animation-duration:6.9s; animation-delay:1.0s;"><span class="dg-bill-s">100</span><span class="dg-bill-c">$</span><span class="dg-bill-s">100</span></div>
+      <div class="dg-bill" style="left:86%; transform:scale(0.90); animation-duration:5.7s; animation-delay:2.8s;"><span class="dg-bill-s">50</span><span class="dg-bill-c">$</span><span class="dg-bill-s">50</span></div>
     </div>
     <!-- Left Column: Copy & CTA -->
     <div class="dg-aff-left">
