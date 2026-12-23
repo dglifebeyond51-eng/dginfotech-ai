@@ -449,115 +449,156 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   }
 
 
-  /* v2.2.176: Crisp Executive SaaS Backgrounds for Light & Dark Theme */
-  .dg-home-wrap {
-    position: relative;
-  }
+  /* v2.2.177: Bold Gradient & Frosted-Glass SaaS Cards (Light & Dark) */
   .dg-hero-focus {
     position: relative;
     overflow: hidden;
+    border-radius: 1.75rem;
     background:
-      radial-gradient(circle at 8% 12%, rgba(99, 102, 241, 0.10) 0%, transparent 42%),
-      radial-gradient(circle at 92% 88%, rgba(236, 72, 153, 0.08) 0%, transparent 40%),
-      radial-gradient(circle at 55% 0%, rgba(16, 185, 129, 0.06) 0%, transparent 38%),
-      linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.94) 100%);
-    border: 1px solid rgba(99, 102, 241, 0.16);
+      radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.22) 0%, transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(253, 186, 116, 0.35) 0%, transparent 45%),
+      linear-gradient(135deg, #818cf8 0%, #7c6cf6 48%, #a5b4fc 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
     box-shadow:
-      0 20px 45px -24px rgba(15, 23, 42, 0.16),
-      0 1px 0 0 rgba(255, 255, 255, 0.9) inset;
+      0 26px 56px -22px rgba(79, 70, 229, 0.42),
+      0 1px 0 0 rgba(255, 255, 255, 0.45) inset;
   }
   .dg-hero-focus::before {
     content: "";
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(100, 116, 139, 0.14) 1px, transparent 1px);
-    background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.45) 0%, transparent 78%);
-    -webkit-mask-image: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0.45) 0%, transparent 78%);
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 38px 38px;
+    mask-image: radial-gradient(ellipse at 70% 50%, rgba(0,0,0,0.6) 0%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at 70% 50%, rgba(0,0,0,0.6) 0%, transparent 80%);
     pointer-events: none;
     z-index: 0;
   }
-  .dg-hero-focus > * {
-    position: relative;
-    z-index: 1;
+  .dg-hero-focus > * { position: relative; z-index: 1; }
+  .dg-hero-focus .dg-hero-h1 { color: #ffffff; text-shadow: 0 2px 14px rgba(30, 27, 75, 0.18); }
+  .dg-hero-focus .dg-grad-text {
+    background: linear-gradient(90deg, #fef08a 0%, #ffffff 55%, #e0f2fe 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
+  .dg-hero-focus .dg-hero-sub { color: rgba(255, 255, 255, 0.90); }
+
+  /* Frosted Glass Command Bar */
+  .dg-cmd-shell {
+    background: rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1.5px solid rgba(255, 255, 255, 0.52);
+    border-radius: 1.25rem;
+    box-shadow:
+      0 18px 40px -16px rgba(30, 27, 75, 0.30),
+      0 1px 0 0 rgba(255, 255, 255, 0.55) inset;
+  }
+  .dg-cmd-input {
+    background: rgba(255, 255, 255, 0.96) !important;
+    color: #0f172a !important;
+    border: 1px solid rgba(255, 255, 255, 0.8) !important;
+    border-radius: 0.9rem !important;
+    box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+  }
+  .dg-mode-tab {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: 999rem;
+    font-weight: 700;
+  }
+  .dg-mode-tab.is-active-yt { background: #dc2626 !important; color: #fff !important; border-color: rgba(255,255,255,0.5) !important; }
+  .dg-mode-tab.is-active-ig { background: linear-gradient(135deg,#db2777,#f59e0b) !important; color: #fff !important; border-color: rgba(255,255,255,0.5) !important; }
+  .dg-mode-tab.is-active-geo { background: #ffffff !important; color: #4f46e5 !important; border-color: #ffffff !important; }
+
+  /* Keep the 5-petal Venn cluster crisp on a soft frosted backing */
+  .dg-hero-collage {
+    background: rgba(255, 255, 255, 0.92);
+    border-radius: 1.5rem;
+    border: 2px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 24px 48px -20px rgba(30, 27, 75, 0.35);
+    padding: 0.5rem;
+  }
+
+  /* Dark Mode Hero */
   .dark .dg-hero-focus,
   [data-theme="dark"] .dg-hero-focus {
     background:
-      radial-gradient(circle at 12% 14%, rgba(99, 102, 241, 0.22) 0%, transparent 45%),
-      radial-gradient(circle at 90% 85%, rgba(236, 72, 153, 0.14) 0%, transparent 42%),
-      radial-gradient(circle at 55% 0%, rgba(16, 185, 129, 0.10) 0%, transparent 40%),
-      linear-gradient(180deg, rgba(15, 23, 42, 0.96) 0%, rgba(2, 6, 23, 0.98) 100%);
-    border-color: rgba(148, 163, 184, 0.18);
+      radial-gradient(circle at 12% 14%, rgba(129, 140, 248, 0.42) 0%, transparent 46%),
+      radial-gradient(circle at 88% 88%, rgba(236, 72, 153, 0.26) 0%, transparent 44%),
+      linear-gradient(135deg, #1e1b4b 0%, #312e81 52%, #0f172a 100%);
+    border-color: rgba(165, 180, 252, 0.28);
     box-shadow:
-      0 24px 55px -26px rgba(0, 0, 0, 0.65),
-      0 1px 0 0 rgba(255, 255, 255, 0.06) inset;
-  }
-  .dark .dg-hero-focus::before,
-  [data-theme="dark"] .dg-hero-focus::before {
-    background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1px, transparent 1px);
-  }
-
-  /* Frosted Command Shell */
-  .dg-cmd-shell {
-    background: rgba(255, 255, 255, 0.82);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(148, 163, 184, 0.30);
-    box-shadow: 0 10px 28px -16px rgba(15, 23, 42, 0.20);
+      0 26px 60px -24px rgba(0, 0, 0, 0.78),
+      0 1px 0 0 rgba(255, 255, 255, 0.12) inset;
   }
   .dark .dg-cmd-shell,
   [data-theme="dark"] .dg-cmd-shell {
-    background: rgba(15, 23, 42, 0.72);
+    background: rgba(15, 23, 42, 0.55);
+    border-color: rgba(165, 180, 252, 0.30);
+  }
+  .dark .dg-cmd-input,
+  [data-theme="dark"] .dg-cmd-input {
+    background: rgba(15, 23, 42, 0.92) !important;
+    color: #f8fafc !important;
+    border-color: rgba(148, 163, 184, 0.28) !important;
+  }
+  .dark .dg-hero-collage,
+  [data-theme="dark"] .dg-hero-collage {
+    background: rgba(15, 23, 42, 0.78);
     border-color: rgba(148, 163, 184, 0.22);
-    box-shadow: 0 14px 32px -18px rgba(0, 0, 0, 0.70);
+    box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.65);
   }
 
-  /* Affiliate Manager Strip — subtle crisp gradient card */
+  /* Vibrant Affiliate Manager Card */
   .dg-aff-strip {
+    border-radius: 1.5rem;
     background:
-      radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 48%),
-      radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
-      linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
-    border: 1px solid rgba(99, 102, 241, 0.22);
-    box-shadow:
-      0 12px 30px -20px rgba(79, 70, 229, 0.28),
-      0 1px 0 0 rgba(255, 255, 255, 0.9) inset;
+      radial-gradient(circle at 90% 10%, rgba(255, 255, 255, 0.26) 0%, transparent 42%),
+      linear-gradient(135deg, #6366f1 0%, #8b5cf6 58%, #ec4899 100%);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    box-shadow: 0 20px 44px -20px rgba(99, 102, 241, 0.45);
+  }
+  .dg-aff-strip h2,
+  .dg-aff-strip p,
+  .dg-aff-strip span { color: #ffffff !important; }
+  .dg-aff-strip a.dg-glow-btn {
+    background: #ffffff !important;
+    color: #4f46e5 !important;
+    border-radius: 999rem !important;
+    box-shadow: 0 10px 24px -8px rgba(15, 23, 42, 0.28) !important;
+    font-weight: 800 !important;
   }
   .dark .dg-aff-strip,
   [data-theme="dark"] .dg-aff-strip {
     background:
-      radial-gradient(circle at 100% 0%, rgba(99, 102, 241, 0.22) 0%, transparent 50%),
-      radial-gradient(circle at 0% 100%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
-      linear-gradient(135deg, rgba(15, 23, 42, 0.95) 0%, rgba(15, 23, 42, 0.85) 100%);
-    border-color: rgba(99, 102, 241, 0.32);
-    box-shadow: 0 16px 36px -22px rgba(0, 0, 0, 0.65);
+      radial-gradient(circle at 90% 10%, rgba(167, 139, 250, 0.28) 0%, transparent 45%),
+      linear-gradient(135deg, #312e81 0%, #4c1d95 58%, #831843 100%);
+    border-color: rgba(167, 139, 250, 0.28);
   }
 
-  /* Popular Channel Cards — crisp elevation & hover glow */
+  /* Crisp Elevated Popular Channel Cards */
   .dg-chan-card {
-    background:
-      linear-gradient(180deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.92) 100%);
-    border: 1px solid rgba(148, 163, 184, 0.26);
-    box-shadow: 0 6px 18px -14px rgba(15, 23, 42, 0.22);
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    border-radius: 1.15rem;
+    background: linear-gradient(180deg, #ffffff 0%, #f5f3ff 100%);
+    border: 1px solid rgba(99, 102, 241, 0.18);
+    box-shadow: 0 10px 24px -16px rgba(79, 70, 229, 0.28);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
   }
   .dg-chan-card:hover {
-    transform: translateY(-2px);
-    border-color: rgba(99, 102, 241, 0.48);
-    box-shadow: 0 14px 26px -14px rgba(79, 70, 229, 0.30);
+    transform: translateY(-3px);
+    border-color: #6366f1;
+    box-shadow: 0 16px 32px -14px rgba(79, 70, 229, 0.38);
   }
   .dark .dg-chan-card,
   [data-theme="dark"] .dg-chan-card {
-    background:
-      linear-gradient(180deg, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.86) 100%);
-    border-color: rgba(148, 163, 184, 0.18);
-    box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.55);
-  }
-  .dark .dg-chan-card:hover,
-  [data-theme="dark"] .dg-chan-card:hover {
-    border-color: rgba(129, 140, 248, 0.55);
-    box-shadow: 0 14px 28px -14px rgba(99, 102, 241, 0.40);
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.88) 0%, rgba(30, 27, 75, 0.65) 100%);
+    border-color: rgba(129, 140, 248, 0.24);
+    box-shadow: 0 12px 26px -16px rgba(0, 0, 0, 0.60);
   }
 
 </style>
