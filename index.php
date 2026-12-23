@@ -332,6 +332,122 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     width: fit-content;
   }
 
+
+  /* v2.2.175: 5-Petal Overlapping Venn Cluster for YouTube / Instagram / GEO Audit */
+  .dg-hero-collage {
+    position: relative;
+    min-height: clamp(21rem, 32vw, 26.5rem);
+    width: 100%;
+    border-radius: 1.5rem;
+    background: radial-gradient(circle at 50% 50%, rgba(99, 102, 241, 0.08) 0%, transparent 70%);
+    overflow: visible;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dg-hc-cards {
+    position: relative;
+    width: min(100%, 25.5rem);
+    aspect-ratio: 1 / 1;
+    height: auto;
+    min-height: 0;
+  }
+  .dg-hc-center-badge {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 35;
+    width: clamp(3.5rem, 5vw, 4.5rem);
+    height: clamp(3.5rem, 5vw, 4.5rem);
+    border-radius: 999rem;
+    background: linear-gradient(135deg, #dc2626, #e11d48);
+    color: #fff;
+    font-weight: 900;
+    font-size: clamp(1rem, 1.3vw, 1.25rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 28px -6px rgba(15, 23, 42, 0.45);
+    border: 4px solid var(--dg-surface, #fff);
+  }
+  .dg-venn-node {
+    position: absolute;
+    width: 44%;
+    aspect-ratio: 1 / 1;
+    border-radius: 999rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0.65rem;
+    text-decoration: none;
+    color: #0f172a;
+    border: 3px solid rgba(255, 255, 255, 0.92);
+    box-shadow: 0 12px 26px -14px rgba(15, 23, 42, 0.28);
+    transition: transform 0.22s ease, z-index 0.05s, box-shadow 0.22s ease;
+    mix-blend-mode: multiply;
+  }
+  .dark .dg-venn-node,
+  [data-theme="dark"] .dg-venn-node {
+    mix-blend-mode: normal;
+    color: #f8fafc;
+    border-color: rgba(15, 23, 42, 0.75);
+  }
+  .dg-venn-node:hover {
+    transform: translate(-50%, -50%) scale(1.09) !important;
+    z-index: 45;
+    mix-blend-mode: normal;
+    box-shadow: 0 18px 34px -10px rgba(15, 23, 42, 0.35);
+  }
+  /* 5 symmetrical petal positions around (50%, 50%) */
+  .dg-venn-0 { top: 24%; left: 50%; transform: translate(-50%, -50%); background: rgba(132, 204, 22, 0.42);  z-index: 12; }
+  .dg-venn-1 { top: 41%; left: 75%; transform: translate(-50%, -50%); background: rgba(244, 63, 94, 0.38);  z-index: 13; }
+  .dg-venn-2 { top: 72%; left: 65%; transform: translate(-50%, -50%); background: rgba(250, 204, 21, 0.46); z-index: 14; }
+  .dg-venn-3 { top: 72%; left: 35%; transform: translate(-50%, -50%); background: rgba(99, 102, 241, 0.34); z-index: 11; }
+  .dg-venn-4 { top: 41%; left: 25%; transform: translate(-50%, -50%); background: rgba(56, 189, 248, 0.42); z-index: 10; }
+
+  .dg-venn-avatar {
+    width: clamp(2.1rem, 3.6vw, 2.85rem);
+    height: clamp(2.1rem, 3.6vw, 2.85rem);
+    border-radius: 999rem;
+    object-fit: cover;
+    border: 2px solid #fff;
+    box-shadow: 0 4px 10px rgba(15, 23, 42, 0.16);
+    margin-bottom: 0.3rem;
+    flex-shrink: 0;
+  }
+  .dg-venn-avatar-fallback {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #0f172a;
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+  .dg-venn-handle {
+    font-size: clamp(0.62rem, 0.85vw, 0.76rem);
+    font-weight: 800;
+    line-height: 1.15;
+    max-width: 92%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dg-venn-meta {
+    font-size: clamp(0.55rem, 0.72vw, 0.65rem);
+    font-weight: 600;
+    opacity: 0.88;
+    line-height: 1.15;
+    margin-top: 0.1rem;
+    max-width: 92%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
 </style>
 
 <section class="dg-home-wrap">
@@ -538,66 +654,22 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
       var safeH = escHtml(c.handle || '');
       var safeS = escHtml(c.subsFmt || '');
       var href = c.href || ('/?q=' + encodeURIComponent(c.handle || ''));
+      var imgSrc = c.avatar || c.thumb || '';
+      var fallbackTxt = escHtml((c.badge || c.handle || 'DG').replace(/^@+/, '').slice(0, 2).toUpperCase());
 
-      if (mode === 'geo') {
-        var tags = (c.tags || ['SSL ✓', 'AI Ready']).map(function (t) {
-          return '<span class="dg-hc-tag">' + escHtml(t) + '</span>';
-        }).join('');
-        return (
-          '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="GEO Audit ' + safeH + '">' +
-            '<div class="dg-hc-mini-geo">' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.4rem;">' +
-                '<div style="display:flex;align-items:center;gap:0.4rem;min-width:0;">' +
-                  '<img src="' + escHtml(c.avatar || '') + '" alt="" style="width:1.35rem;height:1.35rem;border-radius:0.35rem;flex-shrink:0;" loading="lazy">' +
-                  '<span class="dg-hc-handle">' + safeH + '</span>' +
-                '</div>' +
-                '<div class="dg-hc-score-ring">' + (c.score || 85) + '</div>' +
-              '</div>' +
-              '<div class="dg-hc-tag-row">' + tags + '</div>' +
-            '</div>' +
-          '</a>'
-        );
-      }
+      var avatarHtml = imgSrc
+        ? '<img class="dg-venn-avatar" src="' + escHtml(imgSrc) + '" alt="' + safeH + '" loading="lazy">'
+        : '<div class="dg-venn-avatar dg-venn-avatar-fallback">' + fallbackTxt + '</div>';
 
-      if (mode === 'instagram') {
-        var av = c.avatar
-          ? '<img src="' + escHtml(c.avatar) + '" alt="' + safeH + '" style="width:100%;height:100%;object-fit:cover;" loading="lazy">'
-          : escHtml((c.handle || 'IG').replace('@', '').slice(0, 2).toUpperCase());
-        return (
-          '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Analyze ' + safeH + '">' +
-            '<div class="dg-hc-mini-ig">' +
-              '<div style="display:flex;align-items:center;gap:0.5rem;min-width:0;">' +
-                '<div class="dg-hc-ig-ring"><div class="dg-hc-ig-inner">' + av + '</div></div>' +
-                '<div style="min-width:0;">' +
-                  '<div class="dg-hc-handle">' + safeH + '</div>' +
-                  '<div class="dg-hc-subs">' + safeS + '</div>' +
-                '</div>' +
-              '</div>' +
-              '<div style="display:flex;align-items:center;justify-content:space-between;gap:0.35rem;">' +
-                '<span class="dg-hc-er-pill">' + escHtml(c.er || '3.2% ER') + '</span>' +
-                '<span style="font-size:0.62rem;font-weight:700;color:var(--dg-text-muted);">Audit &rarr;</span>' +
-              '</div>' +
-            '</div>' +
-          '</a>'
-        );
-      }
+      var metaText = (mode === 'geo')
+        ? (safeS || ((c.score || 90) + ' Score'))
+        : (mode === 'instagram' ? (c.er ? escHtml(c.er) : safeS) : safeS);
 
-      var thumbHtml = c.thumb
-        ? '<img class="dg-hc-thumb" src="' + escHtml(c.thumb) + '" alt="' + safeH + '" loading="lazy">'
-        : '<div class="dg-hc-thumb" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1e1b4b,#dc2626);color:#fff;font-weight:900;font-size:1.25rem;letter-spacing:0.04em;">' + escHtml(c.badge || 'YT') + '</div>';
-      var avatarHtml = c.avatar
-        ? '<img class="dg-hc-avatar" src="' + escHtml(c.avatar) + '" alt="' + safeH + '" loading="lazy">'
-        : '<div class="dg-hc-avatar" style="display:flex;align-items:center;justify-content:center;background:#dc2626;color:#fff;font-size:0.62rem;font-weight:800;">' + escHtml(c.badge || 'YT') + '</div>';
       return (
-        '<a href="' + href + '" class="dg-hc-card dg-hc-pos-' + i + '" title="Audit ' + safeH + '">' +
-          thumbHtml +
-          '<div class="dg-hc-pill">' +
-            avatarHtml +
-            '<div style="min-width:0;">' +
-              '<div class="dg-hc-handle">' + safeH + '</div>' +
-              '<div class="dg-hc-subs">' + safeS + '</div>' +
-            '</div>' +
-          '</div>' +
+        '<a href="' + href + '" class="dg-venn-node dg-venn-' + i + '" title="Inspect ' + safeH + '">' +
+          avatarHtml +
+          '<div class="dg-venn-handle">' + safeH + '</div>' +
+          '<div class="dg-venn-meta">' + metaText + '</div>' +
         '</a>'
       );
     }).join('');
