@@ -878,6 +878,58 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     .dg-aff-pills { justify-content: center; }
   }
 
+
+  /* v2.2.182: Subtle Animated Falling Dollars Inside Affiliate Manager Card */
+  .dg-aff-split {
+    position: relative;
+    overflow: hidden;
+  }
+  .dg-aff-split > *:not(.dg-dollar-rain) {
+    position: relative;
+    z-index: 2;
+  }
+  .dg-dollar-rain {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .dg-dollar {
+    position: absolute;
+    top: -18%;
+    font-weight: 900;
+    color: rgba(16, 185, 129, 0.28);
+    text-shadow: 0 2px 10px rgba(16, 185, 129, 0.18);
+    user-select: none;
+    animation: dgDollarFall linear infinite;
+    will-change: transform, opacity;
+  }
+  .dark .dg-dollar,
+  [data-theme="dark"] .dg-dollar {
+    color: rgba(52, 211, 153, 0.24);
+  }
+  .dg-dollar.is-gold {
+    color: rgba(245, 158, 11, 0.28);
+    text-shadow: 0 2px 10px rgba(245, 158, 11, 0.18);
+  }
+  .dark .dg-dollar.is-gold,
+  [data-theme="dark"] .dg-dollar.is-gold {
+    color: rgba(251, 191, 36, 0.24);
+  }
+  @keyframes dgDollarFall {
+    0% {
+      transform: translateY(-20px) rotate(-14deg) scale(0.95);
+      opacity: 0;
+    }
+    12% { opacity: 1; }
+    85% { opacity: 0.9; }
+    100% {
+      transform: translateY(340px) rotate(18deg) scale(1.05);
+      opacity: 0;
+    }
+  }
+
 </style>
 
 <section class="dg-home-wrap">
@@ -928,6 +980,19 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
 
   <!-- COMPACT AFFILIATE MANAGER STRIP -->
   <div class="dg-aff-split">
+    <div class="dg-dollar-rain" aria-hidden="true">
+      <span class="dg-dollar" style="left:4%;  font-size:1.35rem; animation-duration:6.5s; animation-delay:0s;">$</span>
+      <span class="dg-dollar is-gold" style="left:12%; font-size:1.05rem; animation-duration:5.4s; animation-delay:1.8s;">$</span>
+      <span class="dg-dollar" style="left:21%; font-size:1.55rem; animation-duration:7.2s; animation-delay:0.9s;">$</span>
+      <span class="dg-dollar is-gold" style="left:31%; font-size:1.15rem; animation-duration:6.0s; animation-delay:2.6s;">$</span>
+      <span class="dg-dollar" style="left:40%; font-size:1.4rem;  animation-duration:5.8s; animation-delay:0.3s;">$</span>
+      <span class="dg-dollar is-gold" style="left:49%; font-size:1.1rem;  animation-duration:6.9s; animation-delay:3.2s;">$</span>
+      <span class="dg-dollar" style="left:58%; font-size:1.5rem;  animation-duration:5.6s; animation-delay:1.4s;">$</span>
+      <span class="dg-dollar is-gold" style="left:67%; font-size:1.25rem; animation-duration:6.4s; animation-delay:2.1s;">$</span>
+      <span class="dg-dollar" style="left:76%; font-size:1.15rem; animation-duration:7.0s; animation-delay:0.6s;">$</span>
+      <span class="dg-dollar is-gold" style="left:85%; font-size:1.45rem; animation-duration:5.9s; animation-delay:2.9s;">$</span>
+      <span class="dg-dollar" style="left:93%; font-size:1.2rem;  animation-duration:6.7s; animation-delay:1.1s;">$</span>
+    </div>
     <!-- Left Column: Copy & CTA -->
     <div class="dg-aff-left">
       <span class="dg-aff-badge">New &bull; Amazon + YouTube Monetization</span>
