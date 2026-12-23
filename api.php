@@ -847,13 +847,17 @@ if ($requestedAction === 'hero_creators') {
                 FROM searched_entities
                 WHERE platform = ?
                 ORDER BY last_seen_at DESC
-                LIMIT 30
+                LIMIT 5
             ");
             $stmt->execute([$platform]);
             $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-            // Build quick lookup from existing audit cache files for avatars/thumbnails/counts
+            // 1) YouTube cache + 24h dynamic metadata cache
             $ytCache = [];
+            $ytMetaFile = $cacheDir . '/hero_yt_meta_v1.json';
+            $ytMetaStore = file_exists($ytMetaFile) ? (json_decode((string)@file_get_contents($ytMetaFile), true) ?: []) : [];
+            $ytMetaDirty = false;
+
             if ($mode === 'youtube') {
                 foreach (glob($cacheDir . '/yt_audit_*.json') ?: [] as $file) {
                     $d = json_decode((string)@file_get_contents($file), true);
@@ -870,7 +874,14 @@ if ($requestedAction === 'hero_creators') {
                 }
             }
 
+            // 2) Instagram cache + 24h dynamic metadata cache
             $igCache = [];
+            $igMetaFile = $cacheDir . '/hero_ig_meta_v1.json';
+            $igMetaStore = file_exists($igMetaFile) ? (json_decode((string)@file_get_contents($igMetaFile), true) ?: []) : [];
+            $igMetaDirty = false;
+            $igToken  = defined('META_IG_ACCESS_TOKEN') ? trim((string)META_IG_ACCESS_TOKEN) : '';
+            $igUserId = defined('META_IG_USER_ID') ? trim((string)META_IG_USER_ID) : '';
+
             if ($mode === 'instagram') {
                 foreach (glob($cacheDir . '/ig_audit_*.json') ?: [] as $file) {
                     $d = json_decode((string)@file_get_contents($file), true);
@@ -887,7 +898,6 @@ if ($requestedAction === 'hero_creators') {
             }
 
             foreach ($rows as $row) {
-                if (count($picked) >= 5) break;
                 $display = trim((string)($row['display_target'] ?? ''));
                 $norm    = strtolower(ltrim(trim((string)($row['normalized_target'] ?? '')), '@'));
                 $cnt     = max(1, (int)($row['search_count'] ?? 1));
@@ -906,6 +916,35 @@ if ($requestedAction === 'hero_creators') {
                     ];
                 } elseif ($mode === 'instagram') {
                     $meta = $igCache[$norm] ?? null;
+                    if ((!$meta || empty($meta['avatar'])) && isset($igMetaStore[$norm]) && (time() - (int)($igMetaStore[$norm]['ts'] ?? 0)) < 86400) {
+                        $meta = $igMetaStore[$norm];
+                    } elseif ((!$meta || empty($meta['avatar'])) && $igToken !== '' && $igUserId !== '' && strpos($igToken, 'REPLACE_WITH') === false && function_exists('curl_init')) {
+                        $fields = 'business_discovery.username(' . $norm . '){username,name,profile_picture_url,followers_count}';
+                        $graphUrl = 'https://graph.facebook.com/v27.0/' . urlencode($igUserId) . '?fields=' . urlencode($fields) . '&access_token=' . urlencode($igToken);
+                        $ch = curl_init($graphUrl);
+                        curl_setopt_array($ch, [
+                            CURLOPT_RETURNTRANSFER => true,
+                            CURLOPT_FOLLOWLOCATION => true,
+                            CURLOPT_TIMEOUT        => 5,
+                            CURLOPT_SSL_VERIFYPEER => true,
+                        ]);
+                        $rawG = curl_exec($ch);
+                        curl_close($ch);
+                        $decG = is_string($rawG) ? json_decode($rawG, true) : null;
+                        $bd = $decG['business_discovery'] ?? null;
+                        if (is_array($bd) && !empty($bd['username'])) {
+                            $meta = [
+                                'title'  => (string)($bd['name'] ?? $bd['username']),
+                                'avatar' => (string)($bd['profile_picture_url'] ?? ''),
+                                'subs'   => fmtCompactYtStat((int)($bd['followers_count'] ?? 0)) . ' followers',
+                                'er'     => $cnt . 'x',
+                                'ts'     => time(),
+                            ];
+                            $igMetaStore[$norm] = $meta;
+                            $igMetaDirty = true;
+                        }
+                    }
+
                     $picked[] = [
                         'handle'  => $display,
                         'title'   => $meta['title'] ?? $display,
@@ -918,17 +957,44 @@ if ($requestedAction === 'hero_creators') {
                     ];
                 } else {
                     $meta = $ytCache[$norm] ?? null;
-                    if (!$meta || (empty($meta['thumb']) && empty($meta['avatar']))) continue;
+                    if (!$meta && isset($ytMetaStore[$norm]) && (time() - (int)($ytMetaStore[$norm]['ts'] ?? 0)) < 86400) {
+                        $meta = $ytMetaStore[$norm];
+                    } elseif (!$meta && $apiKey !== '' && strpos($apiKey, 'REPLACE_WITH') === false && strpos($apiKey, 'PASTE_YOUR') === false) {
+                        $res = ytHttpGet('https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&forHandle=' . urlencode('@' . $norm) . '&key=' . urlencode($apiKey));
+                        $ci = $res['data']['items'][0] ?? null;
+                        if (is_array($ci)) {
+                            $sn = $ci['snippet'] ?? [];
+                            $st = $ci['statistics'] ?? [];
+                            $av = (string)($sn['thumbnails']['high']['url'] ?? $sn['thumbnails']['medium']['url'] ?? $sn['thumbnails']['default']['url'] ?? '');
+                            $meta = [
+                                'title'  => (string)($sn['title'] ?? $display),
+                                'avatar' => $av,
+                                'thumb'  => $av,
+                                'subs'   => fmtCompactYtStat((int)($st['subscriberCount'] ?? 0)) . ' subscribers',
+                                'ts'     => time(),
+                            ];
+                            $ytMetaStore[$norm] = $meta;
+                            $ytMetaDirty = true;
+                        }
+                    }
+
                     $picked[] = [
                         'handle'  => $display,
                         'title'   => $meta['title'] ?? $display,
                         'avatar'  => $meta['avatar'] ?? '',
-                        'thumb'   => $meta['thumb'] ?? '',
+                        'thumb'   => $meta['thumb'] ?? ($meta['avatar'] ?? ''),
                         'badge'   => strtoupper(substr(preg_replace('/[^a-zA-Z0-9]/', '', $norm) ?: 'YT', 0, 2)),
                         'subsFmt' => $meta['subs'] ?? ($cnt . ' audit' . ($cnt > 1 ? 's' : '')),
                         'href'    => '/?q=' . urlencode($display),
                     ];
                 }
+            }
+
+            if ($ytMetaDirty) {
+                @file_put_contents($ytMetaFile, json_encode($ytMetaStore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+            }
+            if ($igMetaDirty) {
+                @file_put_contents($igMetaFile, json_encode($igMetaStore, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
             }
         } catch (Throwable $e) {
             // Return empty list safely if DB query fails
