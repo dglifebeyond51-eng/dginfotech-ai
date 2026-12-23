@@ -638,6 +638,246 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     box-shadow: 0 10px 24px -14px rgba(99, 102, 241, 0.35);
   }
 
+
+  /* v2.2.180: Split DG Affiliate Manager + Animated 3-Step Concept Graphic */
+  .dg-aff-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: clamp(1.25rem, 3vw, 2.25rem);
+    border-radius: 1.25rem;
+    padding: clamp(1.25rem, 2.5vw, 1.85rem) clamp(1.25rem, 2.8vw, 2rem);
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    border: 1px solid #c7d2fe;
+    box-shadow: 0 6px 22px -12px rgba(79, 70, 229, 0.18);
+  }
+  .dark .dg-aff-split,
+  [data-theme="dark"] .dg-aff-split {
+    background: linear-gradient(135deg, #111827 0%, #1e1b4b 100%);
+    border-color: rgba(129, 140, 248, 0.28);
+    box-shadow: 0 12px 30px -16px rgba(0, 0, 0, 0.65);
+  }
+  .dg-aff-left {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.65rem;
+    min-width: 0;
+  }
+  .dg-aff-badge {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #4f46e5;
+    background: rgba(79, 70, 229, 0.10);
+    padding: 0.28rem 0.65rem;
+    border-radius: 999rem;
+  }
+  .dark .dg-aff-badge,
+  [data-theme="dark"] .dg-aff-badge {
+    color: #a5b4fc;
+    background: rgba(129, 140, 248, 0.16);
+  }
+  .dg-aff-title {
+    font-size: clamp(1.3rem, 2.2vw, 1.75rem);
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    margin: 0;
+    color: #0f172a;
+    line-height: 1.15;
+  }
+  .dark .dg-aff-title,
+  [data-theme="dark"] .dg-aff-title { color: #f8fafc; }
+  .dg-aff-desc {
+    font-size: clamp(0.84rem, 1.1vw, 0.94rem);
+    margin: 0;
+    color: #475569;
+    line-height: 1.5;
+    max-width: 44ch;
+  }
+  .dark .dg-aff-desc,
+  [data-theme="dark"] .dg-aff-desc { color: #cbd5e1; }
+  .dg-aff-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-block: 0.15rem 0.35rem;
+  }
+  .dg-aff-pill {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: #334155;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid #cbd5e1;
+    padding: 0.24rem 0.6rem;
+    border-radius: 999rem;
+  }
+  .dark .dg-aff-pill,
+  [data-theme="dark"] .dg-aff-pill {
+    color: #e2e8f0;
+    background: rgba(15, 23, 42, 0.65);
+    border-color: rgba(148, 163, 184, 0.25);
+  }
+  .dg-aff-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.68em 1.35em;
+    border-radius: 0.75rem;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-decoration: none;
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+    color: #ffffff !important;
+    box-shadow: 0 8px 18px -6px rgba(79, 70, 229, 0.48);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .dg-aff-cta:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -6px rgba(79, 70, 229, 0.55);
+  }
+
+  /* Animated Right-Side Flow Graphic */
+  .dg-aff-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    position: relative;
+    padding: 0.9rem;
+    border-radius: 1rem;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(99, 102, 241, 0.20);
+    box-shadow: 0 14px 32px -18px rgba(15, 23, 42, 0.18);
+  }
+  .dark .dg-aff-flow,
+  [data-theme="dark"] .dg-aff-flow {
+    background: rgba(15, 23, 42, 0.80);
+    border-color: rgba(129, 140, 248, 0.22);
+    box-shadow: 0 16px 34px -18px rgba(0, 0, 0, 0.65);
+  }
+  .dg-af-step {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.62rem 0.78rem;
+    border-radius: 0.8rem;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    position: relative;
+    overflow: hidden;
+    animation: dgStepHighlight 6s infinite;
+  }
+  .dg-af-step-1 { animation-delay: 0s; }
+  .dg-af-step-2 { animation-delay: 2s; }
+  .dg-af-step-3 { animation-delay: 4s; }
+  .dark .dg-af-step,
+  [data-theme="dark"] .dg-af-step {
+    background: #1e293b;
+    border-color: rgba(148, 163, 184, 0.18);
+  }
+  @keyframes dgStepHighlight {
+    0%, 28%, 100% { border-color: #e2e8f0; box-shadow: none; transform: scale(1); }
+    8%, 22% { border-color: #6366f1; box-shadow: 0 6px 18px -8px rgba(79, 70, 229, 0.35); transform: scale(1.015); }
+  }
+  .dg-af-icon {
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.65rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.78rem;
+  }
+  .dg-af-icon-yt   { background: linear-gradient(135deg, #dc2626, #e11d48); }
+  .dg-af-icon-link { background: linear-gradient(135deg, #4f46e5, #7c3aed); }
+  .dg-af-icon-copy { background: linear-gradient(135deg, #059669, #10b981); }
+
+  .dg-af-body { flex: 1 1 auto; min-width: 0; }
+  .dg-af-heading {
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .dark .dg-af-heading,
+  [data-theme="dark"] .dg-af-heading { color: #f8fafc; }
+  .dg-af-sub {
+    font-size: 0.68rem;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .dark .dg-af-sub,
+  [data-theme="dark"] .dg-af-sub { color: #94a3b8; }
+
+  .dg-af-tag {
+    font-size: 0.62rem;
+    font-weight: 800;
+    padding: 0.16rem 0.48rem;
+    border-radius: 999rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .dg-af-tag-ai   { background: rgba(79, 70, 229, 0.12); color: #4f46e5; }
+  .dg-af-tag-safe { background: rgba(16, 185, 129, 0.14); color: #059669; }
+  .dg-af-tag-live { background: rgba(245, 158, 11, 0.16); color: #b45309; }
+  .dark .dg-af-tag-ai,
+  [data-theme="dark"] .dg-af-tag-ai { color: #a5b4fc; background: rgba(129, 140, 248, 0.2); }
+  .dark .dg-af-tag-safe,
+  [data-theme="dark"] .dg-af-tag-safe { color: #6ee7b7; background: rgba(16, 185, 129, 0.2); }
+  .dark .dg-af-tag-live,
+  [data-theme="dark"] .dg-af-tag-live { color: #fcd34d; background: rgba(245, 158, 11, 0.2); }
+
+  /* Animated Vertical Connector Line + Flowing Pulse Dot */
+  .dg-af-connector {
+    width: 2px;
+    height: 14px;
+    margin-left: 1.85rem;
+    background: linear-gradient(180deg, rgba(99, 102, 241, 0.25), rgba(99, 102, 241, 0.75));
+    position: relative;
+    overflow: hidden;
+    border-radius: 999rem;
+  }
+  .dg-af-connector::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -100%;
+    width: 100%;
+    height: 100%;
+    background: #6366f1;
+    animation: dgFlowDown 1.6s linear infinite;
+  }
+  @keyframes dgFlowDown {
+    0% { top: -100%; }
+    100% { top: 100%; }
+  }
+  .dg-af-pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999rem;
+    background: #10b981;
+    display: inline-block;
+    animation: dgPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes dgPulse {
+    0%, 100% { transform: scale(0.9); opacity: 0.7; }
+    50% { transform: scale(1.3); opacity: 1; }
+  }
+
+  @media (max-width: 860px) {
+    .dg-aff-split { grid-template-columns: 1fr; }
+    .dg-aff-left { align-items: center; text-align: center; }
+    .dg-aff-pills { justify-content: center; }
+  }
+
 </style>
 
 <section class="dg-home-wrap">
@@ -687,17 +927,57 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
   <div id="yt-results-container" class="hidden space-y-6"></div>
 
   <!-- COMPACT AFFILIATE MANAGER STRIP -->
-  <div class="dg-aff-strip">
-    <div style="display:flex;flex-direction:column;gap:0.2rem;min-width:0;max-width:46ch;">
-      <span style="font-size:0.68rem;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#6366f1;">New &bull; Creator Monetization</span>
-      <h2 style="font-size:clamp(1.05rem,1.6vw,1.25rem);font-weight:800;margin:0;color:var(--dg-text);">DG Affiliate Manager</h2>
-      <p style="font-size:clamp(0.78rem,1.05vw,0.86rem);margin:0;color:var(--dg-text-muted);line-height:1.45;">
-        Auto-discover affiliate products for your YouTube videos and match them safely with backups.
+  <div class="dg-aff-split">
+    <!-- Left Column: Copy & CTA -->
+    <div class="dg-aff-left">
+      <span class="dg-aff-badge">New &bull; Creator Monetization</span>
+      <h2 class="dg-aff-title">DG Affiliate Manager</h2>
+      <p class="dg-aff-desc">
+        Automatically discover matching affiliate products for every YouTube video, attach your tracking tag with safe backups, and deploy in one click.
       </p>
+      <div class="dg-aff-pills">
+        <span class="dg-aff-pill">&#10024; AI Product Match</span>
+        <span class="dg-aff-pill">&#128279; Backup Fallback</span>
+        <span class="dg-aff-pill">&#128203; 1-Click Copy</span>
+      </div>
+      <a href="/affiliate-manager.php" class="dg-aff-cta">
+        Launch Affiliate Manager <span aria-hidden="true">&rarr;</span>
+      </a>
     </div>
-    <a href="/affiliate-manager.php" class="dg-glow-btn" style="padding:0.65em 1.25em;border-radius:0.75rem;font-size:clamp(0.8rem,1.05vw,0.86rem);font-weight:700;text-decoration:none;white-space:nowrap;">
-      Launch Affiliate Manager &rarr;
-    </a>
+
+    <!-- Right Column: Animated 3-Step Workflow Graphic -->
+    <div class="dg-aff-flow" aria-label="How DG Affiliate Manager works">
+      <div class="dg-af-step dg-af-step-1">
+        <div class="dg-af-icon dg-af-icon-yt">&#9654;</div>
+        <div class="dg-af-body">
+          <div class="dg-af-heading">1. Scan YouTube Video <span class="dg-af-pulse-dot"></span></div>
+          <div class="dg-af-sub">AI detects video topic &amp; finds matching gear/products</div>
+        </div>
+        <span class="dg-af-tag dg-af-tag-ai">AI Scan</span>
+      </div>
+
+      <div class="dg-af-connector" aria-hidden="true"></div>
+
+      <div class="dg-af-step dg-af-step-2">
+        <div class="dg-af-icon dg-af-icon-link">&#128279;</div>
+        <div class="dg-af-body">
+          <div class="dg-af-heading">2. Auto-Tag &amp; Backup Link</div>
+          <div class="dg-af-sub">amazon.in/.../?tag=yourtag-21 + safe fallback</div>
+        </div>
+        <span class="dg-af-tag dg-af-tag-safe">Backup &#10003;</span>
+      </div>
+
+      <div class="dg-af-connector" aria-hidden="true"></div>
+
+      <div class="dg-af-step dg-af-step-3">
+        <div class="dg-af-icon dg-af-icon-copy">&#128203;</div>
+        <div class="dg-af-body">
+          <div class="dg-af-heading">3. 1-Click Deploy to Studio</div>
+          <div class="dg-af-sub">Copy formatted block &amp; jump straight to YT Studio edit</div>
+        </div>
+        <span class="dg-af-tag dg-af-tag-live">Ready</span>
+      </div>
+    </div>
   </div>
 
   <!-- COMPACT POPULAR CHANNELS -->
