@@ -576,56 +576,66 @@ $initialQuery = trim((string)($_GET['q'] ?? ''));
     box-shadow: none;
   }
 
-  /* Executive Affiliate Manager Strip — High-Contrast Graphite */
+  /* v2.2.179: Clean, Cohesive Affiliate Strip & Channel Cards (Light & Dark) */
   .dg-aff-strip {
-    border-radius: 1.25rem;
-    background:
-      radial-gradient(480px circle at 95% 50%, rgba(99, 102, 241, 0.28) 0%, transparent 65%),
-      #0f172a;
-    border: 1px solid rgba(15, 23, 42, 0.9);
-    box-shadow: 0 18px 36px -22px rgba(15, 23, 42, 0.55);
+    border-radius: 1.15rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #eef2ff 100%);
+    border: 1px solid #c7d2fe;
+    box-shadow: 0 4px 14px -8px rgba(79, 70, 229, 0.16);
+    padding: clamp(1.1rem, 2.2vw, 1.5rem) clamp(1.2rem, 2.6vw, 1.75rem);
   }
-  .dg-aff-strip h2 { color: #ffffff !important; }
-  .dg-aff-strip p { color: #cbd5e1 !important; }
-  .dg-aff-strip span { color: #818cf8 !important; }
-  .dg-aff-strip a.dg-glow-btn {
-    background: #ffffff !important;
+  .dg-aff-strip h2 {
     color: #0f172a !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+  .dg-aff-strip p { color: #475569 !important; }
+  .dg-aff-strip span { color: #4f46e5 !important; }
+  .dg-aff-strip a.dg-glow-btn {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+    color: #ffffff !important;
     border-radius: 0.75rem !important;
-    font-weight: 800 !important;
-    box-shadow: 0 6px 18px -6px rgba(0, 0, 0, 0.4) !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 16px -6px rgba(79, 70, 229, 0.45) !important;
   }
   .dark .dg-aff-strip,
   [data-theme="dark"] .dg-aff-strip {
-    background:
-      radial-gradient(480px circle at 95% 50%, rgba(99, 102, 241, 0.22) 0%, transparent 65%),
-      #111827;
-    border-color: rgba(255, 255, 255, 0.10);
+    background: linear-gradient(135deg, #111827 0%, #1e1b4b 100%);
+    border-color: rgba(129, 140, 248, 0.28);
+    box-shadow: 0 10px 28px -16px rgba(0, 0, 0, 0.6);
   }
+  .dark .dg-aff-strip h2,
+  [data-theme="dark"] .dg-aff-strip h2 { color: #f8fafc !important; }
+  .dark .dg-aff-strip p,
+  [data-theme="dark"] .dg-aff-strip p { color: #cbd5e1 !important; }
+  .dark .dg-aff-strip span,
+  [data-theme="dark"] .dg-aff-strip span { color: #a5b4fc !important; }
 
-  /* Popular Channel Cards — Crisp Minimalist Elevation */
+  /* Popular Channel Cards — Clean, Crisp Elevation */
   .dg-chan-card {
-    border-radius: 1rem;
+    border-radius: 0.95rem;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
   }
   .dg-chan-card:hover {
     transform: translateY(-2px);
-    border-color: #6366f1;
-    box-shadow: 0 12px 24px -16px rgba(79, 70, 229, 0.35);
+    background: #f8fafc;
+    border-color: #818cf8;
+    box-shadow: 0 10px 22px -14px rgba(79, 70, 229, 0.30);
   }
   .dark .dg-chan-card,
   [data-theme="dark"] .dg-chan-card {
     background: #111827;
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.09);
     box-shadow: none;
   }
   .dark .dg-chan-card:hover,
   [data-theme="dark"] .dg-chan-card:hover {
+    background: #1e293b;
     border-color: rgba(129, 140, 248, 0.55);
-    box-shadow: 0 12px 26px -14px rgba(99, 102, 241, 0.35);
+    box-shadow: 0 10px 24px -14px rgba(99, 102, 241, 0.35);
   }
 
 </style>
